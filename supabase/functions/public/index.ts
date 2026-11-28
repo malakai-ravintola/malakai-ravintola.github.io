@@ -236,6 +236,21 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
     if (!S.daily?.[day]?.name || S.daily[day].name !== n) throw new Error("Päivän pizza on vaihtunut. Päivitä sivu.");
     return { c, n, q, unit: Math.round((+S.dailyPrice + ex.length * XT.n) * 100) / 100, opt: ["Päivän pizza", sp.length ? "Mausteet: " + sp.join(", ") : "", ex.length ? "Lisätäytteet: " + ex.join(", ") : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
   }
+  if (c === "Paketti") {
+    const pk = (S.packs || []).find((p: any) => p.on && p.name === n);
+    if (!pk || !(+pk.price > 0)) throw new Error("Paketti ei ole enää saatavilla. Poista se ostoskorista.");
+    const P = (S.menu?.Pizza?.items || []).filter((i: any[]) => +i[2] > 0 && i[0] !== "Oma valinta").map((i: any[]) => i[0]);
+    const desc = (nm: string) => String(((S.menu?.["Dipit ja juomat"]?.items || []).find((i: any[]) => i[0] === nm) || [])[1] || "").split(",").map((v: string) => v.trim()).filter(Boolean);
+    const DRS = desc(pk.drink || "Juoma 0,5 l"), DPS = desc("Dippi");
+    const arr = (v: unknown) => (Array.isArray(v) ? v : []).map((y: unknown) => s(y, 80));
+    const t = arr(x.t), pd = arr(x.pd), pp = arr(x.pp), np = +pk.pizzas || 0, nd = DRS.length ? +pk.drinks || 0 : 0, nk = DPS.length ? +pk.dips || 0 : 0;
+    if (t.length !== np || t.some((v: string) => !P.includes(v))) throw new Error(`Valitse pakettiin ${np} pizzaa`);
+    if (pd.length !== nd || pd.some((v: string) => !DRS.includes(v))) throw new Error(`Valitse pakettiin ${nd} juomaa`);
+    if (pp.length !== nk || pp.some((v: string) => !DPS.includes(v))) throw new Error(`Valitse pakettiin ${nk} dippiä`);
+    const tx = t.map((_: string, i: number) => pick(Array.isArray(x.tx) ? x.tx[i] : []));
+    const nx = tx.reduce((a: number, l: string[]) => a + l.length, 0);
+    return { c, n, q, unit: Math.round((+pk.price + nx * XT.n) * 100) / 100, opt: ["Pizzat: " + t.map((p: string, i: number) => p + (tx[i].length ? " (+ " + tx[i].join(", ") + ")" : "")).join(", "), nd ? "Juomat 0,5 l: " + pd.join(", ") : "", nk ? "Dipit: " + pp.join(", ") : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
+  }
   if (c === "Tarjous") {
     const t0 = today(), of = (S.offers || []).find((o: any) => o.on && o.title === n && (!o.from || o.from <= t0) && (!o.until || o.until >= t0));
     if (!of) throw new Error("Tarjous ei ole enää voimassa. Poista se ostoskorista.");
@@ -313,7 +328,7 @@ async function authUser(at: unknown) {
   return u?.user?.email ? u.user : null;
 }
 async function couponMails() {
-  const { data } = await db.from("bonus_coupons").select("id,email,eur,kind,note,expires_at,created_at,tier").in("kind", ["kaveri", "juoma"]).is("mailed_at", null).gte("created_at", new Date(Date.now() - 3 * 864e5).toISOString()).limit(30);
+  const { data } = await db.from("bonus_coupons").select("id,email,eur,kind,note,expires_at,created_at,tier").in("kind", ["kaveri", "juoma", "palaa"]).is("mailed_at", null).gte("created_at", new Date(Date.now() - 3 * 864e5).toISOString()).limit(30);
   let n = 0;
   for (const k of data ?? []) {
     await db.from("bonus_coupons").update({ mailed_at: new Date().toISOString() }).eq("id", k.id);
@@ -329,6 +344,15 @@ async function couponMails() {
             body: E.p(`<b>${E.esc(who)}</b> teki ensimmäisen tilauksensa Malakaista sinun kutsullasi.`) + E.big("−5 €", "Kuponki omalla tililläsi") +
               E.p("Käytä kuponki seuraavassa nettitilauksessa (vähintään 10 €): kirjaudu omalle tilille ja valitse kuponki ostoskorissa. Kutsu lisää kavereita – jokaisesta saat uuden 5 € kupongin."),
             foot: E.btn(`${SITE}/tilaa.html`, "Tilaa ja käytä kuponki") + foot }));
+      } else if (k.kind === "palaa") {
+        const until = k.expires_at ? new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(k.expires_at)) : "";
+        const ce = eur(+k.eur);
+        await mail(k.email, `${fn}, kaipaamme sinua – tässä −${ce} 🍕`,
+          `Hei ${fn}!\n\nEdellisestä tilauksestasi on jo hetki, ja meillä on ollut sinua ikävä. Omalle tilillesi on lisätty kuponki: −${ce} seuraavasta nettitilauksesta (tilaus vähintään ${eur(+k.eur * BONUS.minMul)}).\n\nKuponki on voimassa ${until} asti – sen jälkeen se vanhenee.\n\nNäin käytät sen: kirjaudu omalle tilille samalla sähköpostilla ja valitse kuponki ostoskorissa.\n\nTilaa: ${SITE}/tilaa.html\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000\n\n(Et halua näitä viestejä? Vastaa tähän viestiin sanalla "ei kiitos".)`, undefined,
+          E.shell({ pre: `−${ce} kuponki odottaa sinua – voimassa ${until} asti.`, tag: "Kaipaamme sinua", title: `Ikävä jo, ${E.esc(fn)}!`,
+            body: E.p("Edellisestä tilauksestasi on jo hetki. Tervetuloa takaisin – tässä pieni lahja meiltä.") + E.big(`−${ce}`, "Kuponki omalla tililläsi") +
+              E.p(`Käytä kuponki seuraavassa nettitilauksessa (vähintään ${eur(+k.eur * BONUS.minMul)}): kirjaudu omalle tilille ja valitse kuponki ostoskorissa. Kuponki on voimassa <b>${until}</b> asti, sen jälkeen se vanhenee.`),
+            foot: E.btn(`${SITE}/tilaa.html`, "Tilaa ja käytä kuponki") + `<p style="margin:12px 0 0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Et halua näitä viestejä? Vastaa tähän viestiin sanalla "ei kiitos".</p>` }));
       } else {
         const until = k.expires_at ? new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(k.expires_at)) : "";
         await mail(k.email, `Hyvää syntymäpäivää, ${fn}! 🎂 Juoma on meiltä`,
@@ -486,6 +510,7 @@ async function placeOrder(b: any) {
     } else {
       if (o.total < ce * BONUS.minMul) return j({ error: `Kuponki −${ce} € vaatii vähintään ${eur(ce * BONUS.minMul)} tilauksen.` }, 400);
       if (k.kind === "kaveri") lbl = `Kaverikuponki −${ce} €`;
+      if (k.kind === "palaa") lbl = `Paluukuponki −${ce} €`;
     }
     CP = { id: k.id, eur: ce };
     o.discount = r2(o.discount + ce); o.discount_note = [o.discount_note, lbl].filter(Boolean).join(" + ");

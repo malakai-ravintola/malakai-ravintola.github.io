@@ -543,6 +543,19 @@ window.SITE=/*BEGIN*/{
    ]
   }
  },
+ "packs": [
+  {
+   "on": true,
+   "name": "Kaveripaketti",
+   "price": 29.9,
+   "pizzas": 2,
+   "drink": "Juoma 0,5 l",
+   "drinks": 2,
+   "dips": 2,
+   "text": "2 pizzaa listalta + 2 × 0,5 l juoma + 2 dippiä valintasi mukaan.",
+   "image": "tarjous-3-pizzaa"
+  }
+ ],
  "offers": [
   {
    "on": true,
