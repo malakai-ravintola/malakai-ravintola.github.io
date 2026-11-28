@@ -25,7 +25,7 @@ async function load(){
   const [o,c,g]=await Promise.all([SB.from("orders").select("id,no,created_at,kind,want,items,subtotal,fee,discount,discount_note,total,status,eta,reason,pay,address,zip,city,rating").eq("email",MYE()).order("created_at",{ascending:false}).limit(60),
     SB.from("customers").select("orders,spent,first_order,points").eq("email",MYE()).maybeSingle(),pub({action:"order_cfg"}).catch(()=>null)]);
   ORD=o.error?[]:(o.data||[]).filter(x=>x.status!=="maksu");CUS=c.data||null;CFG=g||CFG||{};
-  try{const bc=await SB.from("bonus_coupons").select("id,round,tier,eur,used_at,used_order").eq("email",MYE()).order("round").order("tier");BCP=bc.error?[]:bc.data.map(k=>({...k,eur:+k.eur}))}catch(e){BCP=[]}
+  try{const bc=await SB.from("bonus_coupons").select("id,round,tier,eur,used_at,used_order,kind,note,expires_at").eq("email",MYE()).order("round").order("tier");BCP=bc.error?[]:bc.data.map(k=>({...k,eur:+k.eur}))}catch(e){BCP=[]}
   try{const bl=await SB.from("bonus_log").select("delta,note,created_at").eq("email",MYE()).order("created_at",{ascending:false}).limit(30);BLOG=bl.error?[]:bl.data}catch(e){BLOG=[]}
   const me=USER.user_metadata||{};ls.set("mk_me",{...(ls.get("mk_me")||{}),n:me.name||"",p:me.phone||"",e:USER.email,a:me.address||"",apt:me.apt||"",door:me.door||"",z:me.zip||"",ci:me.city||"Lempäälä"});
   try{const last=ORD.find(o=>o.status!=="peruttu"&&(o.items||[]).some(i=>i.c!=="Päivän pizza"));if(last)ls.set("mk_last",{no:last.no,date:last.created_at,total:last.total,name:(USER.user_metadata?.name||"").split(" ")[0],items:(last.items||[]).filter(i=>i.c!=="Päivän pizza").map(i=>({...toCart(i),img:IMGF(i.n,i.c)}))});else localStorage.removeItem("mk_last")}catch(e){}
@@ -90,7 +90,7 @@ const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function bRules(){const B=CFG&&CFG.bonus;return B&&B.tiers?B:{rate:1,round:300,tiers:[{p:50,e:1},{p:90,e:2},{p:120,e:4},{p:150,e:10},{p:200,e:15},{p:250,e:20},{p:300,e:25}],minMul:2}}
 function bState(){const B=bRules(),R=B.round||300,pts=+(CUS&&CUS.points)||0,rn=pts>0?Math.floor((pts-1)/R)+1:1,q=pts-(rn-1)*R;
   const tiers=B.tiers.map(x=>{const c=BCP.find(k=>k.round===rn&&k.tier===x.p);return{...x,st:c?(c.used_at?"used":"avail"):(q>=x.p?"avail":"lock"),c}});
-  const nx=tiers.find(x=>x.p>q)||null,avail=BCP.filter(k=>!k.used_at).sort((a,b)=>b.eur-a.eur);
+  const nx=tiers.find(x=>x.p>q)||null,avail=BCP.filter(k=>!k.used_at&&(!k.expires_at||new Date(k.expires_at)>new Date())).sort((a,b)=>b.eur-a.eur);
   return{B,R,pts,rn,q,tiers,nx,avail,left:nx?nx.p-q:R-q+B.tiers[0].p,nxe:nx?nx.e:B.tiers[0].e}}
 function bBar(S){const w=mk("div",{class:"bb"}),pct=Math.min(100,S.q/S.R*100);
   w.append(mk("div",{class:"bb-tr"},mk("i",{style:`width:${pct}%`})));
@@ -103,12 +103,12 @@ function vStamps(){const S=bState();
     mk("div",{class:"bk-h"},mk("h2",{html:"Bonus<em>kupongit</em>"}),mk("button",{class:"bk-more",type:"button",text:"Lisätietoja",onclick:bDetails})),
     bBar(S),
     mk("div",{class:"bk-next"},mk("div",null,mk("small",{text:"Seuraava palkinto"}),mk("b",{text:"Bonuskuponki"}),mk("span",{class:"bk-pill",text:"−"+S.nxe+" €"}),mk("p",{class:"ac-mut",text:`Vielä ${S.left} p · 1 € = 1 piste nettitilauksista`})),mk("span",{class:"bk-gift",html:GIFT})),
-    S.avail.length?mk("div",{class:"bk-av"},mk("b",{text:"Käytettävissä olevat kupongit"}),mk("div",{class:"bk-cps"},S.avail.map(k=>mk("span",{class:"bk-cp",text:"−"+(+k.eur)+" €"}))),mk("a",{class:"ac-btn y",href:"tilaa.html",style:"margin-top:12px",text:"Käytä tilauksessa →"})):null);
+    S.avail.length?mk("div",{class:"bk-av"},mk("b",{text:"Käytettävissä olevat kupongit"}),mk("div",{class:"bk-cps"},S.avail.map(k=>mk("span",{class:"bk-cp",title:k.note||"",text:k.kind==="juoma"?"0,33 l juoma 🎂":k.kind==="kaveri"?"−"+(+k.eur)+" € kaveri":"−"+(+k.eur)+" €"}))),mk("a",{class:"ac-btn y",href:"tilaa.html",style:"margin-top:12px",text:"Käytä tilauksessa →"})):null);
   return c}
 function bDetails(){const S=bState(),ov=mk("div",{class:"bd-ov",role:"dialog","aria-modal":"true","aria-label":"Bonuskupongit"});
   const close=()=>{ov.remove();document.body.style.overflow="";if(location.hash==="#bonus")history.replaceState(null,"",location.pathname)};
   const tierRow=x=>mk("div",{class:"bd-t "+x.st},mk("span",{class:"bd-i",html:x.st==="lock"?GIFT:CHK}),mk("div",null,mk("b",{text:`−${x.e} € Bonuskuponki`}),mk("p",{text:`Kun pisteitä on vähintään ${x.p}`}),x.st!=="lock"?mk("span",{class:"bd-badge "+x.st,text:x.st==="used"?"Käytetty":"Käytettävissä"}):null));
-  const old=S.avail.filter(k=>k.round<S.rn);
+  const old=S.avail.filter(k=>k.round<S.rn&&k.round>0);
   ov.append(mk("div",{class:"bd"},
     mk("div",{class:"bd-top"},mk("button",{class:"bd-back",type:"button","aria-label":"Takaisin",html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',onclick:close}),mk("h2",{text:"Bonuskupongit"}),
       mk("div",{class:"bd-stats"},mk("div",{class:"bd-st"},mk("span",{html:GIFT}),mk("b",{text:S.left+" p"}),mk("small",{text:"Seuraavaan kuponkiin"})),mk("div",{class:"bd-st"},mk("span",{html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.5h3.8a1.7 1.7 0 0 1 0 3.4h-2.6a1.7 1.7 0 0 0 0 3.4H14.5" stroke-linecap="round"/></svg>'}),mk("b",{text:S.q+" p"}),mk("small",{text:"Kertyneet"})))),
@@ -232,15 +232,41 @@ const SUBS={
   henkilotiedot:()=>sub("Henkilö- ja osoitetiedot",capture(()=>vProfile("f")),"henkilotiedot"),
   kirjautuminen:()=>sub("Kirjautumistiedot",capture(()=>vProfile("g")),"kirjautuminen"),
 };
-async function shareApp(){const d={title:"Malakai Ravintola",text:"Tilaa suoraan Malakaista – ensimmäinen nettitilaus −20 % ja bonuskupongit!",url:"https://malakairavintola.fi/tilaa.html"};
+// ---------- Kaverikutsu ja synttärijuoma
+let ME=null;
+const refUrl=()=>ME&&ME.ref?"https://malakairavintola.fi/tilaa.html?ref="+ME.ref:"https://malakairavintola.fi/tilaa.html";
+async function meLoad(){try{const{data:{session}}=await SB.auth.getSession();if(!session)return null;const r=await pub({action:"me",at:session.access_token});ME=r&&!r.error?r:null}catch(e){ME=null}return ME}
+const MON=["tammikuu","helmikuu","maaliskuu","huhtikuu","toukokuu","kesäkuu","heinäkuu","elokuu","syyskuu","lokakuu","marraskuu","joulukuu"];
+function vInvite(){const c=mk("div",{class:"ac-card ac-inv",id:"kutsu"});
+  const fill=()=>{c.textContent="";const e=ME?ME.eur||5:5,mn=ME?ME.min||10:10;
+    c.append(mk("h2",{html:"Kutsu kaveri – <em>saatte molemmat "+e+" €</em>"}),
+      mk("p",{class:"ac-mut",text:`Kun kaverisi tekee ensimmäisen nettitilauksensa linkilläsi, hän saa −${e} € (tilaus väh. ${mn} €) ja sinä ${e} € kupongin omalle tilillesi, kun tilaus on noudettu tai toimitettu.`}),
+      ME&&ME.ref?mk("div",{class:"inv-box"},mk("small",{text:"Oma kutsulinkkisi"}),mk("b",{text:"malakairavintola.fi/tilaa.html?ref="+ME.ref}),mk("span",{class:"inv-code",text:"Koodi "+ME.ref})):mk("p",{class:"ac-mut",text:"Ladataan kutsulinkkiä…"}),
+      mk("div",{class:"inv-btns"},mk("button",{type:"button",class:"ac-btn y",text:"Jaa kutsulinkki",onclick:shareApp}),mk("button",{type:"button",class:"ac-btn",text:"Kopioi",onclick:async()=>{try{await navigator.clipboard.writeText(refUrl());toast("Kutsulinkki kopioitu")}catch(x){}}})),
+      mk("p",{class:"inv-n",text:"Onnistuneet kutsut: "+(ME?ME.refN||0:0)}))};
+  fill();if(!ME)meLoad().then(fill);return c}
+function vBday(){const c=mk("div",{class:"ac-card ac-bd",id:"synttarit"});
+  const fill=()=>{c.textContent="";c.append(mk("h2",{html:"Synttäri<em>juoma</em> 🎂"}));
+    if(ME&&ME.bday){const[m,d]=ME.bday.split("-").map(Number);
+      c.append(mk("p",{class:"ac-mut",text:`Syntymäpäiväsi: ${d}. ${MON[m-1]}ta. Saat sinä päivänä tilillesi ja sähköpostiisi kupongin: ilmainen 0,33 l juoma nettitilaukseen (voimassa 14 päivää).`}));return}
+    c.append(mk("p",{class:"ac-mut",text:"Kerro syntymäpäiväsi, niin tarjoamme syntymäpäivänäsi ilmaisen 0,33 l juoman nettitilaukseen. Vuotta ei tarvita."}));
+    const dd=mk("select",{"aria-label":"Päivä",class:"bd-sel"},mk("option",{value:"",text:"Päivä"}),...Array.from({length:31},(_,i)=>mk("option",{value:String(i+1).padStart(2,"0"),text:String(i+1)})));
+    const mm=mk("select",{"aria-label":"Kuukausi",class:"bd-sel"},mk("option",{value:"",text:"Kuukausi"}),...MON.map((n,i)=>mk("option",{value:String(i+1).padStart(2,"0"),text:n})));
+    const b=mk("button",{type:"button",class:"ac-btn y",text:"Tallenna",onclick:async()=>{if(!dd.value||!mm.value)return toast("Valitse päivä ja kuukausi");
+      if(!confirm(`Tallennetaanko syntymäpäiväksi ${+dd.value}. ${MON[+mm.value-1]}ta? Sitä ei voi itse muuttaa myöhemmin.`))return;
+      b.disabled=true;try{const{data:{session}}=await SB.auth.getSession();const r=await pub({action:"bday_set",at:session.access_token,md:mm.value+"-"+dd.value});
+        if(r.error){toast(r.error);b.disabled=false;return}ME=ME||{};ME.bday=r.bday;toast("Syntymäpäivä tallennettu 🎂");fill()}catch(x){b.disabled=false;toast("Tallennus ei onnistunut")}}});
+    c.append(mk("div",{class:"bd-row"},dd,mm,b))};
+  fill();if(!ME)meLoad().then(fill);return c}
+async function shareApp(){if(!ME)await meLoad();const e=ME?ME.eur||5:5;const d={title:"Malakai Ravintola",text:ME&&ME.ref?`Tilaa Malakaista tällä linkillä, niin saat ensimmäisestä nettitilauksesta −${e} € (uuden asiakkaan −20 % lisäksi)!`:"Tilaa suoraan Malakaista – ensimmäinen nettitilaus −20 % ja bonuskupongit!",url:refUrl()};
   try{if(navigator.share)return await navigator.share(d);await navigator.clipboard.writeText(d.text+" "+d.url);toast("Linkki kopioitu – liitä se viestiin")}catch(e){}}
 function vHub(){const nm=(USER.user_metadata?.name||"").split(" ")[0];
   M.append(mk("div",{class:"hb-hero"},mk("h2",{html:"Hei <em></em>!"}),mk("div",{class:"hb-q"},[["rc","Digikuitit",SUBS.digikuitit],["res","Pöytä&shy;varaukset",SUBS.varaukset],["hist","Tilaus&shy;historia",SUBS.historia],["me","Omat tiedot",SUBS.henkilotiedot]].map(([k,t,f])=>mk("button",{type:"button",class:"hb-qb",onclick:f},mk("span",{html:ico(k)}),mk("b",{html:t}))))));
   M.querySelector(".hb-hero h2 em").textContent=nm||"asiakas";
-  vLive();M.append(mk("div",{class:"ac-grid"},vStamps(),vPerks()));
+  vLive();M.append(mk("div",{class:"ac-grid"},vStamps(),vPerks()));M.append(mk("div",{class:"ac-grid"},vInvite(),vBday()));
   M.append(mk("div",{class:"ac-card hb-list"},
     mk("h3",{text:"Ostoksesi / varauksesi"}),row("rc","Digikuitit","Kuitit kaikista nettitilauksista",SUBS.digikuitit),row("hist","Tilaushistoria","Tilaa uudelleen ja arvioi",SUBS.historia),row("res","Pöytävaraukset","Omat varauksesi ja uusi varaus",SUBS.varaukset),
     mk("h3",{text:"Edut"}),row("cp","Kuponkini","Bonuskupongit ja pisteet","kupongit.html"),row("gift","Lahjakortit","Tarkista saldo ja omat lahjakortit",SUBS.lahjakortit),row("off","Tarjoukset","Voimassa olevat tarjoukset","tarjoukset.html"),
-    mk("h3",{text:"Profiili"}),row("per","Henkilö- ja osoitetiedot","Nimi, puhelin ja toimitusosoite",SUBS.henkilotiedot),row("lock","Kirjautumistiedot","Sähköposti ja salasana",SUBS.kirjautuminen),row("share","Vinkkaa kaverille","Jaa tilauslinkki",shareApp),
+    mk("h3",{text:"Profiili"}),row("per","Henkilö- ja osoitetiedot","Nimi, puhelin ja toimitusosoite",SUBS.henkilotiedot),row("lock","Kirjautumistiedot","Sähköposti ja salasana",SUBS.kirjautuminen),row("share","Kutsu kaveri","Saatte molemmat 5 €",shareApp),
     row("out","Kirjaudu ulos","",async()=>{clearInterval(poll);try{localStorage.removeItem("mk_last")}catch(e){}await SB.auth.signOut({scope:"local"});toast("Kirjauduit ulos")})))}
 })();

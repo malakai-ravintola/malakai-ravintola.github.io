@@ -28,7 +28,7 @@ const litres=n=>{const m=String(n).match(/(\d+(?:[,.]\d+)?)\s*l\b/i);return m?+m
 
 const PT=(()=>{const q=new URLSearchParams(location.search).get("paytest");if(q==="1")ls.set("mk_pt",1);if(q==="0")try{localStorage.removeItem("mk_pt")}catch(e){}return !!ls.get("mk_pt")})();
 const ONLINE=()=>!!CFG&&(CFG.pay==="live"||(CFG.pay==="test"&&PT));
-let CFG=null,FIRST=false,LOY=null,cart=ls.get("mk_cart")||[],cur=null;
+let REF=null,CFG=null,FIRST=false,LOY=null,cart=ls.get("mk_cart")||[],cur=null;
 const save=()=>ls.set("mk_cart",cart);
 
 // ---------- Hinta (sama sääntö kuin palvelimella)
@@ -165,30 +165,41 @@ function add(x){const k=key(x),e=cart.find(i=>key(i)===k);if(e)e.q=Math.min(20,e
   const b=$("#odBar");b.animate&&b.animate([{transform:"scale(1)"},{transform:"scale(1.05)"},{transform:"scale(1)"}],{duration:300})}
 const sub=()=>cart.reduce((a,x)=>a+price(x)*x.q,0);
 const kind=()=>($('input[name="kind"]:checked')||{}).value||"nouto";
-function totals(){const s=sub(),fee=kind()==="kuljetus"&&CFG?CFG.fee:0,pct=FIRST&&CFG?CFG.firstPct:(LOY&&LOY.now?LOY.pct:0),d=pct?Math.round((s+fee)*pct)/100:0,t0=Math.round((s+fee-d)*100)/100;
-  const rw=rwOk(RWSEL,t0)?RWSEL:null;return{s,fee,d,pct,rw,t:Math.round((t0-(rw?rw.eur:0))*100)/100}}
+function totals(){const s=sub(),fee=kind()==="kuljetus"&&CFG?CFG.fee:0,pct=FIRST&&CFG?CFG.firstPct:(LOY&&LOY.now?LOY.pct:0),d=pct?Math.round((s+fee)*pct)/100:0,t00=Math.round((s+fee-d)*100)/100;
+  const ref=FIRST&&REF&&t00>=REF.min?REF.eur:0,t0=Math.round((t00-ref)*100)/100;
+  const rw=rwOk(RWSEL,t0)?RWSEL:null,rwE=rw?cpVal(rw,t0):0;return{s,fee,d,pct,ref,rw,rwE,t:Math.round((t0-rwE)*100)/100}}
 // ---------- Bonuspisteet (1 € = 1 piste)
 let BON={pts:null,email:"",at:"",cps:[]},RWSEL=null,GC=null;
 const gcAmt=t=>GC?Math.min(GC.balance,Math.max(0,t)):0;
 const SBC=window.supabase&&C.url?supabase.createClient(C.url,C.anon):null;
 const bRules=()=>(CFG&&CFG.bonus&&CFG.bonus.tiers)?CFG.bonus:{rate:1,round:300,tiers:[{p:50,e:1},{p:90,e:2},{p:120,e:4},{p:150,e:10},{p:200,e:15},{p:250,e:20},{p:300,e:25}],minMul:2};
 const formEmail=()=>{const f=$("#odForm");return f?f.elements.e.value.trim().toLowerCase():""};
-function rwOk(r,t0){return !!r&&BON.cps.some(c=>c.id===r.id)&&formEmail()===BON.email&&t0>=r.eur*(bRules().minMul||2)}
+const hasDrink=()=>cart.some(x=>/^Juoma 0,33/.test(x.n));
+const cpVal=(c,t0)=>c.kind==="juoma"?Math.min(c.eur,Math.max(0,t0)):c.eur;
+const cpOk=(c,t0)=>c.kind==="juoma"?hasDrink():t0>=c.eur*(bRules().minMul||2);
+const cpName=c=>c.kind==="juoma"?"Synttärijuoma 0,33 l":c.kind==="kaveri"?"Kaverikuponki":"Bonuskuponki";
+function rwOk(r,t0){return !!r&&BON.cps.some(c=>c.id===r.id)&&formEmail()===BON.email&&cpOk(r,t0)}
+// ---------- Kaverikutsu (?ref=KOODI)
+(async()=>{try{const q=new URLSearchParams(location.search).get("ref");if(q)ls.set("mk_ref",{c:q.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12),t:Date.now()});
+  const r0=ls.get("mk_ref");if(!r0||!r0.c||Date.now()-r0.t>60*864e5)return;
+  const r=await call({action:"ref_check",code:r0.c});if(r&&r.ok){REF={code:r0.c,name:r.name,eur:+r.eur||5,min:+r.min||10};refBanner();draw()}}catch(e){}})();
+function refBanner(){if(!REF||document.getElementById("odRefB"))return;const d=document.createElement("div");d.id="odRefB";d.className="od-refb";
+  d.innerHTML=`<b>🎉 ${esc(REF.name)} kutsui sinut Malakaihin!</b><span>Saat ensimmäisestä nettitilauksestasi <strong>−${REF.eur} €</strong> uuden asiakkaan alennuksen lisäksi (tilaus väh. ${REF.min} €).</span>`;
+  const m=document.getElementById("top");if(m)m.prepend(d)}
 async function bonusLoad(){if(!SBC)return;try{const{data:{session}}=await SBC.auth.getSession();if(!session){BON={pts:null,email:"",at:"",cps:[]};return bonus()}
   BON.email=String(session.user.email||"").toLowerCase();BON.at=session.access_token;
-  const[c,k]=await Promise.all([SBC.from("customers").select("points").eq("email",BON.email).maybeSingle(),SBC.from("bonus_coupons").select("id,eur,tier,round").eq("email",BON.email).is("used_at",null).order("eur",{ascending:false})]);
-  BON.pts=+(c.data&&c.data.points)||0;BON.cps=(k.data||[]).map(x=>({id:x.id,eur:+x.eur,tier:x.tier}));try{const w=localStorage.getItem("mk_cp");if(w){localStorage.removeItem("mk_cp");const c0=BON.cps.find(x=>x.id===w);if(c0)RWSEL=c0}}catch(_){}
+  const[c,k]=await Promise.all([SBC.from("customers").select("points").eq("email",BON.email).maybeSingle(),SBC.from("bonus_coupons").select("id,eur,tier,round,kind,expires_at").eq("email",BON.email).is("used_at",null).order("eur",{ascending:false})]);
+  BON.pts=+(c.data&&c.data.points)||0;BON.cps=(k.data||[]).filter(x=>!x.expires_at||new Date(x.expires_at)>new Date()).map(x=>({id:x.id,eur:+x.eur,tier:x.tier,kind:x.kind||"bonus"}));try{const w=localStorage.getItem("mk_cp");if(w){localStorage.removeItem("mk_cp");const c0=BON.cps.find(x=>x.id===w);if(c0)RWSEL=c0}}catch(_){}
   const f=$("#odForm");if(f&&!f.elements.e.value)f.elements.e.value=BON.email}catch(e){}bonus();draw()}
 function nextTier(p){const B=bRules(),r=B.round||300,q=p%r,n=B.tiers.find(x=>x.p>q);return n?{e:n.e,left:n.p-q}:{e:B.tiers[0].e,left:r-q+B.tiers[0].p}}
 function bonus(){const el=$("#odStamps");if(!el)return;if(!cart.length){el.hidden=true;return}el.hidden=false;
-  const B=bRules(),s=sub(),fee=kind()==="kuljetus"&&CFG?CFG.fee:0,pct=FIRST&&CFG?CFG.firstPct:0,t0=Math.round((s+fee-(pct?Math.round((s+fee)*pct)/100:0))*100)/100;
-  const T=totals(),earn=Math.floor(T.t*(B.rate||1));
+  const B=bRules(),T=totals(),t0=Math.round((T.s+T.fee-T.d-T.ref)*100)/100,earn=Math.floor(T.t*(B.rate||1));
   if(BON.pts==null){el.innerHTML=`<div class="od-bn-g"><span class="od-bn-ic">★</span><div><b>Luo tili – kerää bonuskuponkeja</b><span>Tästä tilauksesta <strong>+${earn} pistettä</strong>. Jo 50 pisteellä −1 € kuponki, 300 pisteellä −25 €. Kertyy vain nettitilauksista.</span></div><a href="tili.html" target="_blank" rel="noopener" class="od-bn-a">Luo tili →</a></div>`;return}
   const other=formEmail()&&formEmail()!==BON.email,nx=nextTier(BON.pts);
   const sel=RWSEL&&rwOk(RWSEL,t0)?RWSEL.id:"";
   el.innerHTML=`<div class="od-bn-h"><div><b>Bonuspisteesi <em>${BON.pts} p</em></b><span>${other?"Käytä tilisi sähköpostia ("+esc(BON.email)+"), niin voit käyttää kuponkeja.":`Tästä tilauksesta +${earn} p · seuraava kuponki −${nx.e} € vielä ${nx.left} p päässä`}</span></div><a href="tili.html#bonus" target="_blank" rel="noopener" class="od-bn-a">Lisätietoja</a></div>`+
-   (BON.cps.length?`<div class="od-bn-r">${BON.cps.map(c=>{const big=t0>=c.eur*(B.minMul||2),on=sel===c.id;
-    return`<button type="button" class="od-bn${on?" on":""}" data-cp="${c.id}" ${!other&&big?"":"disabled"}><b>−${c.eur} €</b><small>Bonuskuponki</small><i>${other?"Tilin sähköposti":!big?"Tilaus väh. "+eur(c.eur*(B.minMul||2)):on?"Käytössä ✓":"Käytä"}</i></button>`}).join("")}</div>`
+   (BON.cps.length?`<div class="od-bn-r">${BON.cps.map(c=>{const big=cpOk(c,t0),on=sel===c.id,dr=c.kind==="juoma";
+    return`<button type="button" class="od-bn${on?" on":""}" data-cp="${c.id}" ${!other&&big?"":"disabled"}><b>${dr?"0,33 l 🎂":"−"+c.eur+" €"}</b><small>${cpName(c)}</small><i>${other?"Tilin sähköposti":!big?(dr?"Lisää Juoma 0,33 l":"Tilaus väh. "+eur(c.eur*(B.minMul||2))):on?"Käytössä ✓":dr?"Juoma ilmaiseksi":"Käytä"}</i></button>`}).join("")}</div>`
    :`<p class="od-bn-n">Sinulla ei ole vielä kuponkeja. Ensimmäinen tulee 50 pisteellä.</p>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b||b.disabled)return;const c=BON.cps.find(x=>x.id===b.dataset.cp);RWSEL=RWSEL&&RWSEL.id===c.id?null:c;draw()});
 function draw(){
@@ -199,7 +210,7 @@ function draw(){
   const nq=cart.reduce((a,x)=>a+x.q,0),ch=$("#odCH");if(ch)ch.textContent=nq?nq+" tuote"+(nq>1?"tta":""):"";
   L.innerHTML=cart.length?cart.map((x,i)=>{const im=cimg(x);return`<div class="od-line"><span class="od-li">${im?`<img src="${im}" alt="" loading="lazy">`:"<i>M</i>"}</span><div class="od-lt"><b>${esc(x.n)}</b>${optTxt(x)?`<small>${esc(optTxt(x))}</small>`:""}${x.m?`<small class="od-lm">Toive: ${esc(x.m)}</small>`:""}</div><div class="od-lr"><em>${eur(price(x)*x.q)}</em><div class="od-q"><button type="button" data-i="${i}" data-d="-1" aria-label="${x.q>1?"Vähemmän":"Poista"}">${x.q>1?"−":TR}</button><b>${x.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Enemmän">+</button></div></div></div>`}).join(""):'<div class="od-empty"><span>🛒</span><b>Ostoskori on tyhjä</b><small>Lisää tuotteita listalta.</small></div>';
   const T=totals(),n=cart.reduce((a,x)=>a+x.q,0);
-  $("#odSum").innerHTML=`<div><span>Tuotteet</span><span>${eur(T.s)}</span></div>`+(kind()==="kuljetus"?`<div><span>Kuljetus</span><span>${eur(T.fee)}</span></div>`:"")+(T.d?`<div class="disc"><span>${FIRST?"Uuden asiakkaan etu":"Kanta-asiakasetu"} −${T.pct} %</span><span>−${eur(T.d)}</span></div>`:"")+(T.rw?`<div class="disc"><span>Bonuskuponki</span><span>−${eur(T.rw.eur)}</span></div>`:"")+`<div class="tot"><span>Yhteensä</span><span>${eur(T.t)}</span></div>`+(GC?`<div class="disc"><span>Lahjakortti ${GC.code}</span><span>−${eur(gcAmt(T.t))}</span></div><div class="tot"><span>Maksettava</span><span>${eur(T.t-gcAmt(T.t))}</span></div>`:"")+`<div class="vat"><span>Veroton hinta</span><span>${eur(T.t-vat(T.t))}</span></div><div class="vat"><span>ALV 13,5 % (sisältyy hintaan)</span><span>${eur(vat(T.t))}</span></div>`;
+  $("#odSum").innerHTML=`<div><span>Tuotteet</span><span>${eur(T.s)}</span></div>`+(kind()==="kuljetus"?`<div><span>Kuljetus</span><span>${eur(T.fee)}</span></div>`:"")+(T.d?`<div class="disc"><span>${FIRST?"Uuden asiakkaan etu":"Kanta-asiakasetu"} −${T.pct} %</span><span>−${eur(T.d)}</span></div>`:"")+(T.ref?`<div class="disc"><span>Kaverietu (${esc(REF.name)} kutsui)</span><span>−${eur(T.ref)}</span></div>`:"")+(T.rw?`<div class="disc"><span>${cpName(T.rw)}</span><span>−${eur(T.rwE)}</span></div>`:"")+`<div class="tot"><span>Yhteensä</span><span>${eur(T.t)}</span></div>`+(GC?`<div class="disc"><span>Lahjakortti ${GC.code}</span><span>−${eur(gcAmt(T.t))}</span></div><div class="tot"><span>Maksettava</span><span>${eur(T.t-gcAmt(T.t))}</span></div>`:"")+`<div class="vat"><span>Veroton hinta</span><span>${eur(T.t-vat(T.t))}</span></div><div class="vat"><span>ALV 13,5 % (sisältyy hintaan)</span><span>${eur(vat(T.t))}</span></div>`;
   upsell();bonus();$("#odBarN").textContent=n;$("#odBarT").textContent=eur(T.t);$("#odBar").hidden=!n;
   const send=$("#odSend"),why=!CFG?"Ladataan…":!CFG.on?"Nettitilaus ei ole käytössä":!$("#odWhen").value?"Ei vapaita aikoja":(kind()==="kuljetus"&&cart.some(x=>x.c==="Tarjous"))?"Tarjous on vain noutona – valitse Nouto":!n?"Ostoskori on tyhjä":(kind()==="kuljetus"&&T.s<CFG.min?"Vähimmäistilaus kuljetukseen "+eur(CFG.min):"");
   send.disabled=!!why;const pay=Math.round((T.t-gcAmt(T.t))*100)/100;send.textContent=why||(GC&&pay<=0?"Lähetä tilaus · maksettu lahjakortilla":(ONLINE()?"Siirry maksamaan · ":"Lähetä tilaus · ")+eur(pay))}
@@ -231,7 +242,7 @@ $("#odWhen").addEventListener("change",()=>{when();draw()});
 let fT=null;async function checkFirst(){const f=$("#odForm"),e=f.elements.e.value.trim(),p=f.elements.p.value.trim();
   if(!/^\S+@\S+\.\S+$/.test(e)||p.replace(/\D/g,"").length<7){FIRST=false;LOY=null;stamps();draw();return}
   try{const r=await call({action:"first",e,p});FIRST=!!r.first;if(CFG)CFG.firstPct=r.pct;LOY=r.every>0&&r.loyPct>0?{n:+r.count||0,every:+r.every,pct:+r.loyPct,now:!!r.loy}:null}catch(x){FIRST=false;LOY=null}
-  $("#odFirst").hidden=!FIRST;stamps();draw()}
+  $("#odFirst").hidden=!FIRST;if(FIRST&&REF)$("#odFirst").textContent=`🎉 Tervetuloa uutena asiakkaana! Saat ensimmäisestä tilauksestasi uuden asiakkaan alennuksen ja ${REF.name} kutsui sinut: lisäksi −${REF.eur} € (tilaus väh. ${REF.min} €).`;stamps();draw()}
 function stamps(){bonus();return;const el=$("#odStamps");if(!el)return;if(!LOY||FIRST){el.hidden=true;return}
   const k=LOY.now?LOY.every:LOY.n%LOY.every,left=LOY.every-k;el.hidden=false;
   el.innerHTML=`<div class="od-st-h"><b>${LOY.now?"🎉 Tämä on "+LOY.every+". tilauksesi – saat −"+LOY.pct+" %!":"Leimakortti "+k+"/"+LOY.every}</b><span>${LOY.now?"Kanta-asiakasetu lasketaan automaattisesti.":"Jokainen tilaus = 1 leima. Joka "+LOY.every+". tilaus −"+LOY.pct+" %."}</span></div><div class="od-st-r">${Array.from({length:LOY.every},(_,i)=>`<i class="${i<k?"on":""}${i===LOY.every-1?" gift":""}">${i===LOY.every-1?"%":i<k?"✓":""}</i>`).join("")}</div>`}
@@ -284,14 +295,14 @@ $("#odForm").onsubmit=async e=>{e.preventDefault();const f=e.target,send=$("#odS
   if(k==="kuljetus"){if(!/\d/.test(v("a"))){alert("Lisää katuosoitteeseen talon numero.");f.elements.a.focus();return}if(!/^\d{5}$/.test(v("z"))){alert("Tarkista postinumero (5 numeroa).");f.elements.z.focus();return}}
   ls.set("mk_me",{n:v("n"),p:v("p"),e:v("e"),a:v("a"),apt:v("apt"),door:v("door"),z:v("z"),ci:v("ci")});
   send.disabled=true;send.textContent="Lähetetään…";clearTimeout(fT);await checkFirst();if(RWSEL&&SBC){try{const{data:{session}}=await SBC.auth.getSession();if(session)BON.at=session.access_token}catch(e){}}const T0=totals();send.disabled=true;send.textContent="Lähetetään…";
-  try{const r=await call({action:"order",kind:k,n:v("n"),p:v("p"),e:v("e"),a:v("a"),apt:v("apt"),door:v("door"),dn:v("dn"),z:v("z"),ci:v("ci"),m:v("m"),w:v("w"),website:f.elements.website.value,vt:(ls.get("mk_vt")||{})[v("e").toLowerCase()]||"",vc:VC,cp:T0.rw?T0.rw.id:"",at:T0.rw?BON.at:"",gc:GC?GC.code:"",pay:($('input[name="pay"]:checked')||{}).value||"kortti",pt:PT,total:T0.t,
+  try{const r=await call({action:"order",kind:k,n:v("n"),p:v("p"),e:v("e"),a:v("a"),apt:v("apt"),door:v("door"),dn:v("dn"),z:v("z"),ci:v("ci"),m:v("m"),w:v("w"),website:f.elements.website.value,vt:(ls.get("mk_vt")||{})[v("e").toLowerCase()]||"",vc:VC,cp:T0.rw?T0.rw.id:"",at:T0.rw?BON.at:"",ref:T0.ref?REF.code:"",gc:GC?GC.code:"",pay:($('input[name="pay"]:checked')||{}).value||"kortti",pt:PT,total:T0.t,
       items:cart.map(x=>({c:x.c,n:x.n,s:x.s,o:x.o,t:x.t,tx:x.tx,x:x.x,meal:x.meal,l:x.l,pt:x.pt,d:x.d,dr:x.dr,hot:x.hot,sp:x.sp,q:x.q,m:x.m}))});
     VC="";if(r.vt){const t=ls.get("mk_vt")||{};t[v("e").toLowerCase()]=r.vt;ls.set("mk_vt",t)}
     if(r.pay_url){try{const im=x=>{const f=IMG[x.n]||(x.c==="Wings"?"wings":"");return f?T+(f.includes(".")?f:f+".webp"):""};ls.set("mk_paying",{t:r.t,e:v("e"),name:v("n").split(" ")[0],kind:k,cp:T0.rw?T0.rw.id:"",items:cart.filter(x=>x.c!=="Päivän pizza").map(x=>({...x,img:im(x)}))})}catch(e){}
       send.textContent="Siirrytään maksamaan…";location.href=r.pay_url;return}
     $("#odDoneT").innerHTML=`Tilausnumerosi on <b>#${r.no}</b>.${r.discount?" Sait alennusta "+eur(r.discount)+".":""}${r.gift?" Lahjakortilla maksettiin "+eur(r.gift)+(GC?", ja lahjakortille jäi saldoa <b>"+eur(Math.max(0,GC.balance-r.gift))+"</b>":"")+".":""} Lähetimme vahvistuksen osoitteeseen ${esc(v("e"))}.${r.earn?(BON.pts==null?" Tästä tilauksesta kertyy <b>+"+r.earn+" bonuspistettä</b> – <a href=\"tili.html\" style=\"color:#E3A51C;font-weight:700\">luo tili samalla sähköpostilla</a>, niin näet ja voit käyttää ne.":" Saat tilauksesta <b>+"+r.earn+" bonuspistettä</b>, kun se on luovutettu."):""}<br><br>Saat toisen viestin, kun olemme hyväksyneet tilauksen ja ${k==="kuljetus"?"arvioineet toimitusajan":"tiedämme valmistumisajan"}. Kiireellisissä asioissa soita 045 353 7000.`;
     try{const im=x=>{const f=IMG[x.c==="Päivän pizza"?x.n:x.n]||(x.c==="Wings"?"wings":"");return f?T+(f.includes(".")?f:f+".webp"):""};ls.set("mk_last",{no:r.no,date:new Date().toISOString(),total:r.total,name:v("n").split(" ")[0],items:cart.filter(x=>x.c!=="Päivän pizza").map(x=>({...x,img:im(x)}))})}catch(e){}
-    if(T0.rw)BON.cps=BON.cps.filter(c=>c.id!==T0.rw.id);RWSEL=null;GC=null;cart=[];save();draw();$("#odCart").classList.remove("open");$("#odDone").hidden=false}
+    if(T0.ref){try{localStorage.removeItem("mk_ref")}catch(e){}REF=null}if(T0.rw)BON.cps=BON.cps.filter(c=>c.id!==T0.rw.id);RWSEL=null;GC=null;cart=[];save();draw();$("#odCart").classList.remove("open");$("#odDone").hidden=false}
   catch(x){if(x.j&&x.j.need){
       if(x.j.need==="verify"||VC==="RESEND"){try{await call({action:"verify_send",e:v("e"),p:v("p")})}catch(y){VC="";alert(y.message);draw();return}}
       const c=await codeAsk(v("e"),x.j.need==="code"||VC?x.j.error:"");if(!c){VC="";draw();return}

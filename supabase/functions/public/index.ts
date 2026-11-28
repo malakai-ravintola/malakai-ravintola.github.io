@@ -295,6 +295,54 @@ function discountFor(n: number, firstPct: number, L: { every: number; pct: numbe
   if (n > 0 && L.every > 0 && L.pct > 0 && (n + 1) % L.every === 0) return { pct: L.pct, note: `Kanta-asiakasetu ${n + 1}. tilaus -${L.pct} %`, loy: true };
   return { pct: 0, note: null, loy: false };
 }
+// Kaverikutsu: kaveri saa ensimmäisestä tilauksesta −5 €, kutsuja 5 € kupongin kun tilaus on luovutettu (tietokannan trigger)
+const REF_EUR = 5, REF_MIN = 10;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+async function refOwner(code: string, email: string, phone: string) {
+  const c0 = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (c0.length < 4) return null;
+  const { data: c } = await db.from("customers").select("email,name,phone,ref_code").eq("ref_code", c0).maybeSingle();
+  if (!c) return null;
+  if (email && String(c.email).toLowerCase() === email.toLowerCase()) return null;
+  if (phone && c.phone && norm(String(c.phone)) === norm(phone)) return null;
+  return { code: c0, name: String(c.name || "").split(" ")[0] || "Kaverisi" };
+}
+async function authUser(at: unknown) {
+  if (!at) return null;
+  const { data: u } = await db.auth.getUser(s(at, 4000));
+  return u?.user?.email ? u.user : null;
+}
+async function couponMails() {
+  const { data } = await db.from("bonus_coupons").select("id,email,eur,kind,note,expires_at,created_at,tier").in("kind", ["kaveri", "juoma"]).is("mailed_at", null).gte("created_at", new Date(Date.now() - 3 * 864e5).toISOString()).limit(30);
+  let n = 0;
+  for (const k of data ?? []) {
+    await db.from("bonus_coupons").update({ mailed_at: new Date().toISOString() }).eq("id", k.id);
+    const { data: c } = await db.from("customers").select("name").eq("email", k.email).maybeSingle();
+    const fn = String(c?.name || "").split(" ")[0] || "Hei";
+    const foot = `<p style="margin:0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Kupongit näet omalla tililläsi: ${SITE}/tili.html</p>`;
+    try {
+      if (k.kind === "kaveri") {
+        const who = String(k.note || "").replace(/^Kaverikutsu:\s*/, "") || "Kaverisi";
+        await mail(k.email, `${who} tilasi kutsullasi – sait 5 € kupongin! 🎉`,
+          `Hei ${fn}!\n\n${who} teki ensimmäisen tilauksensa Malakaista sinun kutsullasi. Kiitos suosittelusta!\n\nOmalle tilillesi on lisätty −5 € kuponki. Käytä se seuraavassa nettitilauksessa (vähintään 10 €): kirjaudu omalle tilille ja valitse kuponki ostoskorissa.\n\nTilaa: ${SITE}/tilaa.html\n\nKutsu lisää kavereita, niin saat jokaisesta uuden 5 € kupongin.\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000`, undefined,
+          E.shell({ pre: "Kaverisi tilasi – sait 5 € kupongin.", tag: "Kaverikutsu", title: `Kiitos suosittelusta, ${E.esc(fn)}!`,
+            body: E.p(`<b>${E.esc(who)}</b> teki ensimmäisen tilauksensa Malakaista sinun kutsullasi.`) + E.big("−5 €", "Kuponki omalla tililläsi") +
+              E.p("Käytä kuponki seuraavassa nettitilauksessa (vähintään 10 €): kirjaudu omalle tilille ja valitse kuponki ostoskorissa. Kutsu lisää kavereita – jokaisesta saat uuden 5 € kupongin."),
+            foot: E.btn(`${SITE}/tilaa.html`, "Tilaa ja käytä kuponki") + foot }));
+      } else {
+        const until = k.expires_at ? new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(k.expires_at)) : "";
+        await mail(k.email, `Hyvää syntymäpäivää, ${fn}! 🎂 Juoma on meiltä`,
+          `Hyvää syntymäpäivää, ${fn}!\n\nMalakai tarjoaa sinulle juoman: omalle tilillesi on lisätty kuponki – ilmainen 0,33 l juoma seuraavaan nettitilaukseen${until ? ` (voimassa ${until} asti)` : ""}.\n\nNäin käytät sen: lisää ostoskoriin Juoma 0,33 l, kirjaudu omalle tilille ja valitse kuponki ostoskorissa.\n\nTilaa: ${SITE}/tilaa.html\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000`, undefined,
+          E.shell({ pre: "Ilmainen 0,33 l juoma syntymäpäiväsi kunniaksi.", tag: "Hyvää syntymäpäivää", title: `Onnea, ${E.esc(fn)}! 🎂`,
+            body: E.p("Malakai tarjoaa sinulle juoman syntymäpäiväsi kunniaksi.") + E.big("0,33 l", "Ilmainen juoma") +
+              E.p(`Lisää ostoskoriin <b>Juoma 0,33 l</b>, kirjaudu omalle tilille ja valitse kuponki ostoskorissa.${until ? ` Kuponki on voimassa <b>${until}</b> asti.` : ""}`),
+            foot: E.btn(`${SITE}/tilaa.html`, "Tilaa ja käytä kuponki") + foot }));
+      }
+      n++;
+    } catch (_e) { /* seuraava */ }
+  }
+  return n;
+}
 async function saveCustomer(o: any) {
   const { data: c } = await db.from("customers").select("*").eq("email", o.email).maybeSingle();
   const now = new Date().toISOString();
@@ -414,20 +462,33 @@ async function placeOrder(b: any) {
   }
   items.forEach((i: any) => delete i.until);
   if (/^\d{4}-/.test(want) && items.some((i: any) => i.c === "Päivän pizza")) return j({ error: "Päivän pizza on tilattavissa vain samalle päivälle. Poista se ostoskorista tai valitse aika tälle päivälle." }, 400);
-  const D = discountFor(await orderCount(o.email, o.phone), C.firstPct, { every: C.loyEvery, pct: C.loyPct });
+  const N0 = await orderCount(o.email, o.phone);
+  const D = discountFor(N0, C.firstPct, { every: C.loyEvery, pct: C.loyPct });
   const discount = D.pct ? Math.round((subtotal + fee) * D.pct) / 100 : 0;
   o.discount = discount; o.discount_note = D.note;
   o.want = want; o.items = items; o.subtotal = subtotal; o.fee = fee; o.total = Math.round((subtotal + fee - discount) * 100) / 100;
+  if (b.ref && N0 === 0 && o.total >= REF_MIN) {
+    const R = await refOwner(s(b.ref, 12), o.email, o.phone);
+    if (R) { o.ref = R.code; o.discount = r2(o.discount + REF_EUR); o.discount_note = [o.discount_note, `Kaverietu −${REF_EUR} €`].filter(Boolean).join(" + "); o.total = r2(o.total - REF_EUR); }
+  }
   let CP: { id: string; eur: number } | null = null;
   if (b.cp) {
     const { data: u } = await db.auth.getUser(s(b.at, 4000));
     if (!u?.user || String(u.user.email || "").toLowerCase() !== o.email) return j({ error: "Kirjaudu omalle tilillesi samalla sähköpostilla, niin voit käyttää bonuskupongin." }, 400);
-    const { data: k } = await db.from("bonus_coupons").select("id,eur,used_at").eq("id", s(b.cp, 40)).eq("email", o.email).maybeSingle();
+    const { data: k } = await db.from("bonus_coupons").select("id,eur,used_at,kind,expires_at").eq("id", s(b.cp, 40)).eq("email", o.email).maybeSingle();
     if (!k || k.used_at) return j({ error: "Kuponki on jo käytetty tai sitä ei löydy. Päivitä sivu." }, 400);
-    const ce = +k.eur;
-    if (o.total < ce * BONUS.minMul) return j({ error: `Kuponki −${ce} € vaatii vähintään ${eur(ce * BONUS.minMul)} tilauksen.` }, 400);
+    if (k.expires_at && new Date(k.expires_at).getTime() < Date.now()) return j({ error: "Kuponki on vanhentunut. Päivitä sivu." }, 400);
+    let ce = +k.eur, lbl = `Bonuskuponki −${ce} €`;
+    if (k.kind === "juoma") {
+      const dr = items.find((i: any) => /^Juoma 0,33/.test(String(i.n)));
+      if (!dr) return j({ error: "Synttärijuoma: lisää ostoskoriin Juoma 0,33 l, niin se on ilmainen." }, 400);
+      ce = Math.min(ce, o.total); lbl = "Synttärijuoma 0,33 l";
+    } else {
+      if (o.total < ce * BONUS.minMul) return j({ error: `Kuponki −${ce} € vaatii vähintään ${eur(ce * BONUS.minMul)} tilauksen.` }, 400);
+      if (k.kind === "kaveri") lbl = `Kaverikuponki −${ce} €`;
+    }
     CP = { id: k.id, eur: ce };
-    o.discount = Math.round((discount + ce) * 100) / 100; o.discount_note = [D.note, `Bonuskuponki −${ce} €`].filter(Boolean).join(" + ");
+    o.discount = r2(o.discount + ce); o.discount_note = [o.discount_note, lbl].filter(Boolean).join(" + ");
     o.total = Math.round((o.total - ce) * 100) / 100; o.bonus_coupon = k.id;
   }
   if (typeof b.total === "number" && Math.abs(b.total - o.total) > 0.01) return j({ error: "Hinnat ovat muuttuneet. Tarkista ostoskori ja lähetä uudelleen.", total: o.total }, 409);
@@ -545,6 +606,37 @@ Deno.serve(async (req) => {
     if (b.action === "first") {
       const c = await cfg(), pct = c.firstPct === 0 ? 0 : +c.firstPct || 15, L = loyOf(c), n = await orderCount(s(b.e, 120), s(b.p, 30)), D = discountFor(n, pct, L);
       return j({ first: n === 0 && pct > 0, pct, count: Math.max(0, n), every: L.every, loyPct: L.pct, loy: D.loy });
+    }
+    if (b.action === "ref_check") {
+      const R = await refOwner(s(b.code, 12), s(b.e, 120).toLowerCase(), s(b.p, 30));
+      return j(R ? { ok: true, name: R.name, eur: REF_EUR, min: REF_MIN } : { ok: false });
+    }
+    if (b.action === "me") {
+      const u = await authUser(b.at); if (!u) return j({ error: "Kirjaudu sisään." }, 401);
+      const em = String(u.email).toLowerCase();
+      let { data: c } = await db.from("customers").select("ref_code,ref_count,bday").eq("email", em).maybeSingle();
+      if (!c) {
+        const md: any = u.user_metadata || {};
+        await db.from("customers").insert({ email: em, name: s(md.name, 80) || null, phone: md.phone ? norm(s(md.phone, 30)) : null, points: 0 });
+        ({ data: c } = await db.from("customers").select("ref_code,ref_count,bday").eq("email", em).maybeSingle());
+      }
+      return j({ ref: c?.ref_code || "", refN: c?.ref_count || 0, bday: c?.bday || null, eur: REF_EUR, min: REF_MIN });
+    }
+    if (b.action === "bday_set") {
+      const u = await authUser(b.at); if (!u) return j({ error: "Kirjaudu sisään." }, 401);
+      const md = s(b.md, 5), m = md.match(/^(\d{2})-(\d{2})$/);
+      if (!m || +m[1] < 1 || +m[1] > 12 || +m[2] < 1 || +m[2] > new Date(2024, +m[1], 0).getDate()) return j({ error: "Tarkista päivä ja kuukausi." }, 400);
+      const em = String(u.email).toLowerCase();
+      const { data: c } = await db.from("customers").select("bday").eq("email", em).maybeSingle();
+      if (c?.bday && c.bday !== md) return j({ error: "Syntymäpäivä on jo tallennettu. Jos se on väärin, soita 045 353 7000." }, 400);
+      if (!c) { const mt: any = u.user_metadata || {}; await db.from("customers").insert({ email: em, name: s(mt.name, 80) || null, phone: mt.phone ? norm(s(mt.phone, 30)) : null, points: 0, bday: md }); }
+      else await db.from("customers").update({ bday: md }).eq("email", em);
+      return j({ ok: true, bday: md });
+    }
+    if (b.action === "coupon_mails") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      return j({ sent: await couponMails() });
     }
     if (b.action === "reviews") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();

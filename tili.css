@@ -154,3 +154,9 @@
 .gb-buy{display:block;text-align:center;margin-top:16px}
 .gb-chk{background:#121212;border:1px solid #262626;border-radius:18px;padding:16px}
 .gb-h{margin:24px 0 10px!important}
+
+.ac-grid+.ac-grid{margin-top:16px}
+.ac-inv h2,.ac-bd h2{margin:0 0 8px;font-family:'Playfair Display',serif}.ac-inv h2 em,.ac-bd h2 em{color:var(--oy,#E0A93A)}
+.inv-box{background:#141414;border:1.5px dashed var(--oy,#E0A93A);border-radius:14px;padding:12px 14px;margin:12px 0;word-break:break-all}.inv-box small{display:block;color:#9a9a9a;font-size:.75rem}.inv-box b{display:block;font-size:.95rem}.inv-code{display:inline-block;margin-top:6px;background:var(--oy,#E0A93A);color:#0A0A0A;font-weight:800;border-radius:999px;padding:3px 10px;font-size:.8rem;letter-spacing:1px}
+.inv-btns{display:flex;gap:10px;flex-wrap:wrap}.inv-n{margin:12px 0 0;font-weight:700;font-size:.9rem;color:#cfcfcf}
+.bd-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.bd-sel{flex:1;min-width:110px;background:#141414;color:#fff;border:1.5px solid #333;border-radius:12px;padding:12px;font:600 1rem Inter,sans-serif}
