@@ -249,7 +249,7 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
     if (pp.length !== nk || pp.some((v: string) => !DPS.includes(v))) throw new Error(`Valitse pakettiin ${nk} dippiä`);
     const tx = t.map((_: string, i: number) => pick(Array.isArray(x.tx) ? x.tx[i] : []));
     const nx = tx.reduce((a: number, l: string[]) => a + l.length, 0);
-    return { c, n, q, unit: Math.round((+pk.price + nx * XT.n) * 100) / 100, opt: ["Pizzat: " + t.map((p: string, i: number) => p + (tx[i].length ? " (+ " + tx[i].join(", ") + ")" : "")).join(", "), nd ? "Juomat 0,5 l: " + pd.join(", ") : "", nk ? "Dipit: " + pp.join(", ") : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
+    return { c, n, q, unit: Math.round((+pk.price + nx * XT.n) * 100) / 100, opt: ["Pizzat: " + t.map((p: string, i: number) => p + (tx[i].length ? " (+ " + tx[i].join(", ") + ")" : "")).join(", "), nd ? "Juomat 0,5 l: " + pd.join(", ") : "", nk ? "Dipit: " + pp.join(", ") : "", pk.pickup ? "vain nouto" : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
   }
   if (c === "Tarjous") {
     const t0 = today(), of = (S.offers || []).find((o: any) => o.on && o.title === n && (!o.from || o.from <= t0) && (!o.until || o.until >= t0));
@@ -479,6 +479,7 @@ async function placeOrder(b: any) {
       return j({ error: "Valittu aika ei ole enää vapaana. Valitse toinen aika." }, 400);
     want = (di > 0 ? D0.date + " " : "") + clock(w);
   }
+  if (kind === "kuljetus" && items.some((i: any) => i.c === "Paketti" && (S.packs || []).some((p: any) => p.name === i.n && p.pickup))) return j({ error: "Paketti on voimassa vain noutona. Valitse Nouto." }, 400);
   if (items.some((i: any) => i.c === "Tarjous")) {
     if (kind === "kuljetus") return j({ error: "Tarjous on voimassa vain noutona. Valitse Nouto." }, 400);
     const wd = /^\d{4}-/.test(want) ? want.slice(0, 10) : today();
