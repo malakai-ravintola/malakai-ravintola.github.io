@@ -553,7 +553,7 @@ window.SITE=/*BEGIN*/{
    "drinks": 2,
    "dips": 2,
    "text": "2 pizzaa listalta + 2 × 0,5 l juoma + 2 dippiä valintasi mukaan.",
-   "image": "tarjous-3-pizzaa"
+   "image": "kaveripaketti"
   }
  ],
  "offers": [
