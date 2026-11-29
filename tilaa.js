@@ -104,18 +104,12 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
   const go=e=>{const r=e.target.closest(".od-it");if(!r)return;const b=r.querySelector(".od-plus");if(b&&b.disabled)return;open(r.dataset.c,r.dataset.n)};
   m.addEventListener("click",go);m.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("od-it")){e.preventDefault();go(e)}});
   tiles.addEventListener("click",e=>{const t=e.target.closest("[data-open]");if(t){e.preventDefault();open("Pizza",t.dataset.open)}});
-  // Välilehdet: kerralla näkyy yksi kategoria (yläreunan rivi ja kategoriakuvat vaihtavat välilehteä)
+  // Aktiivinen välilehti seuraa vieritystä
+  const links=[...cats.querySelectorAll("a")],secs=links.map(a=>document.getElementById(a.hash.slice(1)));
+  const spy=()=>{let i=0;secs.forEach((s,k)=>{if(s&&s.getBoundingClientRect().top<(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--odTop"))||170)+20)i=k});links.forEach((a,k)=>a.classList.toggle("on",k===i));
+    const a=links[i];if(a&&spy.l!==a){spy.l=a;const w=cats;w.scrollTo({left:a.offsetLeft-w.clientWidth/2+a.clientWidth/2,behavior:"smooth"})}};
   const pin=()=>{const tb=document.getElementById("topbar"),y=tb?Math.max(0,tb.getBoundingClientRect().bottom):64;cats.parentElement.style.top=y+"px";document.documentElement.style.setProperty("--odTop",(y+60)+"px")};
-  const secAll=()=>[...m.querySelectorAll(":scope>.od-sec")];
-  const show=(id,scroll)=>{const S=secAll();if(!S.length)return;const t=S.find(s=>s.id===id)||S[0];S.forEach(s=>s.hidden=s!==t);
-    cats.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.hash==="#"+t.id));const a=cats.querySelector('a[href="#'+t.id+'"]');
-    if(a)cats.scrollTo({left:a.offsetLeft-cats.clientWidth/2+a.clientWidth/2,behavior:"smooth"});
-    if(scroll){const top=m.getBoundingClientRect().top+scrollY-(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--odTop"))||170)-6;if(scroll==="force"||scrollY>top)window.scrollTo({top,behavior:"smooth"})}show.cur=t.id};
-  window.__odShow=show;
-  document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.open)return;const id=a.hash.slice(1),s=document.getElementById(id);if(!s||s.parentElement!==m)return;
-    e.preventDefault();show.user=true;show(id,a.closest("#odCats")?true:"force");history.replaceState(null,"",a.hash)});
-  if(location.hash)show.user=true;show(location.hash.slice(1),false);
-  addEventListener("scroll",()=>{cancelAnimationFrame(pin.r);pin.r=requestAnimationFrame(pin)},{passive:true});addEventListener("resize",pin);pin()}
+  addEventListener("scroll",()=>{cancelAnimationFrame(spy.r);spy.r=requestAnimationFrame(()=>{pin();spy()})},{passive:true});addEventListener("resize",pin);pin();spy()}
 
 // ---------- Tuotekortti
 const row=(name,type,v,sel)=>`<label class="od-row${v[3]?" od-drow":""}"><input type="${type}" name="${name}" value="${esc(v[0])}"${sel?" checked":""}${v[3]?` data-img="${v[3]}"`:""}><i></i>${v[3]?`<img src="${T}${v[3]}.webp?v=16" alt="" loading="lazy">`:(v.length>3?`<b class="od-rph" aria-hidden="true"></b>`:"")}<span>${esc(v[1])}</span><em>${v[2]||""}</em></label>`;
@@ -355,13 +349,4 @@ document.addEventListener("click",e=>{if(e.target.id==="odGcX"){GC=null;$("#odGc
 menu();draw();load().then(()=>{kindUi();draw()});bonusLoad();payReturn();
 {const q=new URLSearchParams(location.search).get("tarjous");if(q&&offOf(q))setTimeout(()=>open("Tarjous",q),300)}
 setInterval(()=>{if(document.visibilityState==="visible")load()},120000);
-// ---------- Suosituimmat (eniten tilatut viimeisen 60 päivän nettitilauksista)
-(async()=>{try{const r=await call({action:"popular"});const L=(r&&r.items)||[],m=document.getElementById("odMenu");if(!m||!L.length)return;
-  for(let i=0;i<50&&!m.querySelector(".od-it");i++)await new Promise(z=>setTimeout(z,100));
-  const rows=[];for(const x of L){const e=[...m.querySelectorAll(".od-it")].find(n=>n.dataset.c===x.c&&n.dataset.n===x.n&&!n.closest("#suosituimmat"));if(e&&!rows.includes(e))rows.push(e);if(rows.length>=6)break}
-  if(rows.length<3)return;const sec=document.createElement("section");sec.className="od-sec";sec.id="suosituimmat";
-  sec.innerHTML='<h2>Suosituimmat<small>🔥 Eniten tilatut</small></h2>';rows.forEach(e=>{const c=e.cloneNode(true);c.removeAttribute("id");sec.appendChild(c)});
-  m.prepend(sec);const cats=document.getElementById("odCats");if(cats)cats.insertAdjacentHTML("afterbegin",'<a href="#suosituimmat">Suosituimmat</a>');
-  if(window.__odShow){if(!window.__odShow.user)window.__odShow("suosituimmat");else window.__odShow(window.__odShow.cur);}
-  if(typeof stock==="function")try{stock()}catch(e){}}catch(e){}})();
 })();
