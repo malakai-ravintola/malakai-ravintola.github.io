@@ -358,3 +358,5 @@
 .od-rv-st{color:var(--oy,#E0A93A);letter-spacing:1px;font-size:.85rem}
 .od-revs blockquote{max-width:300px;min-width:230px}.od-revs blockquote p{margin:4px 0;font-size:.9rem;line-height:1.35}.od-revs cite{font-style:normal;color:#9a9a9a;font-size:.78rem}
 #suosituimmat h2 small{font:700 .8rem Inter,sans-serif;color:var(--oy,#E0A93A);margin-left:8px;vertical-align:middle}
+
+.od-rv-line{display:inline-flex;align-items:center;gap:6px;color:#cfcfcf;text-decoration:none;font-size:.88rem;font-weight:600}.od-rv-line b{color:var(--oy,#E0A93A);font-size:1rem}.od-revs{padding:4px 0}
