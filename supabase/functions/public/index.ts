@@ -365,6 +365,28 @@ async function couponMails() {
       n++;
     } catch (_e) { /* seuraava */ }
   }
+  // Muistutus: bonuskuponki vanhenee 7 päivän sisällä
+  const soon = new Date(Date.now() + 7 * 864e5).toISOString(), nowIso = new Date().toISOString();
+  const { data: rem } = await db.from("bonus_coupons").select("id,email,eur,expires_at").eq("kind", "bonus").is("used_at", null).is("reminded_at", null).gt("expires_at", nowIso).lt("expires_at", soon).limit(60);
+  const byMail: Record<string, any[]> = {};
+  for (const k of rem ?? []) (byMail[k.email] ||= []).push(k);
+  for (const [em, ks] of Object.entries(byMail)) {
+    await db.from("bonus_coupons").update({ reminded_at: nowIso }).in("id", ks.map((k: any) => k.id));
+    const { data: c } = await db.from("customers").select("name").eq("email", em).maybeSingle();
+    const fn = String(c?.name || "").split(" ")[0] || "Hei";
+    const fmt = (d: string) => new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(d));
+    const sum = ks.reduce((a: number, k: any) => a + (+k.eur), 0), first = ks.map((k: any) => k.expires_at).sort()[0];
+    const list = ks.map((k: any) => `−${eur(+k.eur)} (voimassa ${fmt(k.expires_at)} asti)`).join("\n");
+    try {
+      await mail(em, `${fn}, bonuskuponkisi vanhenee pian ⏳`,
+        `Hei ${fn}!\n\nSinulla on käyttämättömiä bonuskuponkeja yhteensä −${eur(sum)}, ja ne vanhenevat pian:\n${list}\n\nKäytä kuponki seuraavassa nettitilauksessa: kirjaudu omalle tilille ja valitse kuponki ostoskorissa.\n\nTilaa: ${SITE}/tilaa.html\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000`, undefined,
+        E.shell({ pre: `Bonuskuponkisi vanhenee ${fmt(first)}.`, tag: "Muistutus", title: `Kuponkisi vanhenee pian, ${E.esc(fn)}`,
+          body: E.p("Sinulla on käyttämättömiä bonuskuponkeja, jotka vanhenevat pian:") + E.big(`−${eur(sum)}`, `Voimassa ${fmt(first)} asti`) +
+            E.p("Käytä kuponki seuraavassa nettitilauksessa: kirjaudu omalle tilille ja valitse kuponki ostoskorissa."),
+          foot: E.btn(`${SITE}/tilaa.html`, "Tilaa ja käytä kuponki") }));
+      n++;
+    } catch (_e) { /* seuraava */ }
+  }
   return n;
 }
 async function saveCustomer(o: any) {
