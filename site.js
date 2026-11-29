@@ -61,7 +61,7 @@ if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
   os.hidden=!L.length}}
 {const pi=$("#popImg");if(pi&&S.popup&&S.popup.card){pi.src=S.popup.card}}
 // Itsenäisyyspäivä 6.12.: ponnahduskortti näyttää buffetmainoksen ja Varaa pöytä -napin (pikkujoulukortti palaa 7.12.)
-{const pop=$("#pop");if(pop&&now.date<="2026-12-06"){const pi=$("#popImg");if(pi){pi.src="media/itsenaisyyspaiva.jpg?v=4";pi.width=960;pi.alt="Itsenäisyyspäivä su 6.12.2026 Malakai Ravintolassa: pizzabuffet klo 12–19, 13,90 € (norm. 14,90 €). Varaa pöytäsi: 045 353 7000."}
+{const pop=$("#pop");if(pop&&now.date<="2026-12-06"){const pi=$("#popImg");if(pi){pi.src="media/itsenaisyyspaiva.jpg?v=5";pi.width=960;pi.alt="Itsenäisyyspäivä su 6.12.2026 Malakai Ravintolassa: pizzabuffet klo 12–19, 13,90 € (norm. 14,90 €). Varaa pöytäsi: 045 353 7000."}
   pop.setAttribute("aria-label","Itsenäisyyspäivä 6.12.");const q=c=>pop.querySelector(c);
   if(q(".pjk"))q(".pjk").textContent="🇫🇮 Itsenäisyyspäivä su 6.12.";if(q("h2"))q("h2").innerHTML="Pizzabuffet <em>13,90 €</em>";
   if(q(".pjt"))q(".pjt").textContent="Klo 12–19 · norm. 14,90 €. Varaa netissä tai soita 045 353 7000.";
