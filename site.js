@@ -12,6 +12,8 @@ const S=window.SITE||{},DK=["su","ma","ti","ke","to","pe","la"],DN={ma:"Maananta
 const hn=s=>{if(!s)return null;const[a,b]=s.split(":");return +a+(+b||0)/60};
 const H={};DK.forEach((k,i)=>{const h=(S.hours||{})[k];H[i]=h&&h[0]&&h[1]?[hn(h[0]),hn(h[1])]:null});
 const now=fi();
+// Itsenäisyyspäivä: ennakko 6.12. asti, su 6.12. "Hyvää itsenäisyyspäivää", poistuu 6.12. klo 22
+const ITD=now.date==="2026-12-06"&&now.t<22,ITP=now.date<"2026-12-06"||ITD;
 let EN=false;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const until=o=>o&&o.on&&(!o.until||now.date<=o.until);
@@ -46,7 +48,7 @@ if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
   if(b)L.push({i:"fork",t:"Pizzabuffet "+(wk?"la–su":"ma–pe")+" klo "+b.aika+" · "+f(b.pizza),l:"lounas.html"});
   (S.offers||[]).filter(o=>o.on&&(!o.until||now.date<=o.until)&&(!o.from||now.date>=o.from)).forEach(o=>{const d=o.until?o.until.split("-"):null;L.push({i:"tag",t:o.title+(o.price?" "+o.price:"")+(d?" · "+(+d[2])+"."+(+d[1])+". asti":""),l:"index.html#tarjoukset"})});
   if(S.ann&&until(S.ann))L.push({i:"heart",t:S.ann.text.replace(/\s*·?\s*Varaa pöytä\s*→?\s*$/,""),l:S.ann.link||"lounas.html"});
-  if(now.date<="2026-12-06")L.unshift({i:"star",t:"Itsenäisyyspäivä su 6.12. · Pizzabuffet klo 12–19 · 13,90 € (norm. 14,90 €) · Varaa pöytä",l:"index.html#varaa"});
+  if(ITP)L.unshift({i:"star",t:ITD?"Hyvää itsenäisyyspäivää! Tänään pizzabuffet klo 12–19 · 13,90 € · Varaa pöytä":"Itsenäisyyspäivä su 6.12. · Pizzabuffet klo 12–19 · 13,90 € (norm. 14,90 €) · Varaa pöytä",l:"index.html#varaa"});
   if(now.date<="2026-12-23")L.push({i:"star",t:"Pikkujoulut Malakaissa · pienille ja isoille porukoille",l:"pikkujoulut.html"});
   if(!L.length){a.hidden=true}else{let k=0;const show=()=>{const x=L[k%L.length];a.classList.remove("in");setTimeout(()=>{a.innerHTML='<span class="annin">'+I[x.i]+'<span></span></span>';a.querySelector(".annin span").textContent=x.t;a.href=x.l;a.classList.add("in")},L.length>1?250:0);k++};
     show();if(L.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(show,4500)}}}
@@ -61,10 +63,10 @@ if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
   os.hidden=!L.length}}
 {const pi=$("#popImg");if(pi&&S.popup&&S.popup.card){pi.src=S.popup.card}}
 // Itsenäisyyspäivä 6.12.: ponnahduskortti näyttää buffetmainoksen ja Varaa pöytä -napin (pikkujoulukortti palaa 7.12.)
-{const pop=$("#pop");if(pop&&now.date<="2026-12-06"){const pi=$("#popImg");if(pi){pi.src="media/itsenaisyyspaiva.jpg?v=5";pi.width=960;pi.alt="Itsenäisyyspäivä su 6.12.2026 Malakai Ravintolassa: pizzabuffet klo 12–19, 13,90 € (norm. 14,90 €). Varaa pöytäsi: 045 353 7000."}
+{const pop=$("#pop");if(pop&&ITP){const pi=$("#popImg");if(pi){pi.src=ITD?"media/itsenaisyyspaiva-paiva.jpg?v=1":"media/itsenaisyyspaiva.jpg?v=5";pi.width=960;pi.alt="Itsenäisyyspäivä su 6.12.2026 Malakai Ravintolassa: pizzabuffet klo 12–19, 13,90 € (norm. 14,90 €). Varaa pöytäsi: 045 353 7000."}
   pop.setAttribute("aria-label","Itsenäisyyspäivä 6.12.");const q=c=>pop.querySelector(c);
-  if(q(".pjk"))q(".pjk").textContent="🇫🇮 Itsenäisyyspäivä su 6.12.";if(q("h2"))q("h2").innerHTML="Pizzabuffet <em>13,90 €</em>";
-  if(q(".pjt"))q(".pjt").textContent="Klo 12–19 · norm. 14,90 €. Varaa netissä tai soita 045 353 7000.";
+  if(q(".pjk"))q(".pjk").textContent=ITD?"🇫🇮 Hyvää itsenäisyyspäivää!":"🇫🇮 Itsenäisyyspäivä su 6.12.";if(q("h2"))q("h2").innerHTML="Pizzabuffet <em>13,90 €</em>";
+  if(q(".pjt"))q(".pjt").textContent=(ITD?"Tänään klo 12–19":"Klo 12–19")+" · norm. 14,90 €. Varaa netissä tai soita 045 353 7000.";
   const b=$("#popB");if(b){b.href="index.html#varaa";b.innerHTML='Varaa pöytä <span aria-hidden="true">→</span>'}}}
 
 // --- Yläpalkki, valikko
