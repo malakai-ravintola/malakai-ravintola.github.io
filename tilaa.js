@@ -189,7 +189,7 @@ function totals(){const s=sub(),fee=kind()==="kuljetus"&&CFG?CFG.fee:0,pct=FIRST
 let BON={pts:null,email:"",at:"",cps:[]},RWSEL=null,GC=null;
 const gcAmt=t=>GC?Math.min(GC.balance,Math.max(0,t)):0;
 const SBC=window.supabase&&C.url?supabase.createClient(C.url,C.anon):null;
-const bRules=()=>(CFG&&CFG.bonus&&CFG.bonus.tiers)?CFG.bonus:{rate:1,round:300,tiers:[{p:50,e:1},{p:90,e:2},{p:120,e:4},{p:150,e:10},{p:200,e:15},{p:250,e:20},{p:300,e:25}],minMul:2};
+const bRules=()=>(CFG&&CFG.bonus&&CFG.bonus.tiers)?CFG.bonus:{rate:1,round:300,tiers:[{p:50,e:1},{p:90,e:2},{p:120,e:4},{p:150,e:8},{p:200,e:12},{p:250,e:16},{p:300,e:20}],minMul:2};
 const formEmail=()=>{const f=$("#odForm");return f?f.elements.e.value.trim().toLowerCase():""};
 const hasDrink=()=>cart.some(x=>/^Juoma 0,33/.test(x.n));
 const cpVal=(c,t0)=>c.kind==="juoma"?Math.min(c.eur,Math.max(0,t0)):c.eur;
@@ -211,7 +211,7 @@ async function bonusLoad(){if(!SBC)return;try{const{data:{session}}=await SBC.au
 function nextTier(p){const B=bRules(),r=B.round||300,q=p%r,n=B.tiers.find(x=>x.p>q);return n?{e:n.e,left:n.p-q}:{e:B.tiers[0].e,left:r-q+B.tiers[0].p}}
 function bonus(){const el=$("#odStamps");if(!el)return;if(!cart.length){el.hidden=true;return}el.hidden=false;
   const B=bRules(),T=totals(),t0=Math.round((T.s+T.fee-T.d-T.ref)*100)/100,earn=Math.floor(T.t*(B.rate||1));
-  if(BON.pts==null){el.innerHTML=`<div class="od-bn-g"><span class="od-bn-ic">★</span><div><b>Luo tili – kerää bonuskuponkeja</b><span>Tästä tilauksesta <strong>+${earn} pistettä</strong>. Jo 50 pisteellä −1 € kuponki, 300 pisteellä −25 €. Kertyy vain nettitilauksista.</span></div><a href="tili.html" target="_blank" rel="noopener" class="od-bn-a">Luo tili →</a></div>`;return}
+  if(BON.pts==null){el.innerHTML=`<div class="od-bn-g"><span class="od-bn-ic">★</span><div><b>Luo tili – kerää bonuskuponkeja</b><span>Tästä tilauksesta <strong>+${earn} pistettä</strong>. Jo 50 pisteellä −1 € kuponki, 300 pisteellä −20 €. Kertyy vain nettitilauksista.</span></div><a href="tili.html" target="_blank" rel="noopener" class="od-bn-a">Luo tili →</a></div>`;return}
   const other=formEmail()&&formEmail()!==BON.email,nx=nextTier(BON.pts);
   const sel=RWSEL&&rwOk(RWSEL,t0)?RWSEL.id:"";
   el.innerHTML=`<div class="od-bn-h"><div><b>Bonuspisteesi <em>${BON.pts} p</em></b><span>${other?"Käytä tilisi sähköpostia ("+esc(BON.email)+"), niin voit käyttää kuponkeja.":`Tästä tilauksesta +${earn} p · seuraava kuponki −${nx.e} € vielä ${nx.left} p päässä`}</span></div><a href="tili.html#bonus" target="_blank" rel="noopener" class="od-bn-a">Lisätietoja</a></div>`+

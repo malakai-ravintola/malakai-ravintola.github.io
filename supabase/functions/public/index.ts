@@ -303,7 +303,7 @@ async function orderCount(email: string, phone: string) {
 }
 // Leimakortti korvattu bonusjärjestelmällä (1 € = 1 piste)
 const loyOf = (_c: any) => ({ every: 0, pct: 0 });
-const BONUS = { rate: 1, round: 300, tiers: [{ p: 50, e: 1 }, { p: 90, e: 2 }, { p: 120, e: 4 }, { p: 150, e: 10 }, { p: 200, e: 15 }, { p: 250, e: 20 }, { p: 300, e: 25 }], minMul: 2 };
+const BONUS = { rate: 1, round: 300, tiers: [{ p: 50, e: 1 }, { p: 90, e: 2 }, { p: 120, e: 4 }, { p: 150, e: 8 }, { p: 200, e: 12 }, { p: 250, e: 16 }, { p: 300, e: 20 }], minMul: 2 };
 function discountFor(n: number, firstPct: number, L: { every: number; pct: number }) {
   if (n < 0) return { pct: 0, note: null as string | null, loy: false };
   if (n === 0 && firstPct > 0) return { pct: firstPct, note: `Ensitilaus -${firstPct} %`, loy: false };

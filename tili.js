@@ -87,7 +87,7 @@ function vLive(){const act=ORD.filter(o=>["uusi","hyvaksytty","valmis"].includes
 let BLOG=[],BCP=[];
 const GIFT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19v3.5h-19zM12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/></svg>';
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function bRules(){const B=CFG&&CFG.bonus;return B&&B.tiers?B:{rate:1,round:300,tiers:[{p:50,e:1},{p:90,e:2},{p:120,e:4},{p:150,e:10},{p:200,e:15},{p:250,e:20},{p:300,e:25}],minMul:2}}
+function bRules(){const B=CFG&&CFG.bonus;return B&&B.tiers?B:{rate:1,round:300,tiers:[{p:50,e:1},{p:90,e:2},{p:120,e:4},{p:150,e:8},{p:200,e:12},{p:250,e:16},{p:300,e:20}],minMul:2}}
 function bState(){const B=bRules(),R=B.round||300,pts=+(CUS&&CUS.points)||0,rn=pts>0?Math.floor((pts-1)/R)+1:1,q=pts-(rn-1)*R;
   const tiers=B.tiers.map(x=>{const c=BCP.find(k=>k.round===rn&&k.tier===x.p);return{...x,st:c?(c.used_at?"used":"avail"):(q>=x.p?"avail":"lock"),c}});
   const nx=tiers.find(x=>x.p>q)||null,avail=BCP.filter(k=>!k.used_at&&(!k.expires_at||new Date(k.expires_at)>new Date())).sort((a,b)=>b.eur-a.eur);
@@ -116,7 +116,7 @@ function bDetails(){const S=bState(),ov=mk("div",{class:"bd-ov",role:"dialog","a
     mk("section",{class:"bd-sec"},mk("h3",{text:"Saldon kertyminen"}),bBar(S)),
     mk("section",{class:"bd-sec"},mk("h3",{text:"Bonuskupongit, jotka voit ansaita"}),S.tiers.map(tierRow)),
     old.length?mk("section",{class:"bd-sec"},mk("h3",{text:"Käyttämättömät kupongit aiemmilta kierroksilta"}),old.map(k=>mk("div",{class:"bd-t avail"},mk("span",{class:"bd-i",html:CHK}),mk("div",null,mk("b",{text:`−${+k.eur} € Bonuskuponki`}),mk("span",{class:"bd-badge avail",text:"Käytettävissä"}))))):null,
-    mk("section",{class:"bd-sec"},mk("h3",{text:"Bonuskuponkien ehdot"}),mk("p",{class:"bd-txt",text:`Pisteet kertyvät vain nettitilauksista, ja kupongit voi käyttää vain nettitilauksiin – ei ravintolassa eikä muiden palveluiden kautta. Saat 1 pisteen jokaisesta maksetusta eurosta, kun nettitilauksesi on noudettu tai toimitettu. Kun kertyneet pisteet ylittävät rajan, saat kupongin omalle tilillesi: 50 p = −1 €, 90 p = −2 €, 120 p = −4 €, 150 p = −10 €, 200 p = −15 €, 250 p = −20 € ja 300 p = −25 €. ${S.R} pisteen jälkeen alkaa uusi kierros. Yhteen tilaukseen voi käyttää yhden kupongin, ja tilauksen on oltava vähintään kaksinkertainen kupongin arvoon nähden. Kupongin käyttö ei vähennä pisteitä. Perutusta tilauksesta kuponki palautuu. Kuponkeja ei voi vaihtaa rahaksi.`})),
+    mk("section",{class:"bd-sec"},mk("h3",{text:"Bonuskuponkien ehdot"}),mk("p",{class:"bd-txt",text:`Pisteet kertyvät vain nettitilauksista, ja kupongit voi käyttää vain nettitilauksiin – ei ravintolassa eikä muiden palveluiden kautta. Saat 1 pisteen jokaisesta maksetusta eurosta, kun nettitilauksesi on noudettu tai toimitettu. Kun kertyneet pisteet ylittävät rajan, saat kupongin omalle tilillesi: 50 p = −1 €, 90 p = −2 €, 120 p = −4 €, 150 p = −8 €, 200 p = −12 €, 250 p = −16 € ja 300 p = −20 €. ${S.R} pisteen jälkeen alkaa uusi kierros. Yhteen tilaukseen voi käyttää yhden kupongin, ja tilauksen on oltava vähintään kaksinkertainen kupongin arvoon nähden. Kupongin käyttö ei vähennä pisteitä. Perutusta tilauksesta kuponki palautuu. Kuponkeja ei voi vaihtaa rahaksi.`})),
     mk("section",{class:"bd-sec"},
       mk("details",{class:"bd-acc"},mk("summary",{text:"Miten osallistun bonuskuponkeihin?"}),mk("p",{text:"Luo oma tili samalla sähköpostilla, jolla tilaat. Tilaa malakairavintola.fi:n kautta – pisteet kirjautuvat automaattisesti, kun tilaus on luovutettu. Kupongit näkyvät tällä sivulla ja kassalla, kun olet kirjautunut."})),
       mk("details",{class:"bd-acc"},mk("summary",{text:"Lisätietoja"}),mk("p",{text:"Pisteet kertyvät vain malakairavintola.fi:n nettitilauksista (nouto ja kotiinkuljetus), ja kupongit käyvät vain nettitilauksiin. Kupongin valitset tilaussivun kassalla kohdasta Bonuspisteesi. Kysyttävää? Soita 045 353 7000."})),
@@ -129,7 +129,7 @@ function vPerks(){const fp=+(CFG?.firstPct??15),ev=+(CFG?.loyEvery??10),pc=+(CFG
   const P=(on,b,t,s)=>mk("div",{class:"ac-perk"+(on?"":" off")},mk("b",{class:"n",text:b}),mk("div",null,mk("strong",{text:t}),mk("small",{text:s})));
   const c=mk("div",{class:"ac-card"},mk("h2",{html:"Omat <em>edut</em>"}));
   if(fp>0)c.append(P(n===0,"−"+fp+"%","Uuden asiakkaan etu",n===0?"Käytössä ensimmäisessä nettitilauksessasi – lasketaan automaattisesti.":"Käytetty ✓"));
-  c.append(P(true,"1 €","Bonuspisteet","1 € = 1 piste. Kupongit −1 € … −25 € (50–300 p)."));
+  c.append(P(true,"1 €","Bonuspisteet","1 € = 1 piste. Kupongit −1 € … −20 € (50–300 p)."));
   c.append(P(true,"💳","Maksa vasta noudettaessa","Kortilla tai käteisellä – ei ennakkomaksua."));
   if(saved>0)c.append(mk("div",{class:"ac-kv"},mk("span",{text:"Olet säästänyt etuina yhteensä"}),mk("b",{style:"color:var(--ay)",text:eur(saved)})));
   return c}
