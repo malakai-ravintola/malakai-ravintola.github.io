@@ -176,7 +176,7 @@ addEventListener("pageshow",all);}
 // --- Tilaa uudelleen (kirjautunut asiakas, etusivu)
 (function(){const el=document.getElementById("reord");if(!el)return;let L=null,inn=false;
   try{inn=!!Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k));L=JSON.parse(localStorage.getItem("mk_last")||"null")}catch(e){}
-  if(!inn||!L||!L.items||!L.items.length)return;
+  if(!L||!L.items||!L.items.length)return;
   const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const d=new Date(L.date),days=Math.round((Date.now()-d)/864e5),when=days<1?"tänään":days===1?"eilen":days+" päivää sitten";
   const imgs=L.items.slice(0,3).map(i=>i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:`<span class="ph"><img src="media/logo-malakai.svg" alt=""></span>`).join("");

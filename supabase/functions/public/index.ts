@@ -655,6 +655,17 @@ Deno.serve(async (req) => {
       const c = await cfg(), pct = c.firstPct === 0 ? 0 : +c.firstPct || 15, L = loyOf(c), n = await orderCount(s(b.e, 120), s(b.p, 30)), D = discountFor(n, pct, L);
       return j({ first: n === 0 && pct > 0, pct, count: Math.max(0, n), every: L.every, loyPct: L.pct, loy: D.loy });
     }
+    if (b.action === "popular") {
+      const since = new Date(Date.now() - 60 * 864e5).toISOString();
+      const { data } = await db.from("orders").select("items").gte("created_at", since).neq("status", "peruttu").limit(3000);
+      const skip = ["Päivän pizza", "Paketti", "Tarjous", "Dipit ja juomat", "Lisukkeet"], cnt: Record<string, number> = {};
+      for (const o of data ?? []) for (const i of (Array.isArray(o.items) ? o.items : [])) {
+        if (!i || !i.c || !i.n || skip.includes(i.c) || i.n === "Oma valinta") continue;
+        const k = i.c + "\u0001" + i.n; cnt[k] = (cnt[k] || 0) + (+i.q || 1);
+      }
+      const items = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, q]) => { const [c, n] = k.split("\u0001"); return { c, n, q }; });
+      return j({ items });
+    }
     if (b.action === "ref_check") {
       const R = await refOwner(s(b.code, 12), s(b.e, 120).toLowerCase(), s(b.p, 30));
       return j(R ? { ok: true, name: R.name, eur: REF_EUR, min: REF_MIN } : { ok: false });

@@ -349,4 +349,12 @@ document.addEventListener("click",e=>{if(e.target.id==="odGcX"){GC=null;$("#odGc
 menu();draw();load().then(()=>{kindUi();draw()});bonusLoad();payReturn();
 {const q=new URLSearchParams(location.search).get("tarjous");if(q&&offOf(q))setTimeout(()=>open("Tarjous",q),300)}
 setInterval(()=>{if(document.visibilityState==="visible")load()},120000);
+// ---------- Suosituimmat (eniten tilatut viimeisen 60 päivän nettitilauksista)
+(async()=>{try{const r=await call({action:"popular"});const L=(r&&r.items)||[],m=document.getElementById("odMenu");if(!m||!L.length)return;
+  for(let i=0;i<50&&!m.querySelector(".od-it");i++)await new Promise(z=>setTimeout(z,100));
+  const rows=[];for(const x of L){const e=[...m.querySelectorAll(".od-it")].find(n=>n.dataset.c===x.c&&n.dataset.n===x.n&&!n.closest("#suosituimmat"));if(e&&!rows.includes(e))rows.push(e);if(rows.length>=6)break}
+  if(rows.length<3)return;const sec=document.createElement("section");sec.className="od-sec";sec.id="suosituimmat";
+  sec.innerHTML='<h2>Suosituimmat<small>🔥 Eniten tilatut</small></h2>';rows.forEach(e=>{const c=e.cloneNode(true);c.removeAttribute("id");sec.appendChild(c)});
+  m.prepend(sec);const cats=document.getElementById("odCats");if(cats)cats.insertAdjacentHTML("afterbegin",'<a href="#suosituimmat">Suosituimmat</a>');
+  if(typeof stock==="function")try{stock()}catch(e){}}catch(e){}})();
 })();
