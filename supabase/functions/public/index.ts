@@ -186,6 +186,7 @@ const hel = () => {
 };
 const hm = (t: string) => { const [a, b] = String(t || "").split(":"); return +a * 60 + (+b || 0); };
 const DEL_CUT = 30; // kotiinkuljetus päättyy 30 min ennen sulkemista
+const ORDER_CUT = 30; // nettitilaus (myös nouto) sulkeutuu 30 min ennen ravintolan sulkemista
 const clock = (m: number) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 // ---------- Tilaajan tarkistus: oikea sähköposti + puhelin, vahvistuskoodi, estolista
 const DISPOSABLE = ["mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "temp-mail.org", "yopmail.com", "trashmail.com", "sharklasers.com", "getnada.com", "dispostable.com", "maildrop.cc", "fakeinbox.com", "throwawaymail.com", "emailondeck.com", "mintemail.com", "tempmailo.com", "moakt.com", "mohmal.com", "tempail.com", "burnermail.io", "spamgourmet.com", "mailnesia.com", "inboxkitten.com"];
@@ -430,7 +431,7 @@ async function orderCfg() {
   const [S, c] = await Promise.all([site(), cfg()]), now = hel(), h = S.hours?.[now.day];
   const open = h && h[0] ? hm(h[0]) : null, close = h && h[1] ? hm(h[1]) : null;
   const paused = !!c.pauseUntil && Date.now() < Date.parse(c.pauseUntil);
-  const isOpen = !paused && open !== null && close !== null && now.min >= open && now.min <= close - 15;
+  const isOpen = !paused && open !== null && close !== null && now.min >= open && now.min <= close - ORDER_CUT;
   const delNow = !!c.delivery && isOpen && close !== null && now.min <= close - DEL_CUT;
   const pre = c.preDays === 0 ? 0 : Math.min(7, +c.preDays || 2), t0 = today();
   const days = Array.from({ length: pre + 1 }, (_, i) => {
@@ -438,7 +439,7 @@ async function orderCfg() {
     const hh = S.hours?.[["su", "ma", "ti", "ke", "to", "pe", "la"][d.getUTCDay()]];
     return { date, open: hh && hh[0] ? hm(hh[0]) : null, close: hh && hh[1] ? hm(hh[1]) : null };
   });
-  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DEL_CUT, delNow, on: !!c.on, delivery: !!c.delivery, fee: +c.fee || 0, min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
+  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DEL_CUT, ordCut: ORDER_CUT, delNow, on: !!c.on, delivery: !!c.delivery, fee: +c.fee || 0, min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
     pay: orderPay(), bonus: BONUS, soldout: Array.isArray(c.soldout) ? c.soldout : [], hidden: Array.isArray(c.hidden) ? c.hidden : [], firstPct: c.firstPct === 0 ? 0 : +c.firstPct || 15, loyEvery: loyOf(c).every, loyPct: loyOf(c).pct, day: now.day, now: now.min, open, close, isOpen };
 }
 // Tilaus vastaanotettu (maksettu tai maksetaan paikan päällä): asiakastiedot + sähköpostit
@@ -498,7 +499,7 @@ async function placeOrder(b: any) {
   } else {
     const m = wv.match(/^(?:(\d{4}-\d{2}-\d{2}) )?(\d{2}:\d{2})$/);
     const di = m ? (m[1] ? C.days.findIndex((d) => d.date === m[1]) : 0) : -1, D0 = di >= 0 ? C.days[di] : null, w = m ? hm(m[2]) : -1;
-    if (!m || !D0 || D0.open === null || (m[1] && di === 0) || w < D0.open + lead - 5 || w > (D0.close ?? 0) - (kind === "kuljetus" ? DEL_CUT : 0) || (di === 0 && w < C.now + lead - 5))
+    if (!m || !D0 || D0.open === null || (m[1] && di === 0) || w < D0.open + lead - 5 || w > (D0.close ?? 0) - (kind === "kuljetus" ? Math.max(DEL_CUT, ORDER_CUT) : ORDER_CUT) || (di === 0 && w < C.now + lead - 5))
       return j({ error: "Valittu aika ei ole enää vapaana. Valitse toinen aika." }, 400);
     want = (di > 0 ? D0.date + " " : "") + clock(w);
   }

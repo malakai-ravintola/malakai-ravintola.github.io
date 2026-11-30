@@ -244,7 +244,7 @@ function when(){const sel=$("#odWhen"),k=kind(),c=CFG;if(!c||!c.days){sel.innerH
   const lead=k==="kuljetus"?c.dtime:c.prep,cur=sel.value;let h="";
   c.days.forEach((d,i)=>{if(d.open==null)return;let m0=i===0?Math.max(Math.ceil((c.now+lead+5)/15)*15,d.open+lead):d.open+lead,opts="";
     if(i===0&&c.isOpen&&(k!=="kuljetus"||c.delNow!==false))opts+=`<option value="heti">Mahdollisimman pian (noin ${lead} min)</option>`;
-    const end=d.close-(k==="kuljetus"?(c.delCut||0):0);for(let m=m0;m<=end;m+=15)opts+=`<option value="${i===0?clock(m):d.date+" "+clock(m)}">${i===0?"Tänään":dLabel(d.date,i)} klo ${clock(m).replace(":",".")}</option>`;
+    const oc=c.ordCut||30,end=d.close-(k==="kuljetus"?Math.max(c.delCut||0,oc):oc);for(let m=m0;m<=end;m+=15)opts+=`<option value="${i===0?clock(m):d.date+" "+clock(m)}">${i===0?"Tänään":dLabel(d.date,i)} klo ${clock(m).replace(":",".")}</option>`;
     if(opts)h+=`<optgroup label="${i===0?"Tänään":(i===1?"Huomenna – ennakkotilaus":dLabel(d.date,i)+" – ennakkotilaus")}">${opts}</optgroup>`});
   sel.innerHTML=h||'<option value="">Ei vapaita aikoja</option>';if([...sel.options].some(o=>o.value===cur))sel.value=cur;
   const pre=/^\d{4}-/.test(sel.value);$("#odPre").hidden=!pre;if(pre)$("#odPre").textContent="📅 Ennakkotilaus: "+sel.options[sel.selectedIndex].text+". Saat vahvistuksen sähköpostiin.";}
@@ -253,7 +253,7 @@ function kindUi(){const k=kind();$("#odAddr").hidden=k!=="kuljetus";$$("#odAddr 
   const ph=$("#odPayHero");if(ph){ph.dataset.o=ph.dataset.o||ph.textContent;ph.textContent=on?"Maksu netissä: kortti, Apple Pay, Google Pay tai MobilePay · hinnat sis. ALV 13,5 %":ph.dataset.o}
   const tb=$("#odTestPay");if(tb)tb.hidden=!(on&&CFG.pay==="test");
   $("#odPayInfo").hidden=on;$("#odPayInfo").textContent=on?"Maksu netissä tilauksen yhteydessä: kortti, Apple Pay tai Google Pay.":k==="kuljetus"?"Maksat kuljettajalle, kun ruoka tuodaan.":"Maksat kassalla, kun noudat tilauksen.";$("#odKindInfo").textContent=!CFG?"":k==="kuljetus"?`Kuljetus ${eur(CFG.fee)} · vähimmäistilaus ${eur(CFG.min)}${CFG.area?" · Toimitusalue: "+CFG.area:""} · ${on?"Maksu netissä.":"Maksu toimitettaessa."}`:`Nouto: Tampereentie 414, Lempäälä. ${on?"Maksu netissä.":"Maksu noudettaessa."}`;
-  if(CFG&&k==="kuljetus"&&CFG.isOpen&&CFG.delNow===false&&CFG.close!=null)$("#odKindInfo").textContent=`Kotiinkuljetus päättyi tänään klo ${clock(CFG.close-(CFG.delCut||30)).replace(":",".")}. Nouto onnistuu vielä klo ${clock(CFG.close-15).replace(":",".")} asti – tai valitse kuljetukselle ennakkoaika.`;
+  if(CFG&&k==="kuljetus"&&CFG.isOpen&&CFG.delNow===false&&CFG.close!=null)$("#odKindInfo").textContent=`Kotiinkuljetus päättyi tänään klo ${clock(CFG.close-(CFG.delCut||30)).replace(":",".")}. Nouto onnistuu vielä klo ${clock(CFG.close-(CFG.ordCut||30)).replace(":",".")} asti – tai valitse kuljetukselle ennakkoaika.`;
   when();draw()}
 $$('input[name="kind"]').forEach(i=>i.onchange=kindUi);
 $("#odWhen").addEventListener("change",()=>{when();draw()});
@@ -289,8 +289,8 @@ async function load(){
   const st=$("#odState"),note=$("#odNote");
   if(!CFG.on){st.textContent="Nettitilaus avautuu pian";note.hidden=false;note.className="od-note bad";note.innerHTML='Nettitilaus ei ole juuri nyt käytössä. Tilaa soittamalla <a href="tel:+358453537000">045 353 7000</a>.'}
   else if(CFG.paused){st.textContent="Tauolla hetken";note.hidden=false;note.className="od-note";note.innerHTML=`Nettitilaus on hetken tauolla${CFG.pauseUntil?" klo "+new Date(CFG.pauseUntil).toLocaleTimeString("fi-FI",{timeZone:"Europe/Helsinki",hour:"2-digit",minute:"2-digit"})+" asti":""}. Voit tehdä <b>ennakkotilauksen</b> tai soittaa <a href="tel:+358453537000">045 353 7000</a>.`}
-  else if(!CFG.isOpen){st.textContent=CFG.preDays>0?"Kiinni nyt · ennakkotilaus auki":"Kiinni juuri nyt";note.hidden=false;note.className="od-note bad";note.className="od-note";note.innerHTML=CFG.open!=null&&CFG.now<CFG.open?`Avaamme tänään klo ${clock(CFG.open).replace(":",".")}. Voit jo nyt tehdä <b>ennakkotilauksen</b> – valitse aika alta.`:"Olemme tältä päivältä kiinni. Voit tehdä <b>ennakkotilauksen</b> huomiselle – valitse aika alta."}
-  else{st.textContent=CFG.delNow?"Nouto ja kotiinkuljetus":"Nouto";if(CFG.note){note.hidden=false;note.className="od-note";note.textContent=CFG.note}}
+  else if(!CFG.isOpen){st.textContent=CFG.preDays>0?"Kiinni nyt · ennakkotilaus auki":"Kiinni juuri nyt";note.hidden=false;note.className="od-note bad";note.className="od-note";note.innerHTML=CFG.open!=null&&CFG.now<CFG.open?`Avaamme tänään klo ${clock(CFG.open).replace(":",".")}. Voit jo nyt tehdä <b>ennakkotilauksen</b> – valitse aika alta.`:(CFG.close!=null&&CFG.now<CFG.close?`Nettitilaus sulkeutui tänään klo ${clock(CFG.close-(CFG.ordCut||30)).replace(":",".")} (30 min ennen sulkemista). Ravintola on auki klo ${clock(CFG.close).replace(":",".")} asti – soita <a href="tel:+358453537000">045 353 7000</a> tai tee <b>ennakkotilaus</b> huomiselle.`:"Olemme tältä päivältä kiinni. Voit tehdä <b>ennakkotilauksen</b> huomiselle – valitse aika alta.")}
+  else{st.textContent=(CFG.delNow?"Nouto ja kotiinkuljetus":"Nouto")+(CFG.close!=null?` · tilaukset klo ${clock(CFG.close-(CFG.ordCut||30)).replace(":",".")} asti`:"");if(CFG.note){note.hidden=false;note.className="od-note";note.textContent=CFG.note}}
   hdr();
   const d=$('input[name="kind"][value="kuljetus"]');d.disabled=!CFG.delivery;{const kk=document.querySelector("#odForm .od-kind");if(kk)kk.classList.toggle("solo",!CFG.delivery);const so=$("#odSoon");if(so)so.hidden=!!CFG.delivery}$("#odDelLab").title=CFG.delivery?"":"Kotiinkuljetus ei ole juuri nyt käytössä";
   if(!CFG.delivery)$('input[name="kind"][value="nouto"]').checked=true;
