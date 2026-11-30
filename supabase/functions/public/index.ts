@@ -304,6 +304,7 @@ async function orderCount(email: string, phone: string) {
 // Leimakortti korvattu bonusjärjestelmällä (1 € = 1 piste)
 const loyOf = (_c: any) => ({ every: 0, pct: 0 });
 const BONUS = { rate: 1, round: 300, tiers: [{ p: 50, e: 1 }, { p: 90, e: 2 }, { p: 120, e: 3 }, { p: 150, e: 5 }, { p: 200, e: 7 }, { p: 250, e: 9 }, { p: 300, e: 12 }], minMul: 2 };
+const OFFER_C = ["Päivän pizza", "Paketti", "Tarjous"];
 function discountFor(n: number, firstPct: number, L: { every: number; pct: number }) {
   if (n < 0) return { pct: 0, note: null as string | null, loy: false };
   if (n === 0 && firstPct > 0) return { pct: firstPct, note: `Ensitilaus -${firstPct} %`, loy: false };
@@ -511,8 +512,10 @@ async function placeOrder(b: any) {
   if (/^\d{4}-/.test(want) && items.some((i: any) => i.c === "Päivän pizza")) return j({ error: "Päivän pizza on tilattavissa vain samalle päivälle. Poista se ostoskorista tai valitse aika tälle päivälle." }, 400);
   const N0 = await orderCount(o.email, o.phone);
   const D = discountFor(N0, C.firstPct, { every: C.loyEvery, pct: C.loyPct });
-  const discount = D.pct ? Math.round((subtotal + fee) * D.pct) / 100 : 0;
-  o.discount = discount; o.discount_note = D.note;
+  // Uuden asiakkaan alennus ei koske tarjouksia (päivän pizza, paketit, noutotarjoukset)
+  const regSub = Math.round(items.filter((i: any) => !OFFER_C.includes(i.c)).reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
+  const discount = D.pct && regSub > 0 ? Math.round((regSub + fee) * D.pct) / 100 : 0;
+  o.discount = discount; o.discount_note = discount ? D.note + (regSub < subtotal ? " (ei tarjouksista)" : "") : null;
   o.want = want; o.items = items; o.subtotal = subtotal; o.fee = fee; o.total = Math.round((subtotal + fee - discount) * 100) / 100;
   if (b.ref && N0 === 0 && o.total >= REF_MIN) {
     const R = await refOwner(s(b.ref, 12), o.email, o.phone);
