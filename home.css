@@ -228,9 +228,9 @@
 .h-vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .h-vgrid video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:#111}
 @media(max-width:760px){.h-vgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-22px;padding-inline:22px}.h-vgrid::-webkit-scrollbar{display:none}.h-vgrid video{flex:0 0 58%;scroll-snap-align:center}}
-.h-kitchen{background:#fff;color:#000}.h-kitchen .h-kick{color:#000}.h-kitchen .h-lead{color:#444}
+.h-kitchen{background:#0b0907;color:#fff}.h-kitchen .h-lead{color:#cfc7bb}
 .h-kitchen video{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;background:#111}
-.h-kitchen .btn.o2:hover{background:#000;color:#fff}
+.h-kitchen .btn.o2:hover{background:#fff;color:#000}
 
 /* Galleria */
 .h-gallery{background:#000}
@@ -301,7 +301,6 @@
 .h-stats b{display:block;font:400 2rem/1 Anton,sans-serif}.h-stats span{color:#aaa;font-size:.85rem}
 
 /* Keittiö */
-.h-kitchen{background:#fff;color:#000}
 .h-kitchen .h-vgrid{margin-top:28px}
 @media(max-width:760px){.h-kitchen .h-vgrid{margin-inline:-22px;padding-inline:22px}}
 
@@ -573,3 +572,23 @@
 .h-giftk img{width:48px;height:48px}.h-giftk span{font:800 .7rem Inter,sans-serif;letter-spacing:.3em;color:#E3A51C}.h-giftk b{font:500 2.6rem/1 "Playfair Display",serif}
 .h-giftt h2{margin:4px 0 8px}.h-giftt h2 em{color:#E3A51C}.h-giftt p{color:#cfcfcf;margin:0 0 16px;line-height:1.55}
 @media(max-width:760px){.h-giftc{grid-template-columns:1fr;gap:22px;padding:22px;text-align:center}.h-giftk{max-width:260px;margin:0 auto;width:100%}}
+
+/* Nettitilaus-osio */
+.h-order{background:radial-gradient(ellipse 70% 80% at 80% 30%,rgba(120,72,30,.35),transparent 70%),#0b0907}
+.h-order h2 em{font-style:italic;color:#d6a640}
+.h-ord-g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:26px 0 24px}
+@media(min-width:800px){.h-ord-g{grid-template-columns:repeat(4,1fr)}}
+.h-ord-g>*{display:flex;flex-direction:column;gap:4px;padding:18px 16px;border:1px solid rgba(214,166,64,.45);border-radius:16px;background:rgba(214,166,64,.06);color:#e9dcc3;text-decoration:none;font-size:14px;line-height:1.35}
+.h-ord-g b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;color:#d6a640;line-height:1.1}
+
+/* Mobiili: tiiviimpi etusivu (1.12.2026) */
+@media(max-width:760px){
+.h-lph img{aspect-ratio:16/9}
+.h-cards:not(.h-cards4){display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:22px;gap:14px;margin-inline:-22px;padding:0 22px 6px;scrollbar-width:none}
+.h-cards:not(.h-cards4)::-webkit-scrollbar{display:none}
+.h-cards:not(.h-cards4)>.h-card{flex:0 0 78%;scroll-snap-align:start}
+.h-cards:not(.h-cards4) .h-card img{aspect-ratio:16/10}
+.h-lcards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:22px;gap:14px;margin-inline:-22px;padding:0 22px 6px;scrollbar-width:none}
+.h-lcards::-webkit-scrollbar{display:none}
+.h-lcards>.h-lcard{flex:0 0 86%;scroll-snap-align:start}
+}

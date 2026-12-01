@@ -361,3 +361,9 @@
 .od-rv-line{display:inline-flex;align-items:center;gap:6px;color:#cfcfcf;text-decoration:none;font-size:.88rem;font-weight:600}.od-rv-line b{color:var(--oy,#E0A93A);font-size:1rem}.od-revs{padding:4px 0}
 /* Tuotevalinta ja kiitos-ikkuna aina ostoskorin päällä */
 .od-modal,.od-done{z-index:1300!important}
+
+/* nettitilauksen edut -rivi */
+.od-perks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 4px}
+@media(min-width:700px){.od-perks{grid-template-columns:repeat(4,1fr)}}
+.od-perks>*{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid rgba(214,166,64,.45);border-radius:12px;background:rgba(214,166,64,.07);font-size:13px;line-height:1.3;color:#e9dcc3;text-decoration:none}
+.od-perks b{font-size:18px;color:#d6a640;font-weight:800}
