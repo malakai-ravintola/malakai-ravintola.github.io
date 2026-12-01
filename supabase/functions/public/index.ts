@@ -306,6 +306,10 @@ async function orderCount(email: string, phone: string) {
 const loyOf = (_c: any) => ({ every: 0, pct: 0 });
 const BONUS = { rate: 1, round: 300, tiers: [{ p: 50, e: 1 }, { p: 90, e: 2 }, { p: 120, e: 3 }, { p: 150, e: 5 }, { p: 200, e: 7 }, { p: 250, e: 9 }, { p: 300, e: 12 }], minMul: 2 };
 const OFFER_C = ["Päivän pizza", "Paketti", "Tarjous"];
+// Joulukuun etu: −10 % normaalihintaisista ruuista nettitilauksissa (ei tarjouksia, paketteja eikä dippejä/juomia).
+// Ei yhdisty uuden asiakkaan alennukseen: isompi etu voittaa.
+const PROMO = { pct: 10, from: "2026-12-01", to: "2026-12-31", note: "Joulukuun etu", skip: ["Dipit ja juomat"] };
+const promoNow = () => { const d = today(); return d >= PROMO.from && d <= PROMO.to ? PROMO : null; };
 function discountFor(n: number, firstPct: number, L: { every: number; pct: number }) {
   if (n < 0) return { pct: 0, note: null as string | null, loy: false };
   if (n === 0 && firstPct > 0) return { pct: firstPct, note: `Ensitilaus -${firstPct} %`, loy: false };
@@ -439,7 +443,7 @@ async function orderCfg() {
     const hh = S.hours?.[["su", "ma", "ti", "ke", "to", "pe", "la"][d.getUTCDay()]];
     return { date, open: hh && hh[0] ? hm(hh[0]) : null, close: hh && hh[1] ? hm(hh[1]) : null };
   });
-  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DEL_CUT, ordCut: ORDER_CUT, delNow, on: !!c.on, delivery: !!c.delivery, fee: +c.fee || 0, min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
+  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DEL_CUT, ordCut: ORDER_CUT, promo: promoNow(), delNow, on: !!c.on, delivery: !!c.delivery, fee: +c.fee || 0, min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
     pay: orderPay(), bonus: BONUS, soldout: Array.isArray(c.soldout) ? c.soldout : [], hidden: Array.isArray(c.hidden) ? c.hidden : [], firstPct: c.firstPct === 0 ? 0 : +c.firstPct || 15, loyEvery: loyOf(c).every, loyPct: loyOf(c).pct, day: now.day, now: now.min, open, close, isOpen };
 }
 // Tilaus vastaanotettu (maksettu tai maksetaan paikan päällä): asiakastiedot + sähköpostit
@@ -515,8 +519,11 @@ async function placeOrder(b: any) {
   const D = discountFor(N0, C.firstPct, { every: C.loyEvery, pct: C.loyPct });
   // Uuden asiakkaan alennus ei koske tarjouksia (päivän pizza, paketit, noutotarjoukset)
   const regSub = Math.round(items.filter((i: any) => !OFFER_C.includes(i.c)).reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
-  const discount = D.pct && regSub > 0 ? Math.round((regSub + fee) * D.pct) / 100 : 0;
-  o.discount = discount; o.discount_note = discount ? D.note + (regSub < subtotal ? " (ei tarjouksista)" : "") : null;
+  const PR = promoNow();
+  const foodSub = Math.round(items.filter((i: any) => !OFFER_C.includes(i.c) && !(PR?.skip || []).includes(i.c)).reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
+  let discount = D.pct && regSub > 0 ? Math.round((regSub + fee) * D.pct) / 100 : 0, dNote = discount ? D.note + (regSub < subtotal ? " (ei tarjouksista)" : "") : null;
+  if (PR && foodSub > 0 && (!discount || D.pct < PR.pct)) { discount = Math.round(foodSub * PR.pct) / 100; dNote = `${PR.note} -${PR.pct} %`; }
+  o.discount = discount; o.discount_note = dNote;
   o.want = want; o.items = items; o.subtotal = subtotal; o.fee = fee; o.total = Math.round((subtotal + fee - discount) * 100) / 100;
   if (b.ref && N0 === 0 && o.total >= REF_MIN) {
     const R = await refOwner(s(b.ref, 12), o.email, o.phone);

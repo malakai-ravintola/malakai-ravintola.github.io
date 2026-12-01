@@ -183,9 +183,12 @@ function add(x){const k=key(x),e=cart.find(i=>key(i)===k);if(e)e.q=Math.min(20,e
 const sub=()=>cart.reduce((a,x)=>a+price(x)*x.q,0);
 const kind=()=>($('input[name="kind"]:checked')||{}).value||"nouto";
 const OFFC=["Päivän pizza","Paketti","Tarjous"],regSub=()=>cart.filter(x=>!OFFC.includes(x.c)).reduce((a,x)=>a+price(x)*x.q,0);
-function totals(){const s=sub(),rs=regSub(),fee=kind()==="kuljetus"&&CFG?CFG.fee:0,pct0=FIRST&&CFG?CFG.firstPct:(LOY&&LOY.now?LOY.pct:0),pct=rs>0?pct0:0,d=pct?Math.round((rs+fee)*pct)/100:0,t00=Math.round((s+fee-d)*100)/100;
+const promoSub=()=>{const P=CFG&&CFG.promo;return P?cart.filter(x=>!OFFC.includes(x.c)&&!(P.skip||[]).includes(x.c)).reduce((a,x)=>a+price(x)*x.q,0):0};
+function totals(){const s=sub(),rs=regSub(),fee=kind()==="kuljetus"&&CFG?CFG.fee:0,pct0=FIRST&&CFG?CFG.firstPct:(LOY&&LOY.now?LOY.pct:0);let pct=rs>0?pct0:0,d=pct?Math.round((rs+fee)*pct)/100:0,dl=pct?(FIRST?"Uuden asiakkaan etu":"Kanta-asiakasetu")+" −"+pct+" %"+(rs<s-0.001?" (ei tarjouksista)":""):"";
+  const P=CFG&&CFG.promo,ps=promoSub();if(P&&ps>0&&(!d||pct<P.pct)){pct=P.pct;d=Math.round(ps*P.pct)/100;dl=P.note+" −"+P.pct+" %"+(ps<s-0.001?" (normaalihintaiset ruuat)":"")}
+  const t00=Math.round((s+fee-d)*100)/100;
   const ref=FIRST&&REF&&t00>=REF.min?REF.eur:0,t0=Math.round((t00-ref)*100)/100;
-  const rw=rwOk(RWSEL,t0)?RWSEL:null,rwE=rw?cpVal(rw,t0):0;return{s,fee,d,pct,ref,rw,rwE,t:Math.round((t0-rwE)*100)/100}}
+  const rw=rwOk(RWSEL,t0)?RWSEL:null,rwE=rw?cpVal(rw,t0):0;return{s,fee,d,dl,pct,ref,rw,rwE,t:Math.round((t0-rwE)*100)/100}}
 // ---------- Bonuspisteet (1 € = 1 piste)
 let BON={pts:null,email:"",at:"",cps:[]},RWSEL=null,GC=null;
 const gcAmt=t=>GC?Math.min(GC.balance,Math.max(0,t)):0;
@@ -228,7 +231,7 @@ function draw(){
   const nq=cart.reduce((a,x)=>a+x.q,0),ch=$("#odCH");if(ch)ch.textContent=nq?nq+" tuote"+(nq>1?"tta":""):"";
   L.innerHTML=cart.length?cart.map((x,i)=>{const im=cimg(x);return`<div class="od-line"><span class="od-li">${im?`<img src="${im}" alt="" loading="lazy">`:"<i>M</i>"}</span><div class="od-lt"><b>${esc(x.n)}</b>${optTxt(x)?`<small>${esc(optTxt(x))}</small>`:""}${x.m?`<small class="od-lm">Toive: ${esc(x.m)}</small>`:""}</div><div class="od-lr"><em>${eur(price(x)*x.q)}</em><div class="od-q"><button type="button" data-i="${i}" data-d="-1" aria-label="${x.q>1?"Vähemmän":"Poista"}">${x.q>1?"−":TR}</button><b>${x.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Enemmän">+</button></div></div></div>`}).join(""):'<div class="od-empty"><span>🛒</span><b>Ostoskori on tyhjä</b><small>Lisää tuotteita listalta.</small></div>';
   const T=totals(),n=cart.reduce((a,x)=>a+x.q,0);
-  $("#odSum").innerHTML=`<div><span>Tuotteet</span><span>${eur(T.s)}</span></div>`+(kind()==="kuljetus"?`<div><span>Kuljetus</span><span>${eur(T.fee)}</span></div>`:"")+(T.d?`<div class="disc"><span>${FIRST?"Uuden asiakkaan etu":"Kanta-asiakasetu"} −${T.pct} %${regSub()<T.s-0.001?" (ei tarjouksista)":""}</span><span>−${eur(T.d)}</span></div>`:"")+(T.ref?`<div class="disc"><span>Kaverietu (${esc(REF.name)} kutsui)</span><span>−${eur(T.ref)}</span></div>`:"")+(T.rw?`<div class="disc"><span>${cpName(T.rw)}</span><span>−${eur(T.rwE)}</span></div>`:"")+`<div class="tot"><span>Yhteensä</span><span>${eur(T.t)}</span></div>`+(GC?`<div class="disc"><span>Lahjakortti ${GC.code}</span><span>−${eur(gcAmt(T.t))}</span></div><div class="tot"><span>Maksettava</span><span>${eur(T.t-gcAmt(T.t))}</span></div>`:"")+`<div class="vat"><span>Veroton hinta</span><span>${eur(T.t-vat(T.t))}</span></div><div class="vat"><span>ALV 13,5 % (sisältyy hintaan)</span><span>${eur(vat(T.t))}</span></div>`;
+  $("#odSum").innerHTML=`<div><span>Tuotteet</span><span>${eur(T.s)}</span></div>`+(kind()==="kuljetus"?`<div><span>Kuljetus</span><span>${eur(T.fee)}</span></div>`:"")+(T.d?`<div class="disc"><span>${T.dl}</span><span>−${eur(T.d)}</span></div>`:"")+(T.ref?`<div class="disc"><span>Kaverietu (${esc(REF.name)} kutsui)</span><span>−${eur(T.ref)}</span></div>`:"")+(T.rw?`<div class="disc"><span>${cpName(T.rw)}</span><span>−${eur(T.rwE)}</span></div>`:"")+`<div class="tot"><span>Yhteensä</span><span>${eur(T.t)}</span></div>`+(GC?`<div class="disc"><span>Lahjakortti ${GC.code}</span><span>−${eur(gcAmt(T.t))}</span></div><div class="tot"><span>Maksettava</span><span>${eur(T.t-gcAmt(T.t))}</span></div>`:"")+`<div class="vat"><span>Veroton hinta</span><span>${eur(T.t-vat(T.t))}</span></div><div class="vat"><span>ALV 13,5 % (sisältyy hintaan)</span><span>${eur(vat(T.t))}</span></div>`;
   upsell();bonus();$("#odBarN").textContent=n;$("#odBarT").textContent=eur(T.t);$("#odBar").hidden=!n;
   const send=$("#odSend"),why=!CFG?"Ladataan…":!CFG.on?"Nettitilaus ei ole käytössä":!$("#odWhen").value?"Ei vapaita aikoja":(kind()==="kuljetus"&&cart.some(x=>x.c==="Tarjous"))?"Tarjous on vain noutona – valitse Nouto":(kind()==="kuljetus"&&cart.some(x=>x.c==="Paketti"&&(packOf(x.n)||{}).pickup))?"Paketti on vain noutona – valitse Nouto":!n?"Ostoskori on tyhjä":(kind()==="kuljetus"&&T.s<CFG.min?"Vähimmäistilaus kuljetukseen "+eur(CFG.min):"");
   send.disabled=!!why;const pay=Math.round((T.t-gcAmt(T.t))*100)/100;send.textContent=why||(GC&&pay<=0?"Lähetä tilaus · maksettu lahjakortilla":(ONLINE()?"Siirry maksamaan · ":"Lähetä tilaus · ")+eur(pay))}
@@ -295,7 +298,7 @@ async function load(){
   const d=$('input[name="kind"][value="kuljetus"]');d.disabled=!CFG.delivery;{const kk=document.querySelector("#odForm .od-kind");if(kk)kk.classList.toggle("solo",!CFG.delivery);const so=$("#odSoon");if(so)so.hidden=!!CFG.delivery}$("#odDelLab").title=CFG.delivery?"":"Kotiinkuljetus ei ole juuri nyt käytössä";
   if(!CFG.delivery)$('input[name="kind"][value="nouto"]').checked=true;
   const me=ls.get("mk_me")||{};["n","p","e","a","apt","door","z","ci"].forEach(k=>{const i=$("#odForm [name="+k+"]");if(i&&me[k])i.value=me[k]});
-  const pr=$("#odPromo");if(pr&&CFG.firstPct>0){pr.hidden=false;pr.querySelector("b").textContent="−"+CFG.firstPct+" %"}
+  {const xm=$("#odXmas");if(xm)xm.hidden=!CFG.promo}const pr=$("#odPromo");if(pr&&CFG.firstPct>0){pr.hidden=false;pr.querySelector("b").textContent="−"+CFG.firstPct+" %"}
   const lt=$("#odLoyT");if(lt){const on=CFG.loyEvery>0&&CFG.loyPct>0;lt.textContent=on?"joka "+CFG.loyEvery+". tilaus −"+CFG.loyPct+" %":"";if(!on)lt.parentNode.innerHTML="Uusi asiakas? Ensimmäisestä nettitilauksesta alennus koko tilauksesta – lasketaan automaattisesti kassalla."}
   marks();kindUi();checkFirst()}
 // ---------- Sähköpostin vahvistus (kerran per sähköposti/laite)
