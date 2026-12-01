@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as E from "./email.ts";
 const OWNER_PHONE = Deno.env.get("OWNER_PHONE") ?? "+358456057475";
 const OWNER_EMAIL = "hardi7fateh@hotmail.com"; // ainoa ylläpitäjä
-const SENDER_EMAIL = Deno.env.get("SENDER_EMAIL") ?? OWNER_EMAIL;
+const SENDER_EMAIL = "tilaukset@malakairavintola.fi"; // Brevossa vahvistettu domain (DKIM + DMARC 1.12.2026)
 const SITE = "https://malakairavintola.fi";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-client-info" };
