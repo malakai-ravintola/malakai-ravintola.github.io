@@ -437,7 +437,7 @@ async function orderCfg() {
   const paused = !!c.pauseUntil && Date.now() < Date.parse(c.pauseUntil);
   const isOpen = !paused && open !== null && close !== null && now.min >= open && now.min <= close - ORDER_CUT;
   const delNow = !!c.delivery && isOpen && close !== null && now.min <= close - DEL_CUT;
-  const pre = c.preDays === 0 ? 0 : Math.min(7, +c.preDays || 2), t0 = today();
+  const pre = 0, t0 = today(); // ennakkotilaus pois: tilata voi vain kun nettitilaus on auki
   const days = Array.from({ length: pre + 1 }, (_, i) => {
     const d = new Date(t0 + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i); const date = d.toISOString().slice(0, 10);
     const hh = S.hours?.[["su", "ma", "ti", "ke", "to", "pe", "la"][d.getUTCDay()]];
@@ -495,6 +495,7 @@ async function placeOrder(b: any) {
   const subtotal = Math.round(items.reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
   const fee = kind === "kuljetus" ? C.fee : 0;
   if (kind === "kuljetus" && subtotal < C.min) return j({ error: `Kotiinkuljetuksen vähimmäistilaus on ${eur(C.min)}` }, 400);
+  if (!C.isOpen) return j({ error: C.paused ? "Nettitilaus on hetken tauolla. Soita 045 353 7000." : "Nettitilaus on nyt kiinni. Nettitilaus on auki aukioloaikana ja sulkeutuu 30 min ennen ravintolan sulkemista." }, 400);
   let want = "heti";
   const lead = kind === "kuljetus" ? C.dtime : C.prep, wv = s(b.w, 16) || "heti";
   if (wv === "heti") {
