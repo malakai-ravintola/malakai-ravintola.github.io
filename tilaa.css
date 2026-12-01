@@ -359,3 +359,5 @@
 .od-revs blockquote{max-width:300px;min-width:230px}.od-revs blockquote p{margin:4px 0;font-size:.9rem;line-height:1.35}.od-revs cite{font-style:normal;color:#9a9a9a;font-size:.78rem}
 
 .od-rv-line{display:inline-flex;align-items:center;gap:6px;color:#cfcfcf;text-decoration:none;font-size:.88rem;font-weight:600}.od-rv-line b{color:var(--oy,#E0A93A);font-size:1rem}.od-revs{padding:4px 0}
+/* Tuotevalinta ja kiitos-ikkuna aina ostoskorin päällä */
+.od-modal,.od-done{z-index:1300!important}
