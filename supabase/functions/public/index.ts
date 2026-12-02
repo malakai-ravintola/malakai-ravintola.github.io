@@ -308,7 +308,7 @@ const BONUS = { rate: 1, round: 300, tiers: [{ p: 50, e: 1 }, { p: 90, e: 2 }, {
 const OFFER_C = ["Päivän pizza", "Paketti", "Tarjous"];
 // Joulukuun etu: −10 % normaalihintaisista ruuista nettitilauksissa (ei tarjouksia, paketteja eikä dippejä/juomia).
 // Ei yhdisty uuden asiakkaan alennukseen: isompi etu voittaa.
-const PROMO = { pct: 10, from: "2026-12-01", to: "2026-12-31", note: "Joulukuun etu", skip: ["Dipit ja juomat"] };
+const PROMO = { pct: 10, from: "2026-12-01", to: "2026-12-31", note: "Joulukuun etu", skip: ["Dipit ja juomat", "Lisukkeet"] };
 const promoNow = () => { const d = today(); return d >= PROMO.from && d <= PROMO.to ? PROMO : null; };
 function discountFor(n: number, firstPct: number, L: { every: number; pct: number }) {
   if (n < 0) return { pct: 0, note: null as string | null, loy: false };

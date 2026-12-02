@@ -66,7 +66,8 @@ function optTxt(x){if(x.c==="Paketti")return["Pizzat: "+(x.t||[]).map((p,i)=>p+(
 const orderable=(c,it)=>+it[2]>0||(c==="Pizza"&&it[0]==="Oma valinta");
 const isHid=(c,n)=>!!(CFG&&(CFG.hidden||[]).includes((c==="Päivän pizza"?"Pizza":c)+"|"+n));
 const isOut=(c,n)=>isHid(c,n)||!!(CFG&&(CFG.soldout||[]).includes((c==="Päivän pizza"?"Pizza":c)+"|"+n));
-function marks(){document.querySelectorAll(".od-it").forEach(r=>{const c=r.dataset.c,n=r.dataset.n;const h=c==="Sticky Fingers"?((M[c]||{}).items||[]).every(i=>isHid(c,i[0])):isHid(c,n);r.hidden=h});
+function promoBadges(){const P=CFG&&CFG.promo;document.querySelectorAll(".od-it .od-img").forEach(im=>{const c=im.closest(".od-it").dataset.c;let b=im.querySelector(".od-pb");const on=P&&!OFFC.includes(c)&&!(P.skip||[]).includes(c);if(on&&!b){b=document.createElement("span");b.className="od-pb";im.appendChild(b)}if(b){b.hidden=!on;if(on)b.textContent="−"+P.pct+" %"}})}
+function marks(){promoBadges();document.querySelectorAll(".od-it").forEach(r=>{const c=r.dataset.c,n=r.dataset.n;const h=c==="Sticky Fingers"?((M[c]||{}).items||[]).every(i=>isHid(c,i[0])):isHid(c,n);r.hidden=h});
   document.querySelectorAll("section.od-sec").forEach(s=>{const rows=[...s.querySelectorAll(".od-it")];if(rows.length)s.hidden=rows.every(r=>r.hidden);const a=document.querySelector(`#odCats a[href="#${s.id}"]`),t=document.querySelector(`#odTiles a[href="#${s.id}"]`);if(a)a.hidden=s.hidden;if(t)t.hidden=s.hidden});
   document.querySelectorAll(".od-plus").forEach(b=>{const o=isOut(b.dataset.c,b.dataset.n);b.disabled=o;b.title=o?"Loppu":"";const row=b.closest(".od-it,.od-day");if(row){row.classList.toggle("out",o);let t=row.querySelector(".od-out");if(o&&!t){t=document.createElement("span");t.className="od-out";t.textContent="LOPPU";b.before(t)}else if(!o&&t)t.remove()}})}
 
