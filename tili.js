@@ -103,7 +103,7 @@ function vStamps(){const S=bState();
     mk("div",{class:"bk-h"},mk("h2",{html:"Bonus<em>kupongit</em>"}),mk("button",{class:"bk-more",type:"button",text:"Lisätietoja",onclick:bDetails})),
     bBar(S),
     mk("div",{class:"bk-next"},mk("div",null,mk("small",{text:"Seuraava palkinto"}),mk("b",{text:"Bonuskuponki"}),mk("span",{class:"bk-pill",text:"−"+S.nxe+" €"}),mk("p",{class:"ac-mut",text:`Vielä ${S.left} p · 1 € = 1 piste nettitilauksista`})),mk("span",{class:"bk-gift",html:GIFT})),
-    S.avail.length?mk("div",{class:"bk-av"},mk("b",{text:"Käytettävissä olevat kupongit"}),mk("div",{class:"bk-cps"},S.avail.map(k=>mk("span",{class:"bk-cp",title:k.note||"",text:k.kind==="juoma"?"0,33 l juoma 🎂":k.kind==="kaveri"?"−"+(+k.eur)+" € kaveri":k.kind==="palaa"?"−"+(+k.eur)+" € paluu":"−"+(+k.eur)+" €"}))),mk("a",{class:"ac-btn y",href:"tilaa.html",style:"margin-top:12px",text:"Käytä tilauksessa →"})):null);
+    S.avail.length?mk("div",{class:"bk-av"},mk("b",{text:"Käytettävissä olevat kupongit"}),mk("div",{class:"bk-cps"},S.avail.map(k=>mk("span",{class:"bk-cp",title:k.note||"",text:k.kind==="juoma"?"0,33 l juoma 🎂":k.kind==="kaveri"?"−"+(+k.eur)+" € kaveri":k.kind==="palaa"?"−"+(+k.eur)+" € paluu":k.kind==="lahja"?"−"+(+k.eur)+" € lahjakortti":"−"+(+k.eur)+" €"}))),mk("a",{class:"ac-btn y",href:"tilaa.html",style:"margin-top:12px",text:"Käytä tilauksessa →"})):null);
   return c}
 function bDetails(){const S=bState(),ov=mk("div",{class:"bd-ov",role:"dialog","aria-modal":"true","aria-label":"Bonuskupongit"});
   const close=()=>{ov.remove();document.body.style.overflow="";if(location.hash==="#bonus")history.replaceState(null,"",location.pathname)};

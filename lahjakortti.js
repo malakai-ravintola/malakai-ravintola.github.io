@@ -12,7 +12,7 @@ function upd(){const oth=$("#gcChips .on")?.dataset.a==="muu";$("#gcOther").hidd
   $("#gcAmt").textContent=AMT?AMT+" €":"– €";const rn=F.elements.rn.value.trim(),msg=F.elements.msg.value.trim();
   $("#gcFor").textContent=g&&rn?"Lahjaksi: "+rn:"Malakai Ravintola · Lempäälä";const m=$("#gcMsg");m.hidden=!(g&&msg);m.textContent=msg?"“"+msg+"”":"";
   $("#gcRcpt").textContent=g?"Saat kuitin tähän osoitteeseen. Lahjakortti lähetetään lahjan saajalle.":"Lahjakortti ja kuitti lähetetään tähän osoitteeseen.";
-  const ok=AMT>=10&&AMT<=300;$("#gcSend").disabled=!ok;$("#gcSend").textContent=ok?"Siirry maksamaan · "+eur(AMT):"Valitse summa 10–300 €"}
+  const ok=AMT>=10&&AMT<=300;$("#gcSend").disabled=!ok;$("#gcSend").textContent=ok?"Siirry maksamaan · "+eur(AMT):"Valitse summa 10–300 €";const bo=new Date().toISOString().slice(0,10)<="2026-12-31";$("#gcBonus").hidden=!bo;$("#gcBon2").hidden=!(bo&&AMT>=50)}
 $("#gcChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#gcChips button").forEach(x=>x.classList.toggle("on",x===b));if(b.dataset.a!=="muu")AMT=+b.dataset.a;else setTimeout(()=>$("#gcOA").focus(),50);upd()});
 F.addEventListener("input",upd);F.addEventListener("change",upd);
 const err=t=>{const e=$("#gcErr");e.hidden=!t;e.textContent=t||""};

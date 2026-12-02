@@ -93,12 +93,28 @@ const GIFT_MIN = 10, GIFT_MAX = 300, GIFT_MONTHS = 12;
 const giftCode = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(8)); const c = Array.from(r, (b) => A[b % A.length]).join(""); return `MALA-${c.slice(0, 4)}-${c.slice(4)}`; };
 const fdt = (d: string | Date) => new Date(d).toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki" });
 async function dropGift(id: string) { await db.from("gift_cards").delete().eq("id", id).eq("status", "maksu"); }
+// Joulukuun lahjakorttietu: ostaja saa itselleen 5 € kupongin, kun lahjakortti on vähintään 50 €
+const GIFT_BONUS = { min: 50, eur: 5, to: "2026-12-31", days: 90 };
+async function giftBonus(g: any) {
+  if (+g.amount < GIFT_BONUS.min || today() > GIFT_BONUS.to || !g.buyer_email) return;
+  const em = String(g.buyer_email).toLowerCase(), exp = new Date(Date.now() + GIFT_BONUS.days * 864e5);
+  const { error } = await db.from("bonus_coupons").insert({ email: em, round: -1, tier: Math.floor(Date.now() / 1000) % 2000000000, eur: GIFT_BONUS.eur, kind: "lahja", note: `Lahjakorttiostos ${g.code}`, expires_at: exp.toISOString(), mailed_at: new Date().toISOString() });
+  if (error) return;
+  await db.from("bonus_log").insert({ email: em, order_no: null, delta: 0, note: `Lahjakorttibonus: −${GIFT_BONUS.eur} € kuponki (${g.code})` });
+  const fn = String(g.buyer_name || "").split(" ")[0] || "Hei", until = fdt(exp), ce = eur(GIFT_BONUS.eur), mn = eur(GIFT_BONUS.eur * BONUS.minMul);
+  await mail(em, `Kiitos lahjakorttiostoksesta – sait ${ce} kupongin itsellesi! 🎁`,
+    `Hei ${fn}!\n\nKiitos, että ostit Malakain lahjakortin. Kiitokseksi omalle tilillesi on lisätty −${ce} kuponki seuraavaan nettitilaukseesi (tilaus vähintään ${mn}).\n\nKuponki on voimassa ${until} asti.\n\nNäin käytät sen: kirjaudu omalle tilille samalla sähköpostilla (${em}) ja valitse kuponki ostoskorissa.\n\nTilaa: ${SITE}/tilaa.html\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä`, undefined,
+    E.shell({ pre: `Kiitos lahjakorttiostoksesta – ${ce} kuponki odottaa sinua.`, tag: "Lahjakorttietu", title: `Kiitos, ${E.esc(fn)}!`,
+      body: E.p("Kiitos, että ostit Malakain lahjakortin. Kiitokseksi saat itsellesi kupongin.") + E.big(`−${ce}`, "Kuponki omalla tililläsi") +
+        E.p(`Käytä kuponki seuraavassa nettitilauksessa (vähintään ${mn}): kirjaudu omalle tilille samalla sähköpostilla ja valitse kuponki ostoskorissa. Kuponki on voimassa <b>${until}</b> asti.`),
+      foot: E.btn(`${SITE}/tilaa.html`, "Tilaa ja käytä kuponki") })).catch(() => {});
+}
 async function markGiftPaid(id: string, pi: string) {
   for (let i = 0; i < 5; i++) {
     const exp = new Date(); exp.setMonth(exp.getMonth() + GIFT_MONTHS);
     const { data, error } = await db.from("gift_cards").update({ code: giftCode(), status: "aktiivinen", paid_at: new Date().toISOString(), expires_at: exp.toISOString(), stripe_pi: pi || null }).eq("id", id).eq("status", "maksu").select("*");
     if (error && /duplicate|unique/i.test(error.message)) continue;
-    if (data?.length) { await db.from("gift_cards").update({ balance: data[0].amount }).eq("id", id); await giftMails({ ...data[0], balance: data[0].amount }); return true; }
+    if (data?.length) { await db.from("gift_cards").update({ balance: data[0].amount }).eq("id", id); await giftMails({ ...data[0], balance: data[0].amount }); try { await giftBonus(data[0]); } catch (_e) { /* bonus ei saa kaataa maksua */ } return true; }
     return false;
   }
   return false;
@@ -546,6 +562,7 @@ async function placeOrder(b: any) {
       if (o.total < ce * BONUS.minMul) return j({ error: `Kuponki −${ce} € vaatii vähintään ${eur(ce * BONUS.minMul)} tilauksen.` }, 400);
       if (k.kind === "kaveri") lbl = `Kaverikuponki −${ce} €`;
       if (k.kind === "palaa") lbl = `Paluukuponki −${ce} €`;
+      if (k.kind === "lahja") lbl = `Lahjakorttibonus −${ce} €`;
     }
     CP = { id: k.id, eur: ce };
     o.discount = r2(o.discount + ce); o.discount_note = [o.discount_note, lbl].filter(Boolean).join(" + ");
