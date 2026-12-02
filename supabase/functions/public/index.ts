@@ -29,7 +29,8 @@ async function mail(to: string, subject: string, text: string, replyTo?: string,
     headers: { "api-key": Deno.env.get("BREVO_KEY")!, "Content-Type": "application/json" },
     body: JSON.stringify({ sender: { name: "Malakai Ravintola", email: SENDER_EMAIL }, to: [{ email: to }], subject, textContent: text, ...(html ? { htmlContent: html } : {}),
       replyTo: { email: replyTo ?? OWNER_EMAIL } }) });
-  if (!r.ok) throw new Error("Sähköpostin lähetys epäonnistui: " + (await r.text()).slice(0, 200));
+  if (!r.ok) { const t = (await r.text()).slice(0, 300); console.error("MAIL FAIL", r.status, to, subject.slice(0, 60), t); throw new Error("Sähköpostin lähetys epäonnistui: " + t); }
+  console.log("MAIL OK", to, subject.slice(0, 60));
   return true;
 }
 // ---------- Stripe (avaimet Supabasen salaisuuksissa: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET)
@@ -634,6 +635,14 @@ Deno.serve(async (req) => {
       return j({ ok: true });
     }
     if (b.action === "order_cfg") return j(await orderCfg());
+    // Sähköpostin toimivuuden testi: lähettää vain omistajalle, korkeintaan kerran 10 minuutissa
+    if (b.action === "mail_ping") {
+      const { data: st } = await db.from("settings").select("value").eq("key", "mail_ping").maybeSingle();
+      if (st?.value?.t && Date.now() - st.value.t < 6e5) return j({ error: "liian usein" }, 429);
+      await db.from("settings").upsert({ key: "mail_ping", value: { t: Date.now() } });
+      try { await mail(OWNER_EMAIL, "Malakai: sähköpostitesti", "Tämä on automaattinen testiviesti tilausjärjestelmästä. Sähköpostit toimivat."); return j({ ok: true, hasKey: hasMail() }); }
+      catch (e) { return j({ ok: false, hasKey: hasMail(), error: (e as Error).message }); }
+    }
     if (b.action === "order") return await placeOrder(b);
     if (b.action === "pay_status" || b.action === "pay_cancel") {
       const id = s(b.t, 40);
