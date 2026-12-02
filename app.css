@@ -110,9 +110,14 @@
 .gc-bonus b{color:#d6a640}.gc-bon2{color:#d6a640!important;font-weight:600}
 
 /* Lahjakortit yrityksille */
-.gc-biz{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;margin:34px 0 10px;padding:28px;border:1px solid rgba(214,166,64,.5);border-radius:20px;background:radial-gradient(ellipse 80% 90% at 85% 40%,rgba(120,72,30,.35),transparent 70%),#110d0a}
-.gc-biz h2{margin:6px 0 10px}.gc-biz p{color:#e9dcc3;line-height:1.5}.gc-biz b{color:#fff}
-.gc-biz-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.gc-biz-c{width:170px;height:170px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px #d6a640;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.gc-biz-c b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:52px;line-height:1;color:#b3121b!important}.gc-biz-c span{font-size:12px;font-weight:800;color:#2b2118;margin-top:4px}
-@media(max-width:700px){.gc-biz{grid-template-columns:1fr;padding:22px}.gc-biz-c{order:-1;width:130px;height:130px}.gc-biz-c b{font-size:40px}}
+.gcb{display:flex;gap:28px;align-items:center;margin:36px 0 12px;padding:26px 28px;border:1px solid rgba(214,166,64,.45);border-radius:18px;background:linear-gradient(135deg,#1a140f,#0f0c09);box-sizing:border-box}
+.gcb-c{flex:none;width:132px;height:132px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #d6a640;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gcb-c b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;line-height:1;color:#b3121b}
+.gcb-c span{font-size:11px;font-weight:800;color:#2b2118;margin-top:4px;line-height:1.2}
+.gcb-t{min-width:0}
+.gcb-k{margin:0;font-size:12px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:#d6a640}
+.gcb-h{margin:6px 0 8px;font-size:1.6rem;line-height:1.15}
+.gcb-p{margin:0;color:#e9dcc3;line-height:1.5}.gcb-p b{color:#d6a640}
+.gcb-s{margin:8px 0 0;font-size:.85rem;color:#a39b90;line-height:1.45}
+.gcb-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media(max-width:700px){.gcb{flex-direction:column;align-items:flex-start;gap:16px;padding:22px 20px}.gcb-c{width:104px;height:104px}.gcb-c b{font-size:32px}.gcb-c span{font-size:9.5px}.gcb-b .btn{flex:1 1 auto;text-align:center}}
