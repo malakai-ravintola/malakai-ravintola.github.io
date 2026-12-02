@@ -133,6 +133,44 @@ Deno.serve(async (req) => {
       const { data: g } = await db.from("gift_cards").select("balance").eq("id", gt[0].card_id).single();
       return j({ ok: true, taken: +gt[0].taken, balance: +g!.balance });
     }
+    // Yrityksen lahjakortit: monta korttia kerralla (maksu laskulla tai kassalla)
+    if (b.action === "gift_bulk") {
+      const n = Math.floor(+b.count), amt = Math.round(+b.amount), pct = Math.max(0, Math.min(50, +b.pct || 0));
+      const co = String(b.company ?? "").trim().slice(0, 120), em = String(b.email ?? "").trim().toLowerCase().slice(0, 160);
+      const pay = ["lasku", "kassa"].includes(String(b.pay)) ? String(b.pay) : "lasku";
+      if (!(n >= 1 && n <= 100)) return j({ error: "Kappalemäärä 1–100" }, 400);
+      if (!(amt >= 10 && amt <= 300)) return j({ error: "Arvo 10–300 €" }, 400);
+      if (!co) return j({ error: "Kirjoita yrityksen nimi" }, 400);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return j({ error: "Kirjoita yhteyshenkilön sähköposti" }, 400);
+      const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const code = () => { const r = crypto.getRandomValues(new Uint8Array(8)); const c = Array.from(r, (x) => A[x % A.length]).join(""); return `MALA-${c.slice(0, 4)}-${c.slice(4)}`; };
+      const now = new Date(), exp = new Date(now); exp.setMonth(exp.getMonth() + 12);
+      const price = Math.round(amt * (1 - pct / 100) * 100) / 100;
+      const batch = "YR-" + now.toISOString().slice(0, 10).replaceAll("-", "") + "-" + code().slice(5, 9);
+      const out: any[] = [];
+      for (let i = 0; i < n; i++) {
+        for (let t = 0; t < 5; t++) {
+          const { data, error } = await db.from("gift_cards").insert({ code: code(), amount: amt, balance: amt, buyer_name: co, buyer_email: em, mode: "self", status: "aktiivinen",
+            paid_at: now.toISOString(), expires_at: exp.toISOString(), price, pay, batch, message: String(b.note ?? "").slice(0, 200) || null }).select("id,code").single();
+          if (!error) { out.push(data); break; }
+          if (!/duplicate|unique/i.test(error.message)) return j({ error: "Tallennus epäonnistui: " + error.message, created: out }, 500);
+        }
+      }
+      let sent = false;
+      if (b.send && out.length) {
+        const ex = exp.toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki" }), a1 = E.eur(amt);
+        const lines = out.map((g, i) => `${i + 1}. ${g.code}  ${a1}`).join("\n");
+        sent = await mail(em, `Malakain lahjakortit: ${out.length} × ${a1} – ${co}`,
+          `Hei!\n\nKiitos tilauksesta! Tässä ${co}:n lahjakortit (${out.length} kpl, arvo ${a1} / kortti, voimassa ${ex} asti):\n\n${lines}\n\nNäin lahjakorttia käytetään:\n- Ravintolassa: näytä koodi kassalla.\n- Nettitilaus: malakairavintola.fi/tilaa.html – kirjoita koodi kohtaan Lahjakortti.\nLahjakortin voi käyttää useassa osassa.\n\nMalakai Ravintola · Y-tunnus 3305891-1\nTampereentie 414, 33880 Lempäälä · 045 353 7000`, undefined,
+          E.shell({ pre: `${out.length} lahjakorttia × ${a1}`, tag: "Yrityksen lahjakortit", title: `Kiitos tilauksesta, ${E.esc(co)}!`,
+            body: E.p(`Tässä lahjakortit henkilökunnallenne: <b>${out.length} kpl × ${a1}</b>, voimassa <b>${ex}</b> asti. Jakakaa jokaiselle oma koodi.`) +
+              E.infoBox(out.map((g, i) => [`${i + 1}.`, `${g.code} · ${a1}`] as [string, string])) +
+              E.p("Ravintolassa koodi näytetään kassalla. Nettitilauksessa koodi kirjoitetaan tilaussivulla kohtaan Lahjakortti. Lahjakortin voi käyttää useassa osassa."),
+            foot: E.btn(`${E.SITE}/tilaa.html`, "Tilaa netistä") }));
+        if (sent) await db.from("gift_cards").update({ sent_at: new Date().toISOString() }).eq("batch", batch);
+      }
+      return j({ ok: true, batch, cards: out, price, total: Math.round(price * out.length * 100) / 100, face: amt * out.length, expires: exp.toISOString(), sent });
+    }
     if (b.action === "gift_resend") {
       const { data: g } = await db.from("gift_cards").select("*").eq("id", b.id).single();
       if (!g || !g.code) return j({ error: "Lahjakorttia ei löydy" }, 404);
