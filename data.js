@@ -4,7 +4,7 @@ window.SITE=/*BEGIN*/{
  "daily": {
   "ma": {
    "name": "Tropicana",
-   "img": "media/ladatut/mvyxtsr3-img_7920.jpeg"
+   "img": "media/pizza-ma.webp?v=2"
   },
   "ti": {
    "name": "Kebab Pizza",
