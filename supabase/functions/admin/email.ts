@@ -62,7 +62,7 @@ ${o.body}
 <tr><td style="padding:10px 28px 26px">${o.foot ?? ""}</td></tr>
 <tr><td style="background:${INK};padding:22px 28px;font:13px/1.6 Arial,Helvetica,sans-serif;color:#BDBDBD">
 <b style="color:#ffffff">Malakai Ravintola</b><br>Tampereentie 414, 33880 Lempäälä<br><a href="tel:+358453537000" style="color:${Y};text-decoration:none">045 353 7000</a> · <a href="${SITE}" style="color:${Y};text-decoration:none">malakairavintola.fi</a>
-<div style="padding-top:10px"><a href="${SITE}/tilaa.html" style="color:#ffffff">Tilaa netistä</a> &nbsp;·&nbsp; <a href="${SITE}/tili.html" style="color:#ffffff">Oma tili</a> &nbsp;·&nbsp; <a href="${SITE}/ruokalista.html" style="color:#ffffff">Ruokalista</a></div></td></tr>
+<div style="padding-top:10px"><a href="${SITE}/tilaa.html" style="color:#ffffff">Tilaa netistä</a> &nbsp;·&nbsp; <a href="${SITE}/tili.html" style="color:#ffffff">Oma tili</a></div></td></tr>
 </table></td></tr></table></body></html>`;
 }
 // Tilauksen yhteenveto (rivit + summat)
