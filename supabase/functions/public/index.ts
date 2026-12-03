@@ -463,7 +463,7 @@ async function delQuote(a: string, zip: string, city: string, c: any) {
     km = +data.km;
     km = Math.round(km * 10) / 10; DQC.set(key, km);
   }
-  if (km > r.max) return { ok: false, km, max: r.max, error: `Osoite on noin ${String(km).replace(".", ",")} km päässä. Kotiinkuljetus on alle ${Math.floor(r.max) + 1} km päähän – valitse nouto tai soita 045 353 7000.` };
+  if (km > r.max) return { ok: false, km, max: r.max, error: `Osoite on noin ${String(km).replace(".", ",")} km päässä. Kotiinkuljetus on enintään ${String(r.max).replace(".", ",")} km päähän – valitse nouto tai soita 045 353 7000.` };
   return { ok: true, km, fee: delFee(km, r) };
 }
 async function orderCfg() {
