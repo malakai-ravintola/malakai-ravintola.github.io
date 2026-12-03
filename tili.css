@@ -265,3 +265,4 @@
 .nh-gc.gcm{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:84px;height:54px;border:1.5px solid #E3A51C!important;border-radius:9px;background:radial-gradient(120% 140% at 100% 0%,rgba(227,165,28,.3),transparent 55%),radial-gradient(90% 120% at 0% 100%,rgba(179,18,31,.35),transparent 60%),#0b0b0b!important;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.5)}
 .nh-gc.gcm img{width:20px;height:20px}.nh-gc.gcm small{font:800 6.5px/1 Inter,sans-serif;letter-spacing:.22em;color:#E3A51C}
 .nh-bd .nh-ob{display:block;margin-top:9px;text-align:center;border:1.5px solid var(--nr,#e3202d);color:#fff;font:800 .78rem Inter,sans-serif;padding:8px;border-radius:99px;text-decoration:none}
+.nh-bd .nh-its{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.2}

@@ -290,15 +290,8 @@ function vHub(){const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).sp
   if(past.length){M.append(H("Tilaa uudelleen",mk("button",{type:"button",class:"nh-lnk",text:"Kaikki tilaukset",onclick:SUBS.historia})),
     mk("div",{class:"nh-row"},past.map(o=>{const it=(o.items||[]).filter(i=>i.c!=="Päivän pizza"),f=it[0],img=IMGF(f.n,f.c),more=it.length-1;
       return mk("div",{class:"nh-ag"},mk("div",{class:"nh-im"},img?mk("img",{src:img,alt:"",loading:"lazy"}):mk("b",{class:"nh-tx",text:f.n})),
-        mk("div",{class:"nh-bd"},mk("b",{text:f.n+(more>0?` +${more}`:"")}),mk("small",{text:new Date(o.created_at).toLocaleDateString("fi-FI",{day:"numeric",month:"numeric"})+" · "+eur(o.total)}),
+        mk("div",{class:"nh-bd"},mk("b",{class:"nh-its",text:it.map(i=>(i.q>1?i.q+" × ":"")+i.n).join(", ")}),mk("small",{text:new Date(o.created_at).toLocaleDateString("fi-FI",{day:"numeric",month:"numeric"})+" · "+eur(o.total)}),
           mk("button",{type:"button",text:"Tilaa uudelleen",onclick:()=>reorder(o)})))})))}
-  else{const fav=["Kebab ranskalaisilla","Malakai Special","Pekoniburgeri","Iskender","Kanakori","Rullakebab"];
-    const pr=n=>{let r=null;const w=x=>{if(r!==null||!x||typeof x!=="object")return;if(Array.isArray(x)&&x[0]===n){const v=x.find(y=>typeof y==="number");if(v!=null){r=v;return}}Object.values(x).forEach(w)};w(window.SITE&&window.SITE.menu);return r};
-    M.append(H("Tilaa uudelleen",mk("a",{class:"nh-lnk",href:"tilaa.html",text:"Koko menu"})),
-      mk("div",{class:"nh-row"},fav.map(n=>{const img=IMGF(n,""),p=pr(n);
-        return mk("div",{class:"nh-ag"},mk("div",{class:"nh-im"},img?mk("img",{src:img,alt:"",loading:"lazy"}):mk("b",{class:"nh-tx",text:n})),
-          mk("div",{class:"nh-bd"},mk("b",{text:n}),mk("small",{text:p!=null?eur(p):"Talon suosikki"}),
-            mk("a",{class:"nh-ob",href:"tilaa.html",text:"Tilaa"})))})))}
   // 4) Kupongit
   const extra=S.avail.filter(k=>k.kind&&k.kind!=="bonus");
   const cps=mk("div",{class:"nh-cps"},extra.map(k=>cp(k.kind==="juoma"?"0,33 l":"−"+k.eur+" €",lbl[k.kind]||"Kuponki",true,"Valmis käyttöön",k.expires_at?"Voimassa "+new Date(k.expires_at).toLocaleDateString("fi-FI")+" asti":"Nettitilaukseen")),
