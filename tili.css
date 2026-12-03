@@ -228,7 +228,7 @@
 
 /* Musta-punainen teema (Oma tili) */
 .nh-on{--nr:#d0101e;--nr2:#9e0b16;--ny:#ffd21f}
-.nh{background:var(--nr) url(media/tili-red.jpg) center/cover;border:0;padding-bottom:30px;
+.nh{background:var(--nr) url(media/tausta-punainen.jpg) center/cover;border:0;padding-bottom:30px;
  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 400' preserveAspectRatio='none'%3E%3Cpath d='M0 0H440V380l-8 6-10-4-9 9-12-6-7 7-14-3-6 8-13-5-9 6-11-7-8 9-12-4-10 6-9-5-13 8-8-6-11 5-12-7-9 8-10-4-12 6-8-7-11 6-13-5-7 8-12-6-9 5-11-6-10 7-12-4-8 6-12-7-10 5-9-6-13 8-10-5-8 4-12-6-9 7-11-4-10 6-12-7-8 5-11-4-10 7-12-6V0z'/%3E%3C/svg%3E") top/100% 100% no-repeat;
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 400' preserveAspectRatio='none'%3E%3Cpath d='M0 0H440V380l-8 6-10-4-9 9-12-6-7 7-14-3-6 8-13-5-9 6-11-7-8 9-12-4-10 6-9-5-13 8-8-6-11 5-12-7-9 8-10-4-12 6-8-7-11 6-13-5-7 8-12-6-9 5-11-6-10 7-12-4-8 6-12-7-10 5-9-6-13 8-10-5-8 4-12-6-9 7-11-4-10 6-12-7-8 5-11-4-10 7-12-6V0z'/%3E%3C/svg%3E") top/100% 100% no-repeat;border-radius:22px 22px 0 0}
 .nh-hi h2{font:400 clamp(1.9rem,7vw,2.4rem)/1 Anton,Impact,sans-serif!important;text-transform:uppercase!important;letter-spacing:.02em!important}
@@ -256,6 +256,7 @@
 .nh-use{background:var(--ny)}
 .nh-ti{background:rgba(208,16,30,.18);color:#ff4a52}
 .nh-tl:hover{border-color:var(--nr)}
-.nh-gift{border-color:rgba(255,210,31,.5)}.nh-gc{border-color:var(--ny);background:var(--nr) url(media/tili-red.jpg) center/cover}
+.nh-gift{border-color:rgba(255,210,31,.5)}.nh-gc{border-color:var(--ny);background:var(--nr) url(media/tausta-punainen.jpg) center/cover}
 .nh-start{background:var(--nr);font:400 1.05rem "Permanent Marker",Inter,cursive;box-shadow:0 4px 0 var(--nr2)}
 @media(min-width:900px){.nh-dock{border-color:rgba(208,16,30,.5)}}
+.nh-pr,.nh-im{background:#b3120c url(media/tausta-punainen.jpg) center/cover}

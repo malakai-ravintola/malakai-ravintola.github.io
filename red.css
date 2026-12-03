@@ -5,7 +5,7 @@
 .red-th .h-eyebrow .dotwrap{border-color:rgba(208,16,30,.6)!important}
 /* Tarjoukset */
 .red-th .tf-c{border-color:#2a231c}.red-th .tf-c:hover{border-color:var(--nr)}
-.red-th .tf-im{background:var(--nr) url(media/tili-red.jpg) center/cover}
+.red-th .tf-im{background:var(--nr) url(media/tausta-punainen.jpg) center/cover}
 .red-th .tf-im img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
 .red-th .tf-art{background:#fff;color:var(--nr);box-shadow:0 0 0 7px rgba(0,0,0,.25)}
 .red-th .tf-art b{font:400 clamp(1.8rem,8vw,2.8rem)/1 Anton,Impact,sans-serif;letter-spacing:.01em}
@@ -23,7 +23,7 @@
 .red-th .kp-bar em{background:linear-gradient(90deg,var(--ny),#ff8a1f,#ff3b1f)!important}
 .red-th .kp-sum u{color:var(--ny)}
 .red-th .kp-h{font:400 1.5rem Anton,Impact,sans-serif!important;text-transform:uppercase}
-.red-th .kp-l{background:var(--nr) url(media/tili-red.jpg) center/cover}
+.red-th .kp-l{background:var(--nr) url(media/tausta-punainen.jpg) center/cover}
 .red-th .kp-l b{font:400 2.2rem Anton,Impact,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .red-th .kp-l .kp-pill{background:#fff;color:var(--nr)}
 .red-th .kp-y{background:var(--ny);font-family:Anton,Impact,sans-serif;font-weight:400}
