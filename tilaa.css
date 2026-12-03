@@ -376,3 +376,7 @@
 .od-img img.cut,.od-tile img.cut{background:#d0101e url(media/tausta-punainen2.jpg) center/cover!important;border-radius:16px!important;padding:7%!important;filter:none!important}
 .od-day .od-img img.cut{border-radius:16px!important}
 .od-img .od-ph{background:#d0101e url(media/tausta-punainen2.jpg) center/cover!important}
+/* Tuotekortin kuva punaisella taustalla */
+.od-mimg{background:#ac0a00 url(media/tausta-punainen2.jpg) center/cover!important;border-bottom:0!important}
+.od-mimg img{filter:drop-shadow(0 14px 18px rgba(60,0,0,.45))!important}
+.od-mimg img.pho{filter:none!important}

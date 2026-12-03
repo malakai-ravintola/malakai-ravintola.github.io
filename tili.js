@@ -279,7 +279,7 @@ function vHub(){const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).sp
   P.push({t:"Talon suosikki: <span>kebab ranskalaisilla</span>",img:"kebab-ranskalaiset"});
   const pk=(window.SITE?.packs||[]).find(x=>x.on);if(pk)P.push({t:`${pk.name} <span>${eur(+pk.price)}</span>`,img:pk.image||"kaveripaketti"});
   P.push({t:"Lahjakortit <span>netissä</span>",img:"rulla-kuva",href:"lahjakortti.html"});
-  const car=mk("div",{class:"nh-car"},P.map(x=>mk("a",{class:"nh-pr",href:x.href||"tilaa.html"},mk("h3",{html:x.t}),mk("img",{src:"media/tilaa/"+x.img+".webp",alt:"",loading:"lazy",style:x.flip?"transform:scaleX(-1)":""}),mk("span",{class:"nh-pill",text:x.href?"Katso →":"Tilaa nyt →"}))));
+  const car=mk("div",{class:"nh-car"},P.map(x=>mk("a",{class:"nh-pr",href:x.href||"tilaa.html"},mk("h3",{html:x.t}),mk("img",{src:"media/tilaa/"+x.img+".webp?v=17",alt:"",loading:"lazy",style:x.flip?"transform:scaleX(-1)":""}),mk("span",{class:"nh-pill",text:x.href?"Katso →":"Tilaa nyt →"}))));
   const dots=mk("div",{class:"nh-dots"},P.map((_,k)=>mk("i",{class:k?"":"on"})));
   car.addEventListener("scroll",()=>{const k=Math.round(car.scrollLeft/car.clientWidth);[...dots.children].forEach((d,n)=>d.classList.toggle("on",n===k))},{passive:true});
   M.append(mk("div",{class:"nh-cw"},car,dots));
