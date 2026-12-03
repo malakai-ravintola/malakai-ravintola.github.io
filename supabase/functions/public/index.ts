@@ -452,7 +452,7 @@ async function sendReviews() {
 const REST = { lat: 61.41098, lon: 23.76258 };
 const DQC = new Map<string, any>();
 function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 12 }; }
-function delFee(km: number, r: any) { return Math.round((km <= r.freeKm ? r.base : r.base + Math.ceil(km - r.freeKm - 1e-9) * r.perKm) * 100) / 100; }
+function delFee(km: number, r: any) { const k = Math.round(km * 10) / 10; return Math.round((k <= r.freeKm ? r.base : r.base + (k - r.freeKm) * r.perKm) * 100) / 100; }
 async function delQuote(a: string, zip: string, city: string, c: any) {
   const r = delRules(c), key = `${a}|${zip}|${city}`.toLowerCase();
   let km = DQC.get(key);
@@ -463,7 +463,7 @@ async function delQuote(a: string, zip: string, city: string, c: any) {
     km = +data.km;
     km = Math.round(km * 10) / 10; DQC.set(key, km);
   }
-  if (km > r.max) return { ok: false, km, max: r.max, error: `Osoite on noin ${String(km).replace(".", ",")} km päässä. Kotiinkuljetus on enintään ${r.max} km päähän – valitse nouto tai soita 045 353 7000.` };
+  if (km > r.max) return { ok: false, km, max: r.max, error: `Osoite on noin ${String(km).replace(".", ",")} km päässä. Kotiinkuljetus on alle ${Math.floor(r.max) + 1} km päähän – valitse nouto tai soita 045 353 7000.` };
   return { ok: true, km, fee: delFee(km, r) };
 }
 async function orderCfg() {
