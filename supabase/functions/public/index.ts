@@ -460,10 +460,14 @@ async function delQuote(a: string, zip: string, city: string, c: any) {
     const u = new URL("https://nominatim.openstreetmap.org/search");
     u.searchParams.set("street", a); u.searchParams.set("postalcode", zip); u.searchParams.set("city", city); u.searchParams.set("countrycodes", "fi"); u.searchParams.set("format", "json"); u.searchParams.set("limit", "1");
     let g: any = null;
-    try { const res = await fetch(u, { headers: { "User-Agent": "MalakaiRavintola/1.0 (malakairavintola.fi)", "Accept-Language": "fi" } }); g = (await res.json())?.[0] || null; } catch (_e) { g = null; }
+    try { const res = await fetch(u, { headers: { "User-Agent": "MalakaiRavintola/1.0 (malakairavintola.fi)", "Accept-Language": "fi" } }); if (!res.ok) console.log("NOMINATIM", res.status); else g = (await res.json())?.[0] || null; } catch (e) { console.log("NOMINATIM FAIL", String(e)); g = null; }
     if (!g) {
       try { const u2 = new URL("https://nominatim.openstreetmap.org/search"); u2.searchParams.set("q", `${a}, ${zip} ${city}`); u2.searchParams.set("countrycodes", "fi"); u2.searchParams.set("format", "json"); u2.searchParams.set("limit", "1");
         const res = await fetch(u2, { headers: { "User-Agent": "MalakaiRavintola/1.0 (malakairavintola.fi)" } }); g = (await res.json())?.[0] || null; } catch (_e) { g = null; }
+    }
+    if (!g) {
+      try { const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(`${a}, ${zip} ${city}`)}&limit=1&lat=${REST.lat}&lon=${REST.lon}&lang=default`);
+        const f = (await res.json())?.features?.[0]; if (f && f.properties?.countrycode === "FI") g = { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; else console.log("PHOTON miss", res.status, JSON.stringify(f?.properties || {}).slice(0, 200)); } catch (e) { console.log("PHOTON FAIL", String(e)); }
     }
     if (!g) return { ok: false, error: "Osoitetta ei löytynyt kartalta. Tarkista katuosoite ja postinumero tai soita 045 353 7000." };
     const lat = +g.lat, lon = +g.lon;
