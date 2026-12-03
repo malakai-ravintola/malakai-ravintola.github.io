@@ -451,31 +451,16 @@ async function sendReviews() {
 // Kotiinkuljetuksen hinta matkan mukaan: alle delFreeKm km = delBase, sitten +delPerKm €/alkava km, max delMax km
 const REST = { lat: 61.41098, lon: 23.76258 };
 const DQC = new Map<string, any>();
-function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 10 }; }
+function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 12 }; }
 function delFee(km: number, r: any) { return Math.round((km <= r.freeKm ? r.base : r.base + Math.ceil(km - r.freeKm - 1e-9) * r.perKm) * 100) / 100; }
 async function delQuote(a: string, zip: string, city: string, c: any) {
   const r = delRules(c), key = `${a}|${zip}|${city}`.toLowerCase();
   let km = DQC.get(key);
   if (km == null) {
-    const u = new URL("https://nominatim.openstreetmap.org/search");
-    u.searchParams.set("street", a); u.searchParams.set("postalcode", zip); u.searchParams.set("city", city); u.searchParams.set("countrycodes", "fi"); u.searchParams.set("format", "json"); u.searchParams.set("limit", "1");
-    let g: any = null;
-    try { const res = await fetch(u, { headers: { "User-Agent": "MalakaiRavintola/1.0 (malakairavintola.fi)", "Accept-Language": "fi" } }); if (!res.ok) console.log("NOMINATIM", res.status); else g = (await res.json())?.[0] || null; } catch (e) { console.log("NOMINATIM FAIL", String(e)); g = null; }
-    if (!g) {
-      try { const u2 = new URL("https://nominatim.openstreetmap.org/search"); u2.searchParams.set("q", `${a}, ${zip} ${city}`); u2.searchParams.set("countrycodes", "fi"); u2.searchParams.set("format", "json"); u2.searchParams.set("limit", "1");
-        const res = await fetch(u2, { headers: { "User-Agent": "MalakaiRavintola/1.0 (malakairavintola.fi)" } }); g = (await res.json())?.[0] || null; } catch (_e) { g = null; }
-    }
-    if (!g) {
-      try { const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(`${a}, ${zip} ${city}`)}&limit=1&lat=${REST.lat}&lon=${REST.lon}&lang=default`);
-        const f = (await res.json())?.features?.[0]; if (f && f.properties?.countrycode === "FI") g = { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; else console.log("PHOTON miss", res.status, JSON.stringify(f?.properties || {}).slice(0, 200)); } catch (e) { console.log("PHOTON FAIL", String(e)); }
-    }
-    if (!g) return { ok: false, error: "Osoitetta ei löytynyt kartalta. Tarkista katuosoite ja postinumero tai soita 045 353 7000." };
-    const lat = +g.lat, lon = +g.lon;
-    try {
-      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${REST.lon},${REST.lat};${lon},${lat}?overview=false`);
-      const d = await res.json(); if (d?.code === "Ok") km = d.routes[0].distance / 1000;
-    } catch (_e) { /* varalla linnuntie */ }
-    if (km == null) { const R = 6371, dLa = (lat - REST.lat) * Math.PI / 180, dLo = (lon - REST.lon) * Math.PI / 180; const x = Math.sin(dLa / 2) ** 2 + Math.cos(REST.lat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) * Math.sin(dLo / 2) ** 2; km = 2 * R * Math.asin(Math.sqrt(x)) * 1.3; }
+    const { data, error } = await db.rpc("del_route_km", { street: a, zip, city });
+    if (error) console.log("DELKM", error.message);
+    if (!data?.ok) return { ok: false, error: "Osoitetta ei löytynyt kartalta. Tarkista katuosoite ja postinumero tai soita 045 353 7000." };
+    km = +data.km;
     km = Math.round(km * 10) / 10; DQC.set(key, km);
   }
   if (km > r.max) return { ok: false, km, max: r.max, error: `Osoite on noin ${String(km).replace(".", ",")} km päässä. Kotiinkuljetus on enintään ${r.max} km päähän – valitse nouto tai soita 045 353 7000.` };
