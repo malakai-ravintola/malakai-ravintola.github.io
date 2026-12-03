@@ -276,9 +276,9 @@ function vHub(){const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).sp
   // 2) Tarjouskaruselli
   const P=[],pr=CFG&&CFG.promo,td=new Date().toLocaleDateString("sv-SE");
   if(pr&&pr.pct&&(!pr.from||td>=pr.from)&&(!pr.to||td<=pr.to))P.push({t:`${pr.note||"Etu"}: pääruuat <span>−${pr.pct}&nbsp;%</span>`,img:"malakai-special"});
-  P.push({t:"Talon suosikki: <span>kanakori</span>",img:"kanakori",flip:1});
+  P.push({t:"Talon suosikki: <span>kebab ranskalaisilla</span>",img:"kebab-ranskalaiset"});
   const pk=(window.SITE?.packs||[]).find(x=>x.on);if(pk)P.push({t:`${pk.name} <span>${eur(+pk.price)}</span>`,img:pk.image||"kaveripaketti"});
-  P.push({t:"Lahjakortit <span>netissä</span>",img:"pizza-uusi",href:"lahjakortti.html"});
+  P.push({t:"Lahjakortit <span>netissä</span>",img:"rulla-kuva",href:"lahjakortti.html"});
   const car=mk("div",{class:"nh-car"},P.map(x=>mk("a",{class:"nh-pr",href:x.href||"tilaa.html"},mk("h3",{html:x.t}),mk("img",{src:"media/tilaa/"+x.img+".webp",alt:"",loading:"lazy",style:x.flip?"transform:scaleX(-1)":""}),mk("span",{class:"nh-pill",text:x.href?"Katso →":"Tilaa nyt →"}))));
   const dots=mk("div",{class:"nh-dots"},P.map((_,k)=>mk("i",{class:k?"":"on"})));
   car.addEventListener("scroll",()=>{const k=Math.round(car.scrollLeft/car.clientWidth);[...dots.children].forEach((d,n)=>d.classList.toggle("on",n===k))},{passive:true});

@@ -373,6 +373,6 @@
 .od-pb{position:absolute;left:5px;bottom:5px;z-index:2;background:#b3121b;color:#fff;font:800 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;border-radius:7px;box-shadow:0 0 0 1.5px #d6a640,0 2px 6px rgba(0,0,0,.4);letter-spacing:.01em;pointer-events:none}
 
 /* Punainen tausta ruokakuville (12/2026) */
-.od-img img.cut,.od-tile img.cut{background:#d0101e url(media/tausta-punainen.jpg) center/cover!important;border-radius:16px!important;padding:7%!important;filter:none!important}
+.od-img img.cut,.od-tile img.cut{background:#d0101e url(media/tausta-punainen2.jpg) center/cover!important;border-radius:16px!important;padding:7%!important;filter:none!important}
 .od-day .od-img img.cut{border-radius:16px!important}
-.od-img .od-ph{background:#d0101e url(media/tausta-punainen.jpg) center/cover!important}
+.od-img .od-ph{background:#d0101e url(media/tausta-punainen2.jpg) center/cover!important}
