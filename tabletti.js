@@ -142,7 +142,7 @@ function card(o,ro){const del=o.kind==="kuljetus",pre=preOf(o.want);
       mk("div",{class:"tm"},o.eta&&o.status!=="uusi"?"Valmis klo "+o.eta.replace(":","."):wantTxt(o.want),mk("small",{text:"Tilattu "+hm(o.created_at)}))),
     mk("div",{class:"ob"},
       mk("div",{class:"cu"},mk("b",{text:o.name}),mk("a",{href:"tel:"+o.phone,text:o.phone})),
-      del?mk("div",{class:"ad"},mk("b",{text:o.address+(o.apt?" "+o.apt:"")+", "+o.zip+" "+(o.city||"")}),o.door?mk("div",null,"Ovikoodi: ",mk("b",{text:o.door})):null,o.dnote?mk("div",null,"Kuljettajalle: ",mk("b",{text:o.dnote})):null):null,
+      del?mk("div",{class:"ad"},mk("b",{text:o.address+(o.apt?" "+o.apt:"")+", "+o.zip+" "+(o.city||"")}),o.door?mk("div",null,"Ovikoodi: ",mk("b",{text:o.door})):null,o.dnote?mk("div",null,"Kuljettajalle: ",mk("b",{text:o.dnote})):null,mk("div",null,o.km!=null?mk("b",{text:"Matka ≈ "+String(o.km).replace(".",",")+" km  "}):null,mk("a",{href:"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Tampereentie 414, 33880 Lempäälä")+"&destination="+encodeURIComponent(o.address+", "+o.zip+" "+(o.city||""))+"&travelmode=driving",target:"_blank",rel:"noopener",text:"Avaa reitti →"}))):null,
       mk("ul",{class:"its"},(o.items||[]).map(i=>mk("li",null,mk("b",{text:i.q+" × "+i.n}),i.opt?mk("small",{text:i.opt}):null,i.m?mk("em",{text:"Toive: "+i.m}):null))),
       o.note?mk("div",{class:"nt",text:"Lisätiedot: "+o.note}):null,
       o.rating?mk("div",{class:"nt",style:"background:#F4F4F4;color:#333"},"Asiakkaan arvio: ",mk("b",{class:"s"+o.rating,text:"★".repeat(o.rating)}),o.rating_note?mk("div",{text:"“"+o.rating_note+"”"}):null):null,

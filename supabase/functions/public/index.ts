@@ -487,7 +487,9 @@ async function afterPlaced(o: any) {
   o.total = +o.total; o.discount = +o.discount || 0;
   const when = whenTxt(want);
   const fullAddr = kind === "kuljetus" ? `${o.address}${o.apt ? " " + o.apt : ""}, ${o.zip} ${o.city || ""}` : "";
-  const kindTxt = kind === "kuljetus" ? `Kotiinkuljetus: ${fullAddr}` + (o.door ? `\nOvikoodi: ${o.door}` : "") + (o.dnote ? `\nOhjeet kuljettajalle: ${o.dnote}` : "") : "Nouto ravintolasta";
+  const mapUrl = kind === "kuljetus" ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent("Tampereentie 414, 33880 Lempäälä")}&destination=${encodeURIComponent(`${o.address}, ${o.zip} ${o.city || ""}`)}&travelmode=driving` : "";
+  const kmTxt = o.km != null ? String(o.km).replace(".", ",") + " km" : "";
+  const kindTxt = kind === "kuljetus" ? `Kotiinkuljetus: ${fullAddr}` + (kmTxt ? `\nMatka: noin ${kmTxt}\nReitti: ${mapUrl}` : `\nReitti: ${mapUrl}`) + (o.door ? `\nOvikoodi: ${o.door}` : "") + (o.dnote ? `\nOhjeet kuljettajalle: ${o.dnote}` : "") : "Nouto ravintolasta";
   const addrRows: [string, string][] = kind === "kuljetus" ? ([["Osoite", fullAddr]] as [string, string][]).concat(o.door ? [["Ovikoodi", o.door]] : [], o.dnote ? [["Ohjeet kuljettajalle", o.dnote]] : []) : [];
   const sum = `${lines(items)}\n\nVälisumma: ${eur(subtotal)}` + (fee ? `\nKuljetus: ${eur(fee)}` : "") + (o.discount ? `\n${o.discount_note}: -${eur(o.discount)}` : "") + `\nYhteensä: ${eur(o.total)}\n  josta ALV 13,5 %: ${eur(vat(o.total))} (veroton ${eur(o.total - vat(o.total))})${+o.gift_amt ? `\nLahjakortilla: -${eur(+o.gift_amt)}` : ""}\nMaksutapa: ${o.pay === "lahjakortti" ? "lahjakortti" : o.pay === "netti" ? "maksettu netissä" : (o.pay === "kateinen" ? "käteisellä " : "kortilla ") + (kind === "kuljetus" ? "toimitettaessa" : "noudettaessa")}`;
   await saveCustomer(o).catch(() => {});
@@ -496,7 +498,7 @@ async function afterPlaced(o: any) {
       `Uusi nettitilaus #${row.no}\n\n${kindTxt}\nAika: ${when}\nNimi: ${o.name}\nPuhelin: ${o.phone}\nSähköposti: ${o.email}` + (o.note ? `\nLisätiedot: ${o.note}` : "") +
       `\n\n${sum}\n\nHyväksy tilaus kauppiasportaalissa:\n${SITE}/kauppias.html#tilaukset`, o.email,
       E.shell({ pre: `${o.name} · ${when} · ${eur(o.total)}`, tag: "Uusi tilaus", title: `Tilaus #${row.no} odottaa hyväksyntää`,
-        body: E.btn(`${SITE}/kauppias.html#tilaukset`, "Avaa kauppiasportaali →") + E.infoBox([["Tapa", kind === "kuljetus" ? "Kotiinkuljetus" : "Nouto"], ["Aika", when], ["Asiakas", o.name], ["Puhelin", o.phone], ["Sähköposti", o.email]].concat(addrRows).concat(o.note ? [["Lisätiedot", o.note]] : []) as [string, string][]) +
+        body: E.btn(`${SITE}/kauppias.html#tilaukset`, "Avaa kauppiasportaali →") + (mapUrl ? E.btn(mapUrl, "Avaa reitti kartalla →") : "") + E.infoBox([["Tapa", kind === "kuljetus" ? "Kotiinkuljetus" + (kmTxt ? ` (noin ${kmTxt})` : "") : "Nouto"], ["Aika", when], ["Asiakas", o.name], ["Puhelin", o.phone], ["Sähköposti", o.email]].concat(addrRows).concat(o.note ? [["Lisätiedot", o.note]] : []) as [string, string][]) +
           E.orderSummary({ ...o, no: row.no }) })),
     mail(o.email, `Tilauksesi #${row.no} on vastaanotettu – Malakai Ravintola`,
       `Hei ${o.name.split(" ")[0]}!\n\nKiitos tilauksestasi. Olemme vastaanottaneet sen, ja saat pian toisen viestin, kun tilaus on hyväksytty ja tiedämme valmistumisajan.\n\nTilausnumero: #${row.no}\n${kindTxt}\nToivottu aika: ${when}\n\n${sum}` +
@@ -561,7 +563,7 @@ async function placeOrder(b: any) {
   let discount = D.pct && regSub > 0 ? Math.round((regSub + fee) * D.pct) / 100 : 0, dNote = discount ? D.note + (regSub < subtotal ? " (ei tarjouksista)" : "") : null;
   if (PR && foodSub > 0 && (!discount || D.pct < PR.pct)) { discount = Math.round(foodSub * PR.pct) / 100; dNote = `${PR.note} -${PR.pct} %`; }
   o.discount = discount; o.discount_note = dNote;
-  o.want = want; o.items = items; o.subtotal = subtotal; o.fee = fee; o.total = Math.round((subtotal + fee - discount) * 100) / 100;
+  o.want = want; o.items = items; o.subtotal = subtotal; o.fee = fee; if (km != null) o.km = km; o.total = Math.round((subtotal + fee - discount) * 100) / 100;
   if (b.ref && N0 === 0 && o.total >= REF_MIN) {
     const R = await refOwner(s(b.ref, 12), o.email, o.phone);
     if (R) { o.ref = R.code; o.discount = r2(o.discount + REF_EUR); o.discount_note = [o.discount_note, `Kaverietu −${REF_EUR} €`].filter(Boolean).join(" + "); o.total = r2(o.total - REF_EUR); }

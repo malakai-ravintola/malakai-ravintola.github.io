@@ -639,3 +639,6 @@
  .h-map{display:none}
  .h-storyph video{aspect-ratio:16/9}
  .h-story .h-split{gap:20px}}
+/* 4 etua: 2×2 puhelimella, 4 rinnakkain isommalla */
+.h-ord-g{grid-template-columns:repeat(2,1fr)!important}
+@media(min-width:700px){.h-ord-g{grid-template-columns:repeat(4,1fr)!important}}
