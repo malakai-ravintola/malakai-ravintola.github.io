@@ -186,7 +186,7 @@ const sub=()=>cart.reduce((a,x)=>a+price(x)*x.q,0);
 const kind=()=>($('input[name="kind"]:checked')||{}).value||"nouto";
 const OFFC=["Päivän pizza","Paketti","Tarjous"],regSub=()=>cart.filter(x=>!OFFC.includes(x.c)).reduce((a,x)=>a+price(x)*x.q,0);
 const promoSub=()=>{const P=CFG&&CFG.promo;return P?cart.filter(x=>!OFFC.includes(x.c)&&!(P.skip||[]).includes(x.c)).reduce((a,x)=>a+price(x)*x.q,0):0};
-function totals(){const s=sub(),rs=regSub(),fee=kind()==="kuljetus"&&CFG?CFG.fee:0,pct0=FIRST&&CFG?CFG.firstPct:(LOY&&LOY.now?LOY.pct:0);let pct=rs>0?pct0:0,d=pct?Math.round((rs+fee)*pct)/100:0,dl=pct?(FIRST?"Uuden asiakkaan etu":"Kanta-asiakasetu")+" −"+pct+" %"+(rs<s-0.001?" (ei tarjouksista)":""):"";
+function totals(){const s=sub(),rs=regSub(),fee=kind()==="kuljetus"&&CFG?(DQ&&DQ.ok?DQ.fee:CFG.fee):0,pct0=FIRST&&CFG?CFG.firstPct:(LOY&&LOY.now?LOY.pct:0);let pct=rs>0?pct0:0,d=pct?Math.round((rs+fee)*pct)/100:0,dl=pct?(FIRST?"Uuden asiakkaan etu":"Kanta-asiakasetu")+" −"+pct+" %"+(rs<s-0.001?" (ei tarjouksista)":""):"";
   const P=CFG&&CFG.promo,ps=promoSub();if(P&&ps>0&&(!d||pct<P.pct)){pct=P.pct;d=Math.round(ps*P.pct)/100;dl=P.note+" −"+P.pct+" %"+(ps<s-0.001?" (normaalihintaiset ruuat)":"")}
   const t00=Math.round((s+fee-d)*100)/100;
   const ref=FIRST&&REF&&t00>=REF.min?REF.eur:0,t0=Math.round((t00-ref)*100)/100;
@@ -233,9 +233,9 @@ function draw(){
   const nq=cart.reduce((a,x)=>a+x.q,0),ch=$("#odCH");if(ch)ch.textContent=nq?nq+" tuote"+(nq>1?"tta":""):"";
   L.innerHTML=cart.length?cart.map((x,i)=>{const im=cimg(x);return`<div class="od-line"><span class="od-li">${im?`<img src="${im}" alt="" loading="lazy">`:"<i>M</i>"}</span><div class="od-lt"><b>${esc(x.n)}</b>${optTxt(x)?`<small>${esc(optTxt(x))}</small>`:""}${x.m?`<small class="od-lm">Toive: ${esc(x.m)}</small>`:""}</div><div class="od-lr"><em>${eur(price(x)*x.q)}</em><div class="od-q"><button type="button" data-i="${i}" data-d="-1" aria-label="${x.q>1?"Vähemmän":"Poista"}">${x.q>1?"−":TR}</button><b>${x.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Enemmän">+</button></div></div></div>`}).join(""):'<div class="od-empty"><span>🛒</span><b>Ostoskori on tyhjä</b><small>Lisää tuotteita listalta.</small></div>';
   const T=totals(),n=cart.reduce((a,x)=>a+x.q,0);
-  $("#odSum").innerHTML=`<div><span>Tuotteet</span><span>${eur(T.s)}</span></div>`+(kind()==="kuljetus"?`<div><span>Kuljetus</span><span>${eur(T.fee)}</span></div>`:"")+(T.d?`<div class="disc"><span>${T.dl}</span><span>−${eur(T.d)}</span></div>`:"")+(T.ref?`<div class="disc"><span>Kaverietu (${esc(REF.name)} kutsui)</span><span>−${eur(T.ref)}</span></div>`:"")+(T.rw?`<div class="disc"><span>${cpName(T.rw)}</span><span>−${eur(T.rwE)}</span></div>`:"")+`<div class="tot"><span>Yhteensä</span><span>${eur(T.t)}</span></div>`+(GC?`<div class="disc"><span>Lahjakortti ${GC.code}</span><span>−${eur(gcAmt(T.t))}</span></div><div class="tot"><span>Maksettava</span><span>${eur(T.t-gcAmt(T.t))}</span></div>`:"")+`<div class="vat"><span>Veroton hinta</span><span>${eur(T.t-vat(T.t))}</span></div><div class="vat"><span>ALV 13,5 % (sisältyy hintaan)</span><span>${eur(vat(T.t))}</span></div>`;
+  $("#odSum").innerHTML=`<div><span>Tuotteet</span><span>${eur(T.s)}</span></div>`+(kind()==="kuljetus"?(DQ&&DQ.ok?`<div><span>Kuljetus (${String(DQ.km).replace(".",",")} km)</span><span>${eur(T.fee)}</span></div>`:`<div><span>Kuljetus</span><span>alk. ${eur(T.fee)}</span></div>`):"")+(T.d?`<div class="disc"><span>${T.dl}</span><span>−${eur(T.d)}</span></div>`:"")+(T.ref?`<div class="disc"><span>Kaverietu (${esc(REF.name)} kutsui)</span><span>−${eur(T.ref)}</span></div>`:"")+(T.rw?`<div class="disc"><span>${cpName(T.rw)}</span><span>−${eur(T.rwE)}</span></div>`:"")+`<div class="tot"><span>Yhteensä</span><span>${eur(T.t)}</span></div>`+(GC?`<div class="disc"><span>Lahjakortti ${GC.code}</span><span>−${eur(gcAmt(T.t))}</span></div><div class="tot"><span>Maksettava</span><span>${eur(T.t-gcAmt(T.t))}</span></div>`:"")+`<div class="vat"><span>Veroton hinta</span><span>${eur(T.t-vat(T.t))}</span></div><div class="vat"><span>ALV 13,5 % (sisältyy hintaan)</span><span>${eur(vat(T.t))}</span></div>`;
   upsell();bonus();$("#odBarN").textContent=n;$("#odBarT").textContent=eur(T.t);$("#odBar").hidden=!n;
-  const send=$("#odSend"),why=!CFG?"Ladataan…":!CFG.on?"Nettitilaus ei ole käytössä":!CFG.isOpen?"Nettitilaus on nyt kiinni":!$("#odWhen").value?"Ei vapaita aikoja":(kind()==="kuljetus"&&cart.some(x=>x.c==="Tarjous"))?"Tarjous on vain noutona – valitse Nouto":(kind()==="kuljetus"&&cart.some(x=>x.c==="Paketti"&&(packOf(x.n)||{}).pickup))?"Paketti on vain noutona – valitse Nouto":!n?"Ostoskori on tyhjä":(kind()==="kuljetus"&&T.s<CFG.min?"Vähimmäistilaus kuljetukseen "+eur(CFG.min):"");
+  const send=$("#odSend"),why=!CFG?"Ladataan…":!CFG.on?"Nettitilaus ei ole käytössä":!CFG.isOpen?"Nettitilaus on nyt kiinni":!$("#odWhen").value?"Ei vapaita aikoja":(kind()==="kuljetus"&&cart.some(x=>x.c==="Tarjous"))?"Tarjous on vain noutona – valitse Nouto":(kind()==="kuljetus"&&cart.some(x=>x.c==="Paketti"&&(packOf(x.n)||{}).pickup))?"Paketti on vain noutona – valitse Nouto":!n?"Ostoskori on tyhjä":(kind()==="kuljetus"&&T.s<CFG.min?"Vähimmäistilaus kuljetukseen "+eur(CFG.min):kind()==="kuljetus"&&DQ&&!DQ.ok&&DQ.error?"Osoite ei ole kuljetusalueella":kind()==="kuljetus"&&(!DQ||DQ.busy)?"Täytä toimitusosoite":"");
   send.disabled=!!why;const pay=Math.round((T.t-gcAmt(T.t))*100)/100;send.textContent=why||(GC&&pay<=0?"Lähetä tilaus · maksettu lahjakortilla":(ONLINE()?"Siirry maksamaan · ":"Lähetä tilaus · ")+eur(pay))}
 $("#odLines").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const x=cart[+b.dataset.i];x.q+=+b.dataset.d;if(x.q<1)cart.splice(+b.dataset.i,1);save();draw()});
 $("#odBar").onclick=()=>{$("#odCart").classList.add("open");setTimeout(()=>$("#odClose").focus(),30)};
@@ -253,7 +253,7 @@ function when(){const sel=$("#odWhen"),k=kind(),c=CFG;if(c&&c.days&&!c.isOpen){s
     if(opts)h+=`<optgroup label="${i===0?"Tänään":(i===1?"Huomenna – ennakkotilaus":dLabel(d.date,i)+" – ennakkotilaus")}">${opts}</optgroup>`});
   sel.innerHTML=h||'<option value="">Ei vapaita aikoja</option>';if([...sel.options].some(o=>o.value===cur))sel.value=cur;
   const pre=/^\d{4}-/.test(sel.value);$("#odPre").hidden=!pre;if(pre)$("#odPre").textContent="📅 Ennakkotilaus: "+sel.options[sel.selectedIndex].text+". Saat vahvistuksen sähköpostiin.";}
-function kindUi(){const k=kind();$("#odAddr").hidden=k!=="kuljetus";$$("#odAddr [data-req]").forEach(i=>i.required=k==="kuljetus");
+function kindUi(){const k=kind();if(k==="kuljetus")setTimeout(delQuote,0);$("#odAddr").hidden=k!=="kuljetus";$$("#odAddr [data-req]").forEach(i=>i.required=k==="kuljetus");
   const on=ONLINE();document.querySelectorAll(".od-pay,.od-pay-l").forEach(x=>x.hidden=on);const pn=$("#odPayNote");if(pn)pn.textContent=on?"Maksat turvallisesti netissä (kortti, Apple Pay tai Google Pay). Jos emme voi ottaa tilausta vastaan, rahat palautetaan automaattisesti.":"Maksat vasta, kun saat ruoan. Saat sähköpostiin vahvistuksen ja valmistumisajan.";
   const ph=$("#odPayHero");if(ph){ph.dataset.o=ph.dataset.o||ph.textContent;ph.textContent=on?"Maksu netissä: kortti, Apple Pay, Google Pay tai MobilePay · hinnat sis. ALV 13,5 %":ph.dataset.o}
   const tb=$("#odTestPay");if(tb)tb.hidden=!(on&&CFG.pay==="test");
@@ -277,6 +277,13 @@ function upsell(){const el=$("#odUps");if(!el)return;const have=new Set(cart.map
   el.innerHTML=`<div class="od-ups-h"><b>Täydennä tilaustasi</b><span>Suosituimmat lisät</span></div><div class="od-ups-r">${l.map(([c,n,t,img,sub])=>{const it=M[c].items.find(i=>i[0]===n);return`<button type="button" class="od-uc" data-c="${esc(c)}" data-n="${esc(n)}" aria-label="Lisää ${esc(t)}"><span class="od-uc-i"><img src="media/tilaa/${img}.webp?v=18" alt="" loading="lazy"></span><span class="od-uc-t"><b>${esc(t)}</b><small>${esc(sub)}</small><em>${eur(+it[2])}</em></span><i class="od-uc-p" aria-hidden="true">+</i></button>`}).join("")}</div>`}
 $("#odUps")&&$("#odUps").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b)open(b.dataset.c,b.dataset.n)});
 ["e","p"].forEach(k=>$("#odForm").elements[k].addEventListener("input",()=>{clearTimeout(fT);fT=setTimeout(checkFirst,600)}));
+var DQ=null,dqT,dqK="";
+async function delQuote(){const f=$("#odForm"),a=f.elements.a.value.trim(),z=f.elements.z.value.trim(),ci=f.elements.ci.value.trim(),el=$("#odDelQ");
+  if(kind()!=="kuljetus")return;if(!/\d/.test(a)||!/^\d{5}$/.test(z)||!ci){DQ=null;if(el)el.textContent="";draw();return}
+  const k=a+"|"+z+"|"+ci;if(k===dqK&&DQ&&!DQ.busy)return;dqK=k;DQ={busy:1};if(el){el.className="od-delq";el.textContent="Lasketaan kuljetusmaksua…"}draw();
+  try{const r=await call({action:"del_quote",a,z,ci});if(k!==dqK)return;DQ=r}catch(e){DQ={ok:false,error:"Kuljetusmaksua ei voitu laskea. Yritä uudelleen tai soita 045 353 7000."}}
+  if(el){el.className="od-delq"+(DQ.ok?" ok":" bad");el.textContent=DQ.ok?`Matka noin ${String(DQ.km).replace(".",",")} km · kuljetus ${eur(DQ.fee)}`:DQ.error}draw()}
+["a","z","ci"].forEach(k=>$("#odForm").elements[k].addEventListener("input",()=>{clearTimeout(dqT);dqT=setTimeout(delQuote,900)}));
 
 // ---------- Palvelin
 async function call(body){let r=null;for(const n of window.__PFN?[window.__PFN]:["public","Public"]){try{r=await fetch(C.url+"/functions/v1/"+n,{method:"POST",headers:{"Content-Type":"application/json",apikey:C.anon,Authorization:"Bearer "+C.anon},body:JSON.stringify(body)})}catch(e){r=null;continue}if(r.status!==404){window.__PFN=n;break}}
@@ -287,7 +294,7 @@ function hdr(){const c=CFG||{},H=$("#odHours"),D=$("#odDel"),P=$("#odPreBtn");if
   else if(td.open!=null&&c.now<td.open)txt="Aukeaa tänään klo "+t(td.open);
   else{const i=(c.days||[]).findIndex((d,k)=>k>0&&d.open!=null);if(i>0)txt="Aukeaa "+(i===1?"huomenna":dLabel(c.days[i].date,i).toLowerCase())+" klo "+t(c.days[i].open)}
   H.textContent=txt||"Tilaukset myös puhelimitse 045 353 7000";
-  D.textContent=c.delivery?`Nouto tai kotiinkuljetus ${eur(c.fee||0)} · vähimmäistilaus ${eur(c.min||0)}`:"Nouto: Tampereentie 414, Lempäälä";
+  D.textContent=c.delivery?`Nouto tai kotiinkuljetus alk. ${eur(c.fee||0)} (enint. ${(c.del&&c.del.max)||10} km) · vähimmäistilaus ${eur(c.min||0)}`:"Nouto: Tampereentie 414, Lempäälä";
   P.hidden=!(c.on&&!c.isOpen&&c.preDays>0)}
 async function load(){
   try{CFG=await call({action:"order_cfg"})}catch(e){CFG={on:false,isOpen:false,delivery:false,fee:0,min:0}}

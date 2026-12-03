@@ -448,6 +448,35 @@ async function sendReviews() {
   }
   return n;
 }
+// Kotiinkuljetuksen hinta matkan mukaan: alle delFreeKm km = delBase, sitten +delPerKm €/alkava km, max delMax km
+const REST = { lat: 61.41098, lon: 23.76258 };
+const DQC = new Map<string, any>();
+function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 10 }; }
+function delFee(km: number, r: any) { return Math.round((km <= r.freeKm ? r.base : r.base + Math.ceil(km - r.freeKm - 1e-9) * r.perKm) * 100) / 100; }
+async function delQuote(a: string, zip: string, city: string, c: any) {
+  const r = delRules(c), key = `${a}|${zip}|${city}`.toLowerCase();
+  let km = DQC.get(key);
+  if (km == null) {
+    const u = new URL("https://nominatim.openstreetmap.org/search");
+    u.searchParams.set("street", a); u.searchParams.set("postalcode", zip); u.searchParams.set("city", city); u.searchParams.set("countrycodes", "fi"); u.searchParams.set("format", "json"); u.searchParams.set("limit", "1");
+    let g: any = null;
+    try { const res = await fetch(u, { headers: { "User-Agent": "MalakaiRavintola/1.0 (malakairavintola.fi)", "Accept-Language": "fi" } }); g = (await res.json())?.[0] || null; } catch (_e) { g = null; }
+    if (!g) {
+      try { const u2 = new URL("https://nominatim.openstreetmap.org/search"); u2.searchParams.set("q", `${a}, ${zip} ${city}`); u2.searchParams.set("countrycodes", "fi"); u2.searchParams.set("format", "json"); u2.searchParams.set("limit", "1");
+        const res = await fetch(u2, { headers: { "User-Agent": "MalakaiRavintola/1.0 (malakairavintola.fi)" } }); g = (await res.json())?.[0] || null; } catch (_e) { g = null; }
+    }
+    if (!g) return { ok: false, error: "Osoitetta ei löytynyt kartalta. Tarkista katuosoite ja postinumero tai soita 045 353 7000." };
+    const lat = +g.lat, lon = +g.lon;
+    try {
+      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${REST.lon},${REST.lat};${lon},${lat}?overview=false`);
+      const d = await res.json(); if (d?.code === "Ok") km = d.routes[0].distance / 1000;
+    } catch (_e) { /* varalla linnuntie */ }
+    if (km == null) { const R = 6371, dLa = (lat - REST.lat) * Math.PI / 180, dLo = (lon - REST.lon) * Math.PI / 180; const x = Math.sin(dLa / 2) ** 2 + Math.cos(REST.lat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) * Math.sin(dLo / 2) ** 2; km = 2 * R * Math.asin(Math.sqrt(x)) * 1.3; }
+    km = Math.round(km * 10) / 10; DQC.set(key, km);
+  }
+  if (km > r.max) return { ok: false, km, max: r.max, error: `Osoite on noin ${String(km).replace(".", ",")} km päässä. Kotiinkuljetus on enintään ${r.max} km päähän – valitse nouto tai soita 045 353 7000.` };
+  return { ok: true, km, fee: delFee(km, r) };
+}
 async function orderCfg() {
   const [S, c] = await Promise.all([site(), cfg()]), now = hel(), h = S.hours?.[now.day];
   const open = h && h[0] ? hm(h[0]) : null, close = h && h[1] ? hm(h[1]) : null;
@@ -460,7 +489,7 @@ async function orderCfg() {
     const hh = S.hours?.[["su", "ma", "ti", "ke", "to", "pe", "la"][d.getUTCDay()]];
     return { date, open: hh && hh[0] ? hm(hh[0]) : null, close: hh && hh[1] ? hm(hh[1]) : null };
   });
-  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DEL_CUT, ordCut: ORDER_CUT, promo: promoNow(), delNow, on: !!c.on, delivery: !!c.delivery, fee: +c.fee || 0, min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
+  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DEL_CUT, ordCut: ORDER_CUT, promo: promoNow(), delNow, on: !!c.on, delivery: !!c.delivery, fee: delRules(c).base, del: delRules(c), min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
     pay: orderPay(), bonus: BONUS, soldout: Array.isArray(c.soldout) ? c.soldout : [], hidden: Array.isArray(c.hidden) ? c.hidden : [], firstPct: c.firstPct === 0 ? 0 : +c.firstPct || 15, loyEvery: loyOf(c).every, loyPct: loyOf(c).pct, day: now.day, now: now.min, open, close, isOpen };
 }
 // Tilaus vastaanotettu (maksettu tai maksetaan paikan päällä): asiakastiedot + sähköpostit
@@ -510,7 +539,8 @@ async function placeOrder(b: any) {
   let items;
   try { items = raw.map((x: any) => priceLine(S, C.day, x, C.soldout.concat(C.hidden))); } catch (e) { return j({ error: (e as Error).message }, 400); }
   const subtotal = Math.round(items.reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
-  const fee = kind === "kuljetus" ? C.fee : 0;
+  let fee = 0, km: number | null = null;
+  if (kind === "kuljetus") { const q: any = await delQuote(o.address, o.zip, o.city, await cfg()); if (!q.ok) return j({ error: q.error }, 400); fee = q.fee; km = q.km; }
   if (kind === "kuljetus" && subtotal < C.min) return j({ error: `Kotiinkuljetuksen vähimmäistilaus on ${eur(C.min)}` }, 400);
   if (!C.isOpen) return j({ error: C.paused ? "Nettitilaus on hetken tauolla. Soita 045 353 7000." : "Nettitilaus on nyt kiinni. Nettitilaus on auki aukioloaikana ja sulkeutuu 30 min ennen ravintolan sulkemista." }, 400);
   let want = "heti";
@@ -635,6 +665,7 @@ Deno.serve(async (req) => {
       return j({ ok: true });
     }
     if (b.action === "order_cfg") return j(await orderCfg());
+    if (b.action === "del_quote") { const a = String(b.a || "").slice(0, 120).trim(), z = String(b.z || "").trim(), ci = String(b.ci || "").slice(0, 40).trim(); if (!/\d/.test(a) || !/^\d{5}$/.test(z) || !ci) return j({ ok: false, error: "Täytä katuosoite, postinumero ja paikkakunta." }); return j(await delQuote(a, z, ci, await cfg())); }
     // Sähköpostin toimivuuden testi: lähettää vain omistajalle, korkeintaan kerran 10 minuutissa
     if (b.action === "mail_ping") {
       const { data: st } = await db.from("settings").select("value").eq("key", "mail_ping").maybeSingle();

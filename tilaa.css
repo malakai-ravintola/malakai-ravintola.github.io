@@ -371,3 +371,4 @@
 /* joulukuun −10 % merkki ruokakuvan vasempaan alakulmaan */
 .od-img{position:relative}
 .od-pb{position:absolute;left:5px;bottom:5px;z-index:2;background:#b3121b;color:#fff;font:800 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;border-radius:7px;box-shadow:0 0 0 1.5px #d6a640,0 2px 6px rgba(0,0,0,.4);letter-spacing:.01em;pointer-events:none}
+.od-delq{margin:6px 0 2px;font-weight:700;font-size:.95rem;color:#cfc6b6}.od-delq:empty{display:none}.od-delq.ok{color:#E3A51C}.od-delq.bad{color:#ff6b6b}
