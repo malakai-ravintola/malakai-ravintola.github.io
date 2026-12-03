@@ -8,27 +8,27 @@ window.SITE=/*BEGIN*/{
   },
   "ti": {
    "name": "Kebab Pizza",
-   "img": "media/pizza-ti.webp?v=3"
+   "img": "media/pizza-ti.webp?v=4"
   },
   "ke": {
    "name": "Mexicana",
-   "img": "media/pizza-ke.webp?v=4"
+   "img": "media/pizza-ke.webp?v=5"
   },
   "to": {
    "name": "Americano",
-   "img": "media/pizza-to.webp?v=1"
+   "img": "media/pizza-to.webp?v=2"
   },
   "pe": {
    "name": "Mamma Mia",
-   "img": "media/pizza-pe.webp?v=1"
+   "img": "media/pizza-pe.webp?v=2"
   },
   "la": {
    "name": "Julia",
-   "img": "media/pizza-la.webp?v=1"
+   "img": "media/pizza-la.webp?v=2"
   },
   "su": {
    "name": "Opera Special",
-   "img": "media/pizza-su.webp?v=1"
+   "img": "media/pizza-su.webp?v=2"
   }
  },
  "hours": {

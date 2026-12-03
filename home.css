@@ -618,3 +618,24 @@
 .h-giftt p:not(.h-kick){font-size:13px!important;line-height:1.35!important;margin:4px 0 8px!important;color:#bdb3a2}
 .h-gbtn{display:inline-block;font:700 13px/1 Inter,sans-serif;color:#fff;background:#b3121f;border-radius:999px;padding:9px 14px}
 @media(min-width:800px){.h-giftc{max-width:720px;margin:0 auto;padding:20px 26px!important;gap:28px!important}.h-giftk{flex-basis:160px!important;width:160px!important;height:100px!important}.h-giftt h2{font-size:28px!important}}
+/* === Ammattimaisempi etusivu === */
+@media(max-width:899px){.home section:not(.h-map):not(.h-hero):not(.reord):not(.h-gift):not(.h-oiva):not(.h-news){padding-top:44px;padding-bottom:44px}
+ .home .h-head{margin-bottom:18px}}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#E3A51C;font:700 15px/1 Inter,system-ui,sans-serif;text-decoration:none;border-bottom:0}
+.lnk:hover{text-decoration:underline;text-underline-offset:4px}
+.btns,.h-revbtns{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 18px!important}
+.h-revbtns{justify-content:center}
+.h-storyph video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:24px;display:block;background:#111}
+/* Isommat kosketusalueet */
+.hx-link,.hx-rate,.h-link{display:inline-flex;align-items:center;min-height:44px}
+.hx-link{border-bottom:0;text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:2px;text-underline-offset:6px}
+.hx-dots{gap:0}.hx-dots button{position:relative;margin:0 4px;background-clip:content-box}
+.hx-dots button::after{content:"";position:absolute;inset:-18px -6px}
+.h-mlinks a{display:inline-flex;align-items:center;min-height:44px}
+.h-mlinks{display:flex;flex-wrap:wrap;gap:0 16px}
+.h-marquee{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+@media(max-width:899px){
+ .home section:not(.h-map):not(.h-hero):not(.reord):not(.h-gift):not(.h-oiva):not(.h-news){padding-top:36px;padding-bottom:36px}
+ .h-map{display:none}
+ .h-storyph video{aspect-ratio:16/9}
+ .h-story .h-split{gap:20px}}
