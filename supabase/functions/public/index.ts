@@ -103,7 +103,7 @@ async function giftBonus(g: any) {
   if (error) return;
   await db.from("bonus_log").insert({ email: em, order_no: null, delta: 0, note: `Lahjakorttibonus: −${GIFT_BONUS.eur} € kuponki (${g.code})` });
   const fn = String(g.buyer_name || "").split(" ")[0] || "Hei", until = fdt(exp), ce = eur(GIFT_BONUS.eur), mn = eur(GIFT_BONUS.eur * BONUS.minMul);
-  await mail(em, `Kiitos lahjakorttiostoksesta – sait ${ce} kupongin itsellesi! 🎁`,
+  await mail(em, `Kiitos lahjakorttiostoksesta – sait ${ce} kupongin itsellesi!`,
     `Hei ${fn}!\n\nKiitos, että ostit Malakain lahjakortin. Kiitokseksi omalle tilillesi on lisätty −${ce} kuponki seuraavaan nettitilaukseesi (tilaus vähintään ${mn}).\n\nKuponki on voimassa ${until} asti.\n\nNäin käytät sen: kirjaudu omalle tilille samalla sähköpostilla (${em}) ja valitse kuponki ostoskorissa.\n\nTilaa: ${SITE}/tilaa.html\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä`, undefined,
     E.shell({ pre: `Kiitos lahjakorttiostoksesta – ${ce} kuponki odottaa sinua.`, tag: "Lahjakorttietu", title: `Kiitos, ${E.esc(fn)}!`,
       body: E.p("Kiitos, että ostit Malakain lahjakortin. Kiitokseksi saat itsellesi kupongin.") + E.big(`−${ce}`, "Kuponki omalla tililläsi") +
