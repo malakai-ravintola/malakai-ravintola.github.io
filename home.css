@@ -592,14 +592,3 @@
 .h-lcards::-webkit-scrollbar{display:none}
 .h-lcards>.h-lcard{flex:0 0 86%;scroll-snap-align:start}
 }
-/* Nettitilaus-edut: siisti lista */
-.h-ord-l{list-style:none;margin:24px 0 26px;padding:0;border:1px solid rgba(214,166,64,.35);border-radius:18px;background:rgba(255,255,255,.03);overflow:hidden}
-.h-ord-l li{border-top:1px solid rgba(214,166,64,.18)}.h-ord-l li:first-child{border-top:0}
-.h-ord-l li,.h-ord-l li>a{display:flex;align-items:center;gap:14px;padding:14px 16px;color:inherit;text-decoration:none}
-.h-ord-l li:has(>a){padding:0}
-.h-ord-l i{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#d6a640;color:#140e06;font:400 17px/1 Anton,Impact,sans-serif;font-style:normal;letter-spacing:.01em}
-.h-ord-l b{display:block;font:700 16px/1.25 Inter,system-ui,sans-serif;color:#fff}
-.h-ord-l span{display:block;font-size:14px;line-height:1.35;color:#b9ad97;margin-top:2px}
-@media(min-width:800px){.h-ord-l{display:grid;grid-template-columns:repeat(4,1fr)}.h-ord-l li{border-top:0;border-left:1px solid rgba(214,166,64,.18)}.h-ord-l li:first-child{border-left:0}}
-.h-order .h-lead{max-width:34em}
-.h-ord-l i{font-size:15px}
