@@ -1,0 +1,33 @@
+/* Musta-punainen teema: Oma tili, Kuponkini, Tarjoukset (12/2026) */
+:root{--nr:#d0101e;--nr2:#9e0b16;--ny:#ffd21f}
+.red-th .ac-hero h1{font:400 clamp(2.6rem,10vw,4.2rem)/.95 Anton,Impact,sans-serif!important;text-transform:uppercase!important;letter-spacing:.02em!important}
+.red-th .ac-hero h1 em{color:#fff;font-style:normal}
+.red-th .h-eyebrow .dotwrap{border-color:rgba(208,16,30,.6)!important}
+/* Tarjoukset */
+.red-th .tf-c{border-color:#2a231c}.red-th .tf-c:hover{border-color:var(--nr)}
+.red-th .tf-im{background:var(--nr) url(media/tili-red.jpg) center/cover}
+.red-th .tf-im img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.red-th .tf-art{background:#fff;color:var(--nr);box-shadow:0 0 0 7px rgba(0,0,0,.25)}
+.red-th .tf-art b{font:400 clamp(1.8rem,8vw,2.8rem)/1 Anton,Impact,sans-serif;letter-spacing:.01em}
+.red-th .tf-art.y{background:var(--ny);color:#141210}
+.red-th .tf-b{background:var(--ny);color:#141210}
+.red-th .tf-tx h3{font:400 1.25rem/1.05 Anton,Impact,sans-serif!important;text-transform:uppercase!important;letter-spacing:.01em!important}
+.red-th .tf-tag span{background:var(--nr)}.red-th .tf-tag i{background:var(--ny)}
+.red-th .tf-p{font-family:Anton,Impact,sans-serif;font-weight:400;color:var(--ny)}
+.red-th .tf-dt{background:rgba(208,16,30,.18);color:#ff8088}
+.red-th .tf-wk li.on{background:var(--nr);color:#fff}.red-th .tf-wk li.on b{color:#fff}
+.red-th .tf-wk h2{font:400 1.4rem Anton,Impact,sans-serif!important;text-transform:uppercase}
+/* Kuponkini */
+.red-th .kp-only{background:rgba(255,210,31,.08);border-color:rgba(255,210,31,.35);color:var(--ny)}
+.red-th .kp-sum b{font:400 2.2rem Anton,Impact,sans-serif}
+.red-th .kp-bar em{background:linear-gradient(90deg,var(--ny),#ff8a1f,#ff3b1f)!important}
+.red-th .kp-sum u{color:var(--ny)}
+.red-th .kp-h{font:400 1.5rem Anton,Impact,sans-serif!important;text-transform:uppercase}
+.red-th .kp-l{background:var(--nr) url(media/tili-red.jpg) center/cover}
+.red-th .kp-l b{font:400 2.2rem Anton,Impact,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.red-th .kp-l .kp-pill{background:#fff;color:var(--nr)}
+.red-th .kp-y{background:var(--ny);font-family:Anton,Impact,sans-serif;font-weight:400}
+.red-th .kp-btn{background:var(--nr);box-shadow:0 4px 0 var(--nr2)}
+.red-th .kp-t.lock .kp-l{background:#2a231c}.red-th .kp-t.lock .kp-l b,.red-th .kp-t.lock .kp-y{color:var(--am,#a39b90)}
+.red-th .kp-t.first .kp-l{background:var(--ny) none;color:#141210}
+.red-th .kp-in .kp-g{color:#ff4a52}
