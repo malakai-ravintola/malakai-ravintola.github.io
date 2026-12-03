@@ -36,7 +36,7 @@ async function load(){
 // ---------- Näkymät
 function render(){M.textContent="";
   if(recovery)return vReset();
-  if(!USER){$("#acH").innerHTML="Oma <em>tili</em>";$("#acSub").textContent="Kirjaudu nähdäksesi tilauksesi, leimakorttisi ja etusi.";return vAuth()}
+  if(!USER){document.body.classList.remove("nh-on");document.querySelector(".nh-dock")?.remove();$("#acH").innerHTML="Oma <em>tili</em>";$("#acSub").textContent="Kirjaudu nähdäksesi tilauksesi, leimakorttisi ja etusi.";return vAuth()}
   const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).split(" ")[0];
   $("#acH").innerHTML="Hei <em></em>!";$("#acH em").textContent=nm;$("#acSub").textContent="Tervetuloa takaisin – täältä näet tilauksesi ja etusi.";
   if(ORD===null){M.append(mk("p",{class:"ac-mut",text:"Ladataan tilauksia…"}));return}
@@ -260,13 +260,56 @@ function vBday(){const c=mk("div",{class:"ac-card ac-bd",id:"synttarit"});
   fill();if(!ME)meLoad().then(fill);return c}
 async function shareApp(){if(!ME)await meLoad();const e=ME?ME.eur||5:5;const d={title:"Malakai Ravintola",text:ME&&ME.ref?`Tilaa Malakaista tällä linkillä, niin saat ensimmäisestä nettitilauksesta −${e} € (uuden asiakkaan −20 % lisäksi)!`:"Tilaa suoraan Malakaista – ensimmäinen nettitilaus −20 % ja bonuskupongit!",url:refUrl()};
   try{if(navigator.share)return await navigator.share(d);await navigator.clipboard.writeText(d.text+" "+d.url);toast("Linkki kopioitu – liitä se viestiin")}catch(e){}}
-function vHub(){const nm=(USER.user_metadata?.name||"").split(" ")[0];
-  M.append(mk("div",{class:"hb-hero"},mk("h2",{html:"Hei <em></em>!"}),mk("div",{class:"hb-q"},[["rc","Digikuitit",SUBS.digikuitit],["res","Pöytä&shy;varaukset",SUBS.varaukset],["hist","Tilaus&shy;historia",SUBS.historia],["me","Omat tiedot",SUBS.henkilotiedot]].map(([k,t,f])=>mk("button",{type:"button",class:"hb-qb",onclick:f},mk("span",{html:ico(k)}),mk("b",{html:t}))))));
-  M.querySelector(".hb-hero h2 em").textContent=nm||"asiakas";
-  vLive();M.append(mk("div",{class:"ac-grid"},vStamps(),vPerks()));M.append(mk("div",{class:"ac-grid"},vInvite(),vBday()));
-  M.append(mk("div",{class:"ac-card hb-list"},
-    mk("h3",{text:"Ostoksesi / varauksesi"}),row("rc","Digikuitit","Kuitit kaikista nettitilauksista",SUBS.digikuitit),row("hist","Tilaushistoria","Tilaa uudelleen ja arvioi",SUBS.historia),row("res","Pöytävaraukset","Omat varauksesi ja uusi varaus",SUBS.varaukset),
-    mk("h3",{text:"Edut"}),row("cp","Kuponkini","Bonuskupongit ja pisteet","kupongit.html"),row("gift","Lahjakortit","Tarkista saldo ja omat lahjakortit",SUBS.lahjakortit),row("off","Tarjoukset","Voimassa olevat tarjoukset","tarjoukset.html"),
-    mk("h3",{text:"Profiili"}),row("per","Henkilö- ja osoitetiedot","Nimi, puhelin ja toimitusosoite",SUBS.henkilotiedot),row("lock","Kirjautumistiedot","Sähköposti ja salasana",SUBS.kirjautuminen),row("share","Kutsu kaveri","Saatte molemmat 5 €",shareApp),
-    row("out","Kirjaudu ulos","",async()=>{clearInterval(poll);try{localStorage.removeItem("mk_last")}catch(e){}await SB.auth.signOut({scope:"local"});toast("Kirjauduit ulos")})))}
+function vHub(){const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).split(" ")[0];document.body.classList.add("nh-on");
+  const S=bState(),lbl={juoma:"0,33 l juoma",kaveri:"Kaverikutsu",palaa:"Paluukuponki",lahja:"Lahjakortti"};
+  // 1) Pisteet
+  const pct=Math.min(100,S.q/S.R*100),hero=mk("div",{class:"nh"},
+    mk("div",{class:"nh-hi"},mk("h2",{html:"Hei, <em></em>!"}),mk("div",{class:"nh-bal"},mk("div",null,mk("small",{text:"Pisteet"}),mk("b",{class:"nh-pts",text:"0 p"})),mk("span",{class:"nh-coin",text:"M"}))),
+    mk("div",{class:"nh-tr"},mk("i",{class:"nh-fill"}),S.tiers.map(x=>mk("span",{class:"nh-tk"+(S.q>=x.p?" ok":""),style:`left:${x.p/S.R*100}%`}))),
+    mk("div",{class:"nh-lb"},S.tiers.filter((x,k)=>k%2===0||k===S.tiers.length-1).map(x=>mk("span",{style:`left:${Math.min(95,Math.max(5,x.p/S.R*100))}%`},mk("b",{text:"−"+x.e+" €"}),x.p+" p"))),
+    mk("div",{class:"nh-next",html:S.nx?`Vielä <b>${S.left} pistettä</b> ja saat −${S.nxe} € kupongin!`:`Kierros täynnä – seuraava kierros alkaa uudesta tilauksesta.`}),
+    mk("div",{class:"nh-note"},mk("span",{text:"1 € = 1 piste nettitilauksista. Pisteet tulevat, kun tilaus on noudettu."}),mk("button",{type:"button",class:"nh-more",text:"Lisätietoja",onclick:bDetails})));
+  hero.querySelector("em").textContent=nm||"asiakas";M.append(hero);
+  requestAnimationFrame(()=>setTimeout(()=>{hero.querySelector(".nh-fill").style.width=pct+"%"},80));
+  {const el=hero.querySelector(".nh-pts"),tot=S.q;let n=0;const st=()=>{n=Math.min(tot,n+Math.max(1,Math.ceil(tot/35)));el.textContent=n+" p";if(n<tot)requestAnimationFrame(st)};st()}
+  vLive();
+  // 2) Tarjouskaruselli
+  const P=[],pr=CFG&&CFG.promo,td=new Date().toLocaleDateString("sv-SE");
+  if(pr&&pr.pct&&(!pr.from||td>=pr.from)&&(!pr.to||td<=pr.to))P.push({t:`${pr.note||"Etu"}: pääruuat <span>−${pr.pct}&nbsp;%</span>`,img:"kanakori"});
+  P.push({t:"Talon suosikki: <span>kanakori</span>",img:"kanakori",flip:1});
+  const pk=(window.SITE?.packs||[]).find(x=>x.on);if(pk)P.push({t:`${pk.name} <span>${eur(+pk.price)}</span>`,img:pk.image||"kaveripaketti"});
+  P.push({t:"Lahjakortit <span>netissä</span>",img:"pizza-uusi",href:"lahjakortti.html"});
+  const car=mk("div",{class:"nh-car"},P.map(x=>mk("a",{class:"nh-pr",href:x.href||"tilaa.html"},mk("h3",{html:x.t}),mk("img",{src:"media/tilaa/"+x.img+".webp",alt:"",loading:"lazy",style:x.flip?"transform:scaleX(-1)":""}),mk("span",{class:"nh-pill",text:x.href?"Katso →":"Tilaa nyt →"}))));
+  const dots=mk("div",{class:"nh-dots"},P.map((_,k)=>mk("i",{class:k?"":"on"})));
+  car.addEventListener("scroll",()=>{const k=Math.round(car.scrollLeft/car.clientWidth);[...dots.children].forEach((d,n)=>d.classList.toggle("on",n===k))},{passive:true});
+  M.append(mk("div",{class:"nh-cw"},car,dots));
+  {let k=0;clearInterval(window._nhc);window._nhc=setInterval(()=>{if(document.hidden||!car.isConnected||matchMedia("(prefers-reduced-motion: reduce)").matches)return;k=(k+1)%P.length;car.scrollTo({left:k*car.clientWidth,behavior:"smooth"})},5000)}
+  const H=(t,a)=>mk("div",{class:"nh-h"},mk("h3",{text:t}),a||null);
+  // 3) Tilaa uudelleen
+  const past=ORD.filter(o=>o.status!=="peruttu"&&(o.items||[]).some(i=>i.c!=="Päivän pizza")).slice(0,8);
+  if(past.length){M.append(H("Tilaa uudelleen",mk("button",{type:"button",class:"nh-lnk",text:"Kaikki tilaukset",onclick:SUBS.historia})),
+    mk("div",{class:"nh-row"},past.map(o=>{const it=(o.items||[]).filter(i=>i.c!=="Päivän pizza"),f=it[0],img=IMGF(f.n,f.c),more=it.length-1;
+      return mk("div",{class:"nh-ag"},mk("div",{class:"nh-im"},img?mk("img",{src:img,alt:"",loading:"lazy"}):mk("b",{class:"nh-tx",text:f.n})),
+        mk("div",{class:"nh-bd"},mk("b",{text:f.n+(more>0?` +${more}`:"")}),mk("small",{text:new Date(o.created_at).toLocaleDateString("fi-FI",{day:"numeric",month:"numeric"})+" · "+eur(o.total)}),
+          mk("button",{type:"button",text:"Tilaa uudelleen",onclick:()=>reorder(o)})))})))}
+  // 4) Kupongit
+  const extra=S.avail.filter(k=>k.kind&&k.kind!=="bonus");
+  const cps=mk("div",{class:"nh-cps"},extra.map(k=>cp(k.kind==="juoma"?"0,33 l":"−"+k.eur+" €",lbl[k.kind]||"Kuponki",true,"Valmis käyttöön",k.expires_at?"Voimassa "+new Date(k.expires_at).toLocaleDateString("fi-FI")+" asti":"Nettitilaukseen")),
+    S.tiers.map(x=>x.st==="avail"?cp("−"+x.e+" €",x.p+" pistettä",true,"Valmis käyttöön",x.c&&x.c.expires_at?"Voimassa "+new Date(x.c.expires_at).toLocaleDateString("fi-FI")+" asti":"Nettitilaukseen")
+      :x.st==="used"?cp("−"+x.e+" €",x.p+" pistettä",false,"Käytetty","Tällä kierroksella","used"):cp("−"+x.e+" €",x.p+" pistettä",false,"Avautuu "+x.p+" pisteellä","Puuttuu "+(x.p-S.q)+" p")));
+  M.append(H("Kuponkini",mk("a",{class:"nh-lnk",href:"kupongit.html",text:"Pistehistoria"})),cps);
+  // 5) Oma tili
+  const T=(ic,t,d,f,cls)=>mk(typeof f==="string"?"a":"button",{class:"nh-tl"+(cls?" "+cls:""),type:typeof f==="string"?null:"button",href:typeof f==="string"?f:null,onclick:typeof f==="string"?null:f},mk("span",{class:"nh-ti",html:ico(ic)}),mk("b",{text:t}),mk("small",{text:d}));
+  const gift=mk("button",{type:"button",class:"nh-tl nh-gift",onclick:SUBS.lahjakortit},mk("span",{class:"nh-gc",text:"🎁"}),mk("div",null,mk("b",{text:"Lahjakortit"}),mk("small",{text:"Tarkista saldo, omat lahjakortit tai osta uusi"})));
+  M.append(H("Oma tili"),mk("div",{class:"nh-tiles"},gift,
+    T("rc","Digikuitit","Kuitit nettitilauksista",SUBS.digikuitit),T("hist","Tilaushistoria","Tilaa uudelleen ja arvioi",SUBS.historia),
+    T("res","Pöytävaraukset","Omat varaukset",SUBS.varaukset),T("share","Kutsu kaveri","Saatte molemmat 5 €",shareApp),
+    T("per","Omat tiedot","Nimi, puhelin, osoite",SUBS.henkilotiedot),T("lock","Kirjautuminen","Sähköposti ja salasana",SUBS.kirjautuminen)));
+  M.append(mk("div",{class:"ac-grid"},vInvite(),vBday()));
+  M.append(mk("button",{type:"button",class:"nh-out",text:"Kirjaudu ulos",onclick:async()=>{clearInterval(poll);try{localStorage.removeItem("mk_last")}catch(e){}await SB.auth.signOut({scope:"local"});document.body.classList.remove("nh-on");toast("Kirjauduit ulos")}}));
+  // 6) Tilausnappi
+  document.querySelector(".nh-dock")?.remove();
+  document.body.append(mk("div",{class:"nh-dock"},mk("div",null,mk("b",{text:"Nouto osoitteesta"}),mk("small",{text:"Tampereentie 414, Lempäälä"})),mk("a",{class:"nh-start",href:"tilaa.html",text:"Aloita tilaus →"})));
+  function cp(v,sm,ok,t,d,cls){return mk("div",{class:"nh-cp"+(ok?"":" "+(cls||"lock"))},mk("div",{class:"nh-cv"},mk("b",{text:v}),mk("small",{text:sm})),mk("div",{class:"nh-cd"},mk("b",{text:t}),mk("small",{text:d})),ok?mk("a",{class:"nh-use",href:"tilaa.html",text:"Käytä"}):null)}
+}
 })();
