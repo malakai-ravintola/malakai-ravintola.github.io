@@ -250,7 +250,7 @@ function vSet(m){const tgl=(t,sub,on,fn,ok)=>mk("div",{class:"pr"},mk("span",nul
   const H=S.hours||{},DN={ma:"Maanantai",ti:"Tiistai",ke:"Keskiviikko",to:"Torstai",pe:"Perjantai",la:"Lauantai",su:"Sunnuntai"};
   const box=mk("div",{class:"sec"},mk("h3",{text:"Nettitilaus"}),
   tgl("Nettitilaus käytössä",CFG.on?"Aukeaa ja sulkeutuu automaattisesti aukioloaikojen mukaan":"Pois päältä – asiakkaat eivät voi tilata",!!CFG.on,async()=>{CFG={...CFG,on:!CFG.on,pauseUntil:null};await saveCfg(CFG.on?"Nettitilaus käytössä":"Nettitilaus pois päältä")}),
-  tgl("Kotiinkuljetus",CFG.delivery?"Käytössä – päättyy "+DEL_CUT+" min ennen sulkemista":"Vain nouto",!!CFG.delivery,async()=>{CFG={...CFG,delivery:!CFG.delivery};await saveCfg(CFG.delivery?"Kotiinkuljetus päällä":"Vain nouto")}),
+  tgl("Kotiinkuljetus",CFG.delivery?"Nouto + kuljetus – kuljetus päättyy "+DEL_CUT+" min ennen sulkemista":"VAIN NOUTO – paina päälle, kun kuljetus taas käytössä",!!CFG.delivery,async()=>{CFG={...CFG,delivery:!CFG.delivery};await saveCfg(CFG.delivery?"Kotiinkuljetus PÄÄLLÄ – nouto ja kuljetus":"VAIN NOUTO – kotiinkuljetus pois")}),
   mk("h3",{style:"margin-top:22px",text:"Aukioloajat"}),
   Object.keys(DN).map(k=>{const h=H[k];return mk("div",{class:"pr"},mk("span",{text:DN[k]}),mk("b",{text:h&&h[0]?h[0].replace(":",".")+"–"+h[1].replace(":","."):"Suljettu"}))}),
   mk("p",{style:"color:var(--mut);margin:8px 0 0;font-size:.95rem",text:"Nettitilaus aukeaa aukeamisaikaan ja sulkeutuu 15 min ennen sulkemista. Kotiinkuljetus päättyy 30 min ennen sulkemista – sen jälkeen vain nouto. Aukioloajat muutetaan kauppiasportaalista."}),
