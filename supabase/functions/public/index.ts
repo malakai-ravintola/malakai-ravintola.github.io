@@ -451,7 +451,7 @@ async function sendReviews() {
 // Kotiinkuljetuksen hinta matkan mukaan: alle delFreeKm km = delBase, sitten +delPerKm €/alkava km, max delMax km
 const REST = { lat: 61.41098, lon: 23.76258 };
 const DQC = new Map<string, any>();
-function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 12 }; }
+function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 12, freeOver: c.delFreeOver != null ? +c.delFreeOver : 0 }; }
 function delFee(km: number, r: any) { const k = Math.round(km * 10) / 10; return Math.round((k <= r.freeKm ? r.base : r.base + (k - r.freeKm) * r.perKm) * 100) / 100; }
 async function delQuote(a: string, zip: string, city: string, c: any) {
   const r = delRules(c), key = `${a}|${zip}|${city}`.toLowerCase();
@@ -531,7 +531,7 @@ async function placeOrder(b: any) {
   try { items = raw.map((x: any) => priceLine(S, C.day, x, C.soldout.concat(C.hidden))); } catch (e) { return j({ error: (e as Error).message }, 400); }
   const subtotal = Math.round(items.reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
   let fee = 0, km: number | null = null;
-  if (kind === "kuljetus") { const q: any = await delQuote(o.address, o.zip, o.city, await cfg()); if (!q.ok) return j({ error: q.error }, 400); fee = q.fee; km = q.km; }
+  if (kind === "kuljetus") { const C0 = await cfg(); const q: any = await delQuote(o.address, o.zip, o.city, C0); if (!q.ok) return j({ error: q.error }, 400); fee = q.fee; km = q.km; const fo = delRules(C0).freeOver; if (fo > 0 && subtotal >= fo) fee = 0; }
   if (kind === "kuljetus" && subtotal < C.min) return j({ error: `Kotiinkuljetuksen vähimmäistilaus on ${eur(C.min)}` }, 400);
   if (!C.isOpen) return j({ error: C.paused ? "Nettitilaus on hetken tauolla. Soita 045 353 7000." : "Nettitilaus on nyt kiinni. Nettitilaus on auki aukioloaikana ja sulkeutuu 30 min ennen ravintolan sulkemista." }, 400);
   let want = "heti";
