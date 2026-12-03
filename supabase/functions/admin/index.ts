@@ -96,9 +96,11 @@ Deno.serve(async (req) => {
         txt = `Hei ${fn}!\n\nTilauksesi #${o.no} on valmis. Tervetuloa noutamaan: Tampereentie 414, Lempäälä.` + foot;
         html = H("Tervetuloa noutamaan!", "Valmis noudettavaksi", `Tilauksesi #${o.no} on valmis!`, E.p("Ruokasi odottaa lämpimänä tiskillä. Tervetuloa noutamaan!") + E.big("Tampereentie 414", "Noutopaikka") + E.steps(2, false) + E.orderSummary(o));
       } else if (st === "valmis" && del && b.notify) {
-        sub = `Tilauksesi #${o.no} on matkalla`;
-        txt = `Hei ${fn}!\n\nTilauksesi #${o.no} on lähtenyt kuljetukseen ja on pian perillä.` + foot;
-        html = H("Ruokasi on matkalla!", "Matkalla", `Tilauksesi #${o.no} on matkalla!`, E.p(`Kuljettaja on lähtenyt, ja ruoka on pian perillä osoitteessa ${E.esc(o.address)}.`) + E.steps(2, true) + E.orderSummary(o));
+        const mins = o.km != null ? Math.max(5, Math.round(4 + +o.km * 1.6)) : 15;
+        const arr = new Date(Date.now() + mins * 60000).toLocaleTimeString("fi-FI", { timeZone: "Europe/Helsinki", hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+        sub = `Tilauksesi #${o.no} on matkalla – perillä noin klo ${arr}`;
+        txt = `Hei ${fn}!\n\nTilauksesi #${o.no} on lähtenyt kuljetukseen ja on perillä noin klo ${arr} (noin ${mins} min).` + foot;
+        html = H(`Perillä noin klo ${arr}`, "Matkalla", `Tilauksesi #${o.no} on matkalla!`, E.p(`Kuljettaja on lähtenyt, ja ruoka on perillä osoitteessa ${E.esc(o.address)} noin ${mins} minuutin kuluttua.`) + E.big("klo " + arr, "Arvioitu perilläoloaika") + E.steps(2, true) + E.orderSummary(o));
       }
       let sent = false, err = "";
       if (sub && o.email) { try { sent = await mail(o.email, sub, txt, undefined, html || undefined); } catch (e) { err = (e as Error).message; } }
