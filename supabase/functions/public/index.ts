@@ -90,7 +90,7 @@ async function stripeHook(raw: string, sig: string) {
   return j({ received: true });
 }
 // ---------- Lahjakortit
-const GIFT_MIN = 10, GIFT_MAX = 300, GIFT_MONTHS = 12;
+const GIFT_MIN = 20, GIFT_MAX = 500, GIFT_MONTHS = 12;
 const giftCode = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(8)); const c = Array.from(r, (b) => A[b % A.length]).join(""); return `MALA-${c.slice(0, 4)}-${c.slice(4)}`; };
 const fdt = (d: string | Date) => new Date(d).toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki" });
 async function dropGift(id: string) { await db.from("gift_cards").delete().eq("id", id).eq("status", "maksu"); }

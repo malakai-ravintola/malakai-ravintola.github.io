@@ -592,3 +592,15 @@
 .h-lcards::-webkit-scrollbar{display:none}
 .h-lcards>.h-lcard{flex:0 0 86%;scroll-snap-align:start}
 }
+/* Nettitilaus: tiivis versio */
+.h-order .h-head{margin-bottom:0}
+.h-ord-g{grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:18px 0 10px!important}
+.h-ord-g>*{padding:12px 8px!important;border-radius:14px!important;align-items:center;text-align:center;gap:2px!important;font-size:12.5px!important}
+.h-ord-g b{font-size:22px!important;white-space:nowrap}
+.h-ord-gc{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;margin:0 0 20px;border:1px solid rgba(214,166,64,.45);border-radius:14px;background:rgba(214,166,64,.06);color:#e9dcc3;text-decoration:none}
+.h-gcm{flex:0 0 84px;height:54px;border-radius:9px;border:1.5px solid #E3A51C;background:radial-gradient(120% 140% at 100% 0%,rgba(227,165,28,.3),transparent 55%),radial-gradient(90% 120% at 0% 100%,rgba(179,18,31,.35),transparent 60%),#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.h-gcm img{width:20px;height:20px}.h-gcm small{font:800 6.5px/1 Inter,sans-serif;letter-spacing:.22em;color:#E3A51C}
+.h-gct{flex:1;min-width:0}.h-gct b{display:block;font:700 15px/1.25 Inter,sans-serif;color:#fff}.h-gct span{font-size:13px;color:#b9ad97}
+.h-ord-gc i{font-style:normal;color:#d6a640;font-size:18px}
+@media(min-width:800px){.h-ord-g{max-width:640px}.h-ord-gc{max-width:640px}}
+.h-gct span{display:block;line-height:1.3;margin-top:2px}
