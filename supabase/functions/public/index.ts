@@ -451,8 +451,8 @@ async function sendReviews() {
 // Kotiinkuljetuksen hinta matkan mukaan: alle delFreeKm km = delBase, sitten +delPerKm €/alkava km, max delMax km
 const REST = { lat: 61.41098, lon: 23.76258 };
 const DQC = new Map<string, any>();
-function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 12, freeOver: c.delFreeOver != null ? +c.delFreeOver : 0 }; }
-function delFee(km: number, r: any) { const k = Math.round(km * 10) / 10; return Math.round((k <= r.freeKm ? r.base : r.base + (k - r.freeKm) * r.perKm) * 100) / 100; }
+function delRules(c: any) { return { base: c.delBase != null ? +c.delBase : (+c.fee || 4.9), freeKm: c.delFreeKm != null ? +c.delFreeKm : 5, perKm: c.delPerKm != null ? +c.delPerKm : 1, max: c.delMax != null ? +c.delMax : 12, freeOver: c.delFreeOver != null ? +c.delFreeOver : 0, cap: c.delCap != null ? +c.delCap : 0 }; }
+function delFee(km: number, r: any) { const k = Math.round(km * 10) / 10; const f = k <= r.freeKm ? r.base : r.base + (k - r.freeKm) * r.perKm; return Math.round((r.cap > 0 ? Math.min(f, r.cap) : f) * 100) / 100; }
 async function delQuote(a: string, zip: string, city: string, c: any) {
   const r = delRules(c), key = `${a}|${zip}|${city}`.toLowerCase();
   let km = DQC.get(key);
