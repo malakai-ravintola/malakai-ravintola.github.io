@@ -294,7 +294,7 @@ function hdr(){const c=CFG||{},H=$("#odHours"),D=$("#odDel"),P=$("#odPreBtn");if
   else if(td.open!=null&&c.now<td.open)txt="Aukeaa tänään klo "+t(td.open);
   else{const i=(c.days||[]).findIndex((d,k)=>k>0&&d.open!=null);if(i>0)txt="Aukeaa "+(i===1?"huomenna":dLabel(c.days[i].date,i).toLowerCase())+" klo "+t(c.days[i].open)}
   H.textContent=txt||"Tilaukset myös puhelimitse 045 353 7000";
-  D.textContent=c.delivery?`Nouto tai kotiinkuljetus ${eur(c.fee||0)}${c.del&&c.del.cap?"–"+eur(c.del.cap):""} (enint. ${String((c.del&&c.del.max)||10).replace(".",",")} km${c.del&&c.del.freeOver?`, yli ${eur(c.del.freeOver)} tilaukset ilmaiseksi`:""}) · vähimmäistilaus ${eur(c.min||0)}`:"Nouto: Tampereentie 414, Lempäälä";
+  {const T=$("#odDelTerms"),d=c.del;if(T&&d){const e=x=>eur(x).replace(",00 €"," €");T.textContent=`Kuljetus ${e(d.base)} alle ${String(d.freeKm).replace(".",",")} km, sen jälkeen +${e(d.perKm)} / km`+(d.cap?`, kuitenkin enintään ${e(d.cap)}`:"")+` (kuljetus enintään ${String(d.max).replace(".",",")} km päähän).`+(d.freeOver?` Yli ${e(d.freeOver)} tilauksiin kuljetus on ilmainen.`:"")+" Kuljettaja soittaa tarvittaessa puhelinnumeroon, jonka annat alla."}}D.textContent=c.delivery?`Nouto tai kotiinkuljetus ${eur(c.fee||0)}${c.del&&c.del.cap?"–"+eur(c.del.cap):""} (enint. ${String((c.del&&c.del.max)||10).replace(".",",")} km${c.del&&c.del.freeOver?`, yli ${eur(c.del.freeOver)} tilaukset ilmaiseksi`:""}) · vähimmäistilaus ${eur(c.min||0)}`:"Nouto: Tampereentie 414, Lempäälä";
   P.hidden=!(c.on&&!c.isOpen&&c.preDays>0)}
 async function load(){
   try{CFG=await call({action:"order_cfg"})}catch(e){CFG={on:false,isOpen:false,delivery:false,fee:0,min:0}}

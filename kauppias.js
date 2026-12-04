@@ -371,10 +371,20 @@ function vCust(m){if(CUS===null){m.append(mk("p",{class:"mut",text:"Ladataan…"
 function vYri(m){const c=OCFG,kv=(k,v)=>mk("div",{class:"kv"},mk("span",{text:k}),mk("b",null,v));
   m.append(mk("section",{class:"card"},mk("div",{class:"store",style:"padding-top:0"},mk("span",{class:"sav"},mk("img",{src:"media/logo-malakai.svg",alt:""})),mk("div",null,mk("b",{text:"Malakai Ravintola"}),mk("small",{text:"Pizza · kebab · buffet · Sääksjärvi"}))),
     kv("Osoite","Tampereentie 414, 33880 Lempäälä"),kv("Puhelin",mk("a",{href:"tel:+358453537000",text:"045 353 7000"})),kv("Verkkosivu",mk("a",{href:"index.html",target:"_blank",rel:"noopener",text:"malakairavintola.fi"})),kv("Tilaussivu",mk("a",{href:"tilaa.html",target:"_blank",rel:"noopener",text:"malakairavintola.fi/tilaa.html"})),kv("Wolt",mk("a",{href:"https://order.site/malakai-ravintola",target:"_blank",rel:"noopener",text:"order.site/malakai-ravintola"})),kv("Kirjautunut",OWNER)));
-  const H=SITE.hours||{};m.append(mk("section",{class:"card"},mk("h2",{text:"Aukioloajat"}),Object.keys(WDL).map(k=>kv(WDL[k],H[k]&&H[k][0]?H[k][0].replace(":",".")+"–"+H[k][1].replace(":","."):"Suljettu")),mk("p",{class:"mut",style:"margin-top:10px",text:"Aukioloajat muutetaan sivuston ylläpidossa, ja ne ohjaavat myös nettitilausta."})));
+  const H=SITE.hours||{};m.append(mk("section",{class:"card"},mk("h2",{text:"Aukioloajat"}),Object.keys(WDL).map(k=>kv(WDL[k],H[k]&&H[k][0]?H[k][0].replace(":",".")+"–"+H[k][1].replace(":","."):"Suljettu")),mk("p",{class:"mut",style:"margin-top:10px",text:"Aukioloajat ohjaavat myös nettitilausta."}),mk("a",{class:"btn",href:"admin.html#aukiolo",style:"display:inline-block;margin-top:10px",text:"Muokkaa aukioloaikoja →"})));
   const f=(k,l,a={})=>{const e=mk("input",{value:c[k]??"",...a});e.onchange=()=>{OCFG={...OCFG,[k]:a.type==="number"?+String(e.value).replace(",","."):e.value}};return lab(l,e)};
+  const nf=(k,l,def,a={})=>{const e=mk("input",{type:"number",value:c[k]??def,...a});e.onchange=()=>{const v=String(e.value).replace(",",".").trim();OCFG={...OCFG,[k]:v===""?null:+v}};return lab(l,e)};
+  m.append(mk("section",{class:"card"},mk("h2",{text:"Tilausajat"}),
+    mk("p",{class:"mut",text:"Kuinka monta minuuttia ennen ravintolan sulkemista nettitilaus sulkeutuu."}),
+    mk("div",{class:"g3"},nf("ordCut","Nouto päättyy (min ennen sulkemista)",30,{min:"0",max:"180",step:"5"}),nf("delCut","Kotiinkuljetus päättyy (min ennen sulkemista)",30,{min:"0",max:"180",step:"5"})),
+    act("Tallenna tilausajat",async()=>saveCfg("Tilausajat tallennettu"),"y")));
+  m.append(mk("section",{class:"card"},mk("h2",{text:"Kotiinkuljetuksen hinnat"}),
+    mk("p",{class:"mut",text:"Perushinta alle rajan, sen jälkeen lisähinta per km. Katto = suurin mahdollinen kuljetusmaksu (tyhjä = ei kattoa)."}),
+    mk("div",{class:"g3"},nf("fee","Perushinta €",4.9,{step:"0.1",min:"0"}),nf("delFreeKm","Perushinta enintään (km)",5,{step:"0.5",min:"0"}),nf("delPerKm","Lisähinta € / km",1,{step:"0.1",min:"0"})),
+    mk("div",{class:"g3"},nf("delCap","Kuljetusmaksun katto €",6.9,{step:"0.1",min:"0"}),nf("delMax","Kuljetus enintään (km)",10,{step:"0.5",min:"1",max:"30"}),nf("delFreeOver","Ilmainen kuljetus yli (€)",60,{step:"1",min:"0"})),
+    act("Tallenna kuljetushinnat",async()=>saveCfg("Kuljetushinnat tallennettu"),"y")));
   m.append(mk("section",{class:"card"},mk("h2",{text:"Tilausasetukset"}),
-    mk("div",{class:"g3"},f("fee","Kuljetusmaksu €",{type:"number",step:"0.1",min:"0"}),f("min","Kuljetuksen vähimmäistilaus €",{type:"number",step:"1",min:"0"}),f("prep","Noudon valmistusaika (min)",{type:"number",min:"5"})),
+    mk("div",{class:"g3"},f("min","Kuljetuksen vähimmäistilaus €",{type:"number",step:"1",min:"0"}),f("prep","Noudon valmistusaika (min)",{type:"number",min:"5"})),
     mk("div",{class:"g3"},f("dtime","Kuljetuksen toimitusaika (min)",{type:"number",min:"10"}),f("area","Toimitusalue (näkyy asiakkaalle)"),f("note","Ilmoitus tilaussivulle")),
     mk("div",{class:"g3"},f("preDays","Ennakkotilaus päiviä eteenpäin (0 = pois)",{type:"number",min:"0",max:"7"})),
     act("Tallenna asetukset",async()=>saveCfg("Asetukset tallennettu"),"y")),
