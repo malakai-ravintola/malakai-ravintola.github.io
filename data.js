@@ -559,7 +559,7 @@ window.SITE=/*BEGIN*/{
  ],
  "offers": [
   {
-   "on": true,
+   "on": false,
    "title": "3 pizzaa -noutotarjous",
    "text": "Valitse 3 pizzaa listalta + 1,5 l juoma. Vain noutona.",
    "price": "34,90 €",
