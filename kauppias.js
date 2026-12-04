@@ -20,7 +20,7 @@ const fd=d=>{const [y,m,dd]=String(d).split("-");return +dd+"."+ +m+"."+y};
 const WD=["su","ma","ti","ke","to","pe","la"],WDL={ma:"Maanantai",ti:"Tiistai",ke:"Keskiviikko",to:"Torstai",pe:"Perjantai",la:"Lauantai",su:"Sunnuntai"};
 const wd=d=>WD[new Date(d+"T12:00:00").getDay()];
 const pct=(a,b)=>b?Math.round((a-b)/b*100):(a?100:0);
-const dl=(name,txt)=>{const u=URL.createObjectURL(new Blob(["﻿"+txt],{type:"text/csv;charset=utf-8"}));const a=mk("a",{href:u,download:name});document.body.append(a);a.click();a.remove()};
+const dl=(name,txt)=>saveFile(new Blob(["\ufeff"+txt],{type:"text/csv;charset=utf-8"}),name);
 const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
 
 // ---------- Kirjautuminen
@@ -95,6 +95,10 @@ const live=()=>(ORD||[]).filter(o=>o.status!=="peruttu"&&o.status!=="maksu");
 const onDay=(arr,d)=>arr.filter(o=>hDate(o.created_at)===d);
 const sumT=a=>Math.round(a.reduce((x,o)=>x+ +o.total,0)*100)/100;
 
+// Tiedoston tallennus: iPhonen kotinäyttösovelluksessa (PWA) lataus ei toimi, joten käytetään jakovalikkoa ("Tallenna tiedostoihin")
+async function saveFile(blob,name){const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(iOS&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 // ---------- Näkymät
 function render(){nav();newbar();const m=$("#m");m.textContent="";$("#ttl").textContent=TITLE[view]||(view="koti",TITLE.koti);
   if(ORD===null){m.append(mk("div",{class:"card"},mk("p",{class:"mut",text:"Ladataan…"})));return}
@@ -207,7 +211,7 @@ function vRep(m){if(!repM)repM=hToday().slice(0,7);
       act("Tuotteet (CSV)",async()=>dl(`malakai-tuotteet-${repM}.csv`,["tuote;kpl;myynti_eur"].concat(Object.entries(pr).map(([k,v])=>[q(k),v.q,fe2(v.s)].join(";"))).join("\n")),"o"))))}
 
 // ---------- Kirjanpitoraportti (Excel): yhteenveto, tilaukset, Stripe-tapahtumat, tilitykset, päivittäin, tuotteet
-let XLSXP=null;const xlsLib=()=>XLSXP||(XLSXP=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement("script");s.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";s.onload=()=>res(window.XLSX);s.onerror=()=>{XLSXP=null;rej(new Error("Excel-kirjaston lataus epäonnistui"))};document.head.append(s)}));
+let XLSXP=null;const xlsLib=()=>XLSXP||(XLSXP=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement("script");s.src="vendor/xlsx.full.min.js?v=1";s.onload=()=>res(window.XLSX);s.onerror=()=>{XLSXP=null;rej(new Error("Excel-kirjaston lataus epäonnistui"))};document.head.append(s)}));
 async function repData(ok,canc,days,pr){const [y,mo]=repM.split("-").map(Number);
   const r2=n=>Math.round((+n||0)*100)/100,V=o=>r2(vatOf(+o.total)),PAY=o=>o.pay==="lahjakortti"?"Lahjakortti":o.pay==="netti"?(+o.gift_amt?"Netti + lahjakortti":"Netti (Stripe)"):o.pay==="kateinen"?"Käteinen":"Kortti";
   const from=Math.floor(new Date(y,mo-1,1).getTime()/1000),to=Math.floor(new Date(y,mo,1).getTime()/1000);
@@ -236,10 +240,10 @@ async function repData(ok,canc,days,pr){const [y,mo]=repM.split("-").map(Number)
 async function xlsRep(ok,canc,days,pr){const X=await xlsLib(),D=await repData(ok,canc,days,pr);
   const wb=X.utils.book_new(),add=(rows,name,w)=>{const ws=X.utils.aoa_to_sheet(rows);ws["!cols"]=w.map(c=>({wch:c}));X.utils.book_append_sheet(wb,ws,name)};
   add(D.sum,"Yhteenveto",[42,14,14]);add(D.ord,"Tilaukset",[10,11,7,22,10,15,11,11,10,11,12,11,9,10,30]);add(D.stx,"Stripe-tapahtumat",[11,18,30,11,14,11,14,30]);add(D.spo,"Tilitykset pankkiin",[11,11,11,12,30]);add(D.dd,"Myynti päivittäin",[14,10,12,10,12]);add(D.pp,"Tuotteet",[34,8,12]);
-  X.writeFile(wb,`Malakai-kirjanpito-${repM}.xlsx`);toast("Raportti ladattu")}
+  await saveFile(new Blob([X.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),`Malakai-kirjanpito-${repM}.xlsx`);toast("Raportti ladattu")}
 // ---------- Kirjanpitoraportti PDF (A4)
 let PDFP=null;const pdfLib=()=>PDFP||(PDFP=(async()=>{const ld=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("PDF-kirjaston lataus epäonnistui"));document.head.append(s)});
-  if(!window.jspdf)await ld("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js");if(!window.jspdf.jsPDF.API.autoTable)await ld("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js");return window.jspdf.jsPDF})().catch(e=>{PDFP=null;throw e}));
+  if(!window.jspdf)await ld("vendor/jspdf.umd.min.js?v=1");if(!window.jspdf.jsPDF.API.autoTable)await ld("vendor/jspdf.plugin.autotable.min.js?v=1");return window.jspdf.jsPDF})().catch(e=>{PDFP=null;throw e}));
 async function pdfRep(ok,canc,days,pr){const J=await pdfLib(),D=await repData(ok,canc,days,pr),doc=new J({unit:"mm",format:"a4"}),W=210;
   const E=n=>typeof n==="number"?(n<0?"-":"")+Math.abs(n).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g," ")+" €":String(n??"").replace(/−/g,"-");
   const INK=[11,11,11],YEL=[227,165,28],RED=[179,18,31],MUT=[107,102,96];
@@ -267,7 +271,7 @@ async function pdfRep(ok,canc,days,pr){const J=await pdfLib(),D=await repData(ok
   sec("Myynti päivittäin",["Päivä","Tilauksia","Myynti","ALV","Veroton"],num(D.dd.slice(1),[2,3,4]));
   sec("Myydyt tuotteet",["Tuote","Kpl","Myynti"],num(D.pp.slice(1),[2]));
   const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text("Malakai Ravintola · Kirjanpitoraportti "+D.MN+" "+D.y,14,290);doc.text("Sivu "+i+" / "+n,W-14,290,{align:"right"})}
-  doc.save(`Malakai-kirjanpito-${repM}.pdf`);toast("PDF ladattu")}
+  await saveFile(doc.output("blob"),`Malakai-kirjanpito-${repM}.pdf`);toast("PDF ladattu")}
 
 // ---------- Lahjakortit: haku, käyttö kassalla, lista
 let GCL=null,GCQ="";
