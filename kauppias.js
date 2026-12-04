@@ -378,6 +378,17 @@ function vYri(m){const c=OCFG,kv=(k,v)=>mk("div",{class:"kv"},mk("span",{text:k}
     mk("p",{class:"mut",text:"Kuinka monta minuuttia ennen ravintolan sulkemista nettitilaus sulkeutuu."}),
     mk("div",{class:"g3"},nf("ordCut","Nouto päättyy (min ennen sulkemista)",30,{min:"0",max:"180",step:"5"}),nf("delCut","Kotiinkuljetus päättyy (min ennen sulkemista)",30,{min:"0",max:"180",step:"5"})),
     act("Tallenna tilausajat",async()=>saveCfg("Tilausajat tallennettu"),"y")));
+  {const H0=SITE.hours||{},cut=t=>{if(!t)return"";const[h,mi]=t.split(":").map(Number),x=h*60+(mi||0)-30;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+   const OH=JSON.parse(JSON.stringify(c.ordHours||Object.fromEntries(Object.keys(WDL).map(k=>[k,H0[k]&&H0[k][0]?[H0[k][0],cut(H0[k][1])]:[]]))));
+   const on=mk("input",{type:"checkbox",checked:!!c.ordHoursOn});
+   const rows=Object.keys(WDL).map(k=>{const h=OH[k]=OH[k]||[],a=mk("input",{type:"time",value:h[0]||""}),b=mk("input",{type:"time",value:h[1]||""}),cl=mk("input",{type:"checkbox",checked:!h[0]});
+     const sync=()=>{OH[k]=cl.checked?[]:[a.value,b.value];a.disabled=b.disabled=cl.checked};cl.onchange=sync;a.onchange=sync;b.onchange=sync;a.disabled=b.disabled=cl.checked;
+     return mk("div",{class:"ohr",style:"display:grid;grid-template-columns:130px 1fr 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"},mk("b",{text:WDL[k]}),a,b,mk("label",{class:"ohc",style:"font-size:.9em;white-space:nowrap"},cl,"Ei tilauksia"))});
+   m.append(mk("section",{class:"card"},mk("h2",{text:"Nettitilauksen aukioloajat"}),
+     mk("p",{class:"mut",text:"Kun tämä on päällä, nettitilaus (nouto ja kuljetus) on auki vain näinä aikoina ravintolan aukioloista riippumatta. Loppuaika = viimeinen tilausaika. Kun pois, nettitilaus seuraa ravintolan aukioloja ja yllä olevia tilausaikoja."}),
+     mk("label",{class:"ohc",style:"font-weight:700;margin:8px 0 10px"},on,"Käytä erillisiä nettitilauksen aukioloja"),
+     mk("div",{class:"ohh",style:"display:grid;grid-template-columns:130px 1fr 1fr auto;gap:10px;font-size:.85em;color:#777"},mk("span"),mk("span",{text:"Alkaa"}),mk("span",{text:"Viimeinen tilaus"}),mk("span")),rows,
+     act("Tallenna nettitilauksen aukiolot",async()=>{for(const k of Object.keys(OH)){const h=OH[k];if(h.length&&(!h[0]||!h[1]||h[0]>=h[1]))throw new Error(WDL[k]+": tarkista kellonajat")}OCFG={...OCFG,ordHoursOn:on.checked,ordHours:OH};await saveCfg(on.checked?"Nettitilauksen omat aukiolot käytössä":"Nettitilaus seuraa ravintolan aukioloja")},"y")))}
   m.append(mk("section",{class:"card"},mk("h2",{text:"Kotiinkuljetuksen hinnat"}),
     mk("p",{class:"mut",text:"Perushinta alle rajan, sen jälkeen lisähinta per km. Katto = suurin mahdollinen kuljetusmaksu (tyhjä = ei kattoa)."}),
     mk("div",{class:"g3"},nf("fee","Perushinta €",4.9,{step:"0.1",min:"0"}),nf("delFreeKm","Perushinta enintään (km)",5,{step:"0.5",min:"0"}),nf("delPerKm","Lisähinta € / km",1,{step:"0.1",min:"0"})),

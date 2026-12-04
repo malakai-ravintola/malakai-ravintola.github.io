@@ -468,19 +468,21 @@ async function delQuote(a: string, zip: string, city: string, c: any) {
   return { ok: true, km, fee: delFee(km, r) };
 }
 async function orderCfg() {
-  const [S, c] = await Promise.all([site(), cfg()]), now = hel(), h = S.hours?.[now.day];
+  const [S, c] = await Promise.all([site(), cfg()]), now = hel();
+  const own = !!c.ordHoursOn && c.ordHours && typeof c.ordHours === "object"; // erilliset nettitilauksen aukiolot
+  const HRS: any = own ? c.ordHours : (S.hours || {}), h = HRS[now.day];
   const open = h && h[0] ? hm(h[0]) : null, close = h && h[1] ? hm(h[1]) : null;
   const paused = !!c.pauseUntil && Date.now() < Date.parse(c.pauseUntil);
-  const OC = cutOf(c.ordCut, ORDER_CUT), DC = cutOf(c.delCut, DEL_CUT);
+  const OC = own ? 0 : cutOf(c.ordCut, ORDER_CUT), DC = own ? 0 : cutOf(c.delCut, DEL_CUT);
   const isOpen = !paused && open !== null && close !== null && now.min >= open && now.min <= close - OC;
   const delNow = !!c.delivery && isOpen && close !== null && now.min <= close - DC;
   const pre = 0, t0 = today(); // ennakkotilaus pois: tilata voi vain kun nettitilaus on auki
   const days = Array.from({ length: pre + 1 }, (_, i) => {
     const d = new Date(t0 + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i); const date = d.toISOString().slice(0, 10);
-    const hh = S.hours?.[["su", "ma", "ti", "ke", "to", "pe", "la"][d.getUTCDay()]];
+    const hh = HRS[["su", "ma", "ti", "ke", "to", "pe", "la"][d.getUTCDay()]];
     return { date, open: hh && hh[0] ? hm(hh[0]) : null, close: hh && hh[1] ? hm(hh[1]) : null };
   });
-  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DC, ordCut: OC, promo: promoNow(), delNow, on: !!c.on, delivery: !!c.delivery, fee: delRules(c).base, del: delRules(c), min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
+  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DC, ordCut: OC, ownHours: own, promo: promoNow(), delNow, on: !!c.on, delivery: !!c.delivery, fee: delRules(c).base, del: delRules(c), min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
     pay: orderPay(), bonus: BONUS, soldout: Array.isArray(c.soldout) ? c.soldout : [], hidden: Array.isArray(c.hidden) ? c.hidden : [], firstPct: c.firstPct === 0 ? 0 : +c.firstPct || 15, loyEvery: loyOf(c).every, loyPct: loyOf(c).pct, day: now.day, now: now.min, open, close, isOpen };
 }
 // Tilaus vastaanotettu (maksettu tai maksetaan paikan päällä): asiakastiedot + sähköpostit
