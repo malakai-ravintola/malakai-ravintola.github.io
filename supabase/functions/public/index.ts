@@ -253,7 +253,7 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
   const SPICE = ["Tuore valkosipuli", "Oregano"], sp = [...new Set((Array.isArray(x.sp) ? x.sp : []).map((v: unknown) => s(v, 30)))].filter((v) => SPICE.includes(v as string)) as string[];
   if (c === "Päivän pizza") {
     if (!S.daily?.[day]?.name || S.daily[day].name !== n) throw new Error("Päivän pizza on vaihtunut. Päivitä sivu.");
-    return { c, n, q, unit: Math.round((+S.dailyPrice + ex.length * XT.n) * 100) / 100, opt: ["Päivän pizza", sp.length ? "Mausteet: " + sp.join(", ") : "", ex.length ? "Lisätäytteet: " + ex.join(", ") : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
+    return { c, n, q, unit: Math.round((+S.dailyPrice + ex.length * XT.n + (x.gf ? GF : 0)) * 100) / 100, opt: ["Päivän pizza", x.gf ? "Gluteeniton pohja" : "", sp.length ? "Mausteet: " + sp.join(", ") : "", ex.length ? "Lisätäytteet: " + ex.join(", ") : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
   }
   if (c === "Paketti") {
     const pk = (S.packs || []).find((p: any) => p.on && p.name === n);
@@ -297,6 +297,7 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
     if (has2) opt.push(sz === "p" ? "Perhe" : "Normaali");
     if (c === "Pizza" && ex.length) { unit += ex.length * XT[has2 ? sz : "n"]; opt.push("Lisätäytteet: " + ex.join(", ")); }
   }
+  if (c === "Pizza" && x.gf && sz === "n") { unit += GF; opt.push("Gluteeniton pohja"); }
   if (!(unit > 0)) throw new Error(`Tuotetta ${n} ei voi tilata netissä`);
   if (c === "Pizza" && sp.length) opt.push("Mausteet: " + sp.join(", "));
   if ((c === "Kebab" || c === "Kana") && x.hot) opt.push("Tulinen");
@@ -323,6 +324,7 @@ async function orderCount(email: string, phone: string) {
 // Leimakortti korvattu bonusjärjestelmällä (1 € = 1 piste)
 const loyOf = (_c: any) => ({ every: 0, pct: 0 });
 const BONUS = { rate: 1, round: 300, tiers: [{ p: 50, e: 1 }, { p: 90, e: 2 }, { p: 120, e: 3 }, { p: 150, e: 5 }, { p: 200, e: 7 }, { p: 250, e: 9 }, { p: 300, e: 12 }], minMul: 2 };
+const GF = 2; // gluteeniton pizzapohja, vain normaalikoko
 const OFFER_C = ["Päivän pizza", "Paketti", "Tarjous"];
 // Joulukuun etu: −10 % normaalihintaisista ruuista nettitilauksissa (ei tarjouksia, paketteja eikä dippejä/juomia).
 // Ei yhdisty uuden asiakkaan alennukseen: isompi etu voittaa.
