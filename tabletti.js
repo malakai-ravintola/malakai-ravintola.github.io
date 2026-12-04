@@ -12,7 +12,9 @@ const fd=d=>{const[y,m,dd]=String(d).split("-");return +dd+"."+ +m+"."};
 const WD=["su","ma","ti","ke","to","pe","la"],WDL=["sunnuntaina","maanantaina","tiistaina","keskiviikkona","torstaina","perjantaina","lauantaina"];
 const preOf=w=>{const m=String(w||"").match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/);return m?{d:m[1],t:m[2]}:null};
 const wantTxt=w=>{if(w==="heti")return"Mahdollisimman pian";const p=preOf(w);return p?WD[new Date(p.d+"T12:00:00").getDay()]+" "+fd(p.d)+" klo "+p.t.replace(":","."):"klo "+String(w).replace(":",".")};
-let toastT;function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast"+(bad?" bad":"");e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,bad?6000:2800)}
+let toastT;// Lisätietojen korostus: tärkeät valinnat erottuvat keittiössä
+function opCls(t){return /^Tulinen|tulinen|^Kastike Hot|Tuplaliha|Triplaliha/.test(t)?"hot":/Gluteeniton/.test(t)?"gf":/^Lisätäytteet|^Perhe/.test(t)?"xt":/^Ateria|^Perunat|^Dipit|^Mausteet/.test(t)?"ad":""}
+function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast"+(bad?" bad":"");e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,bad?6000:2800)}
 const btn=(t,fn,c)=>mk("button",{class:"btn "+(c||""),text:t,onclick:async ev=>{const b=ev.currentTarget;b.disabled=true;try{await fn()}catch(e){toast(e.message||String(e),true)}finally{b.disabled=false}}});
 const IC=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 
@@ -143,7 +145,7 @@ function card(o,ro){const del=o.kind==="kuljetus",pre=preOf(o.want);
     mk("div",{class:"ob"},
       mk("div",{class:"cu"},mk("b",{text:o.name}),mk("a",{href:"tel:"+o.phone,text:o.phone})),
       del?mk("div",{class:"ad"},mk("b",{text:o.address+(o.apt?" "+o.apt:"")+", "+o.zip+" "+(o.city||"")}),o.door?mk("div",null,"Ovikoodi: ",mk("b",{text:o.door})):null,o.dnote?mk("div",null,"Kuljettajalle: ",mk("b",{text:o.dnote})):null,mk("div",null,o.km!=null?mk("b",{text:"Matka ≈ "+String(o.km).replace(".",",")+" km  "}):null,mk("a",{href:"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Tampereentie 414, 33880 Lempäälä")+"&destination="+encodeURIComponent(o.address+", "+o.zip+" "+(o.city||""))+"&travelmode=driving",target:"_blank",rel:"noopener",text:"Avaa reitti →"}))):null,
-      mk("ul",{class:"its"},(o.items||[]).map(i=>mk("li",null,mk("b",{text:i.q+" × "+i.n}),i.opt?mk("small",{text:i.opt}):null,i.m?mk("em",{text:"Toive: "+i.m}):null))),
+      mk("ul",{class:"its"},(o.items||[]).map(i=>mk("li",null,mk("b",{text:i.q+" × "+i.n}),i.opt?mk("div",{class:"ops"},String(i.opt).split(" · ").filter(Boolean).map(t=>mk("span",{class:"op "+opCls(t),text:t}))):null,i.m?mk("em",{text:"✍ Toive: "+i.m}):null))),
       o.note?mk("div",{class:"nt",text:"Lisätiedot: "+o.note}):null,
       o.rating?mk("div",{class:"nt",style:"background:#F4F4F4;color:#333"},"Asiakkaan arvio: ",mk("b",{class:"s"+o.rating,text:"★".repeat(o.rating)}),o.rating_note?mk("div",{text:"“"+o.rating_note+"”"}):null):null,
       mk("div",{class:"tot"},eur(o.total),mk("span",{text:(+o.gift_amt?"Lahjakortti "+eur(+o.gift_amt)+" · ":"")+(o.pay==="lahjakortti"?"MAKSETTU LAHJAKORTILLA":o.pay==="netti"?(o.pay_status==="palautettu"?"Maksettu netissä · palautettu":"MAKSETTU NETISSÄ"):(+o.gift_amt?"Peri "+eur(+o.total-o.gift_amt)+" ":"")+(o.pay==="kateinen"?"Käteinen":"Kortti")+(del?" · kuljettajalle":" · kassalla"))}))));
