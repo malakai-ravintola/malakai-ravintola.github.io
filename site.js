@@ -4,6 +4,10 @@ try{const b=document.querySelector('meta[name="build"]');if(b)fetch("version.txt
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const C=window.MALAKAI||{},API=C.url?C.url+"/functions/v1/public":"";
+// Virheiden kirjaus: jos sivulla tapahtuu virhe asiakkaan laitteella, se tallentuu ylläpidon nähtäväksi
+try{let sent=0;const rep=(msg,src)=>{if(!API||sent>=5)return;sent++;fetch(API,{method:"POST",headers:{"Content-Type":"application/json",apikey:C.anon||"",Authorization:"Bearer "+(C.anon||"")},body:JSON.stringify({action:"jserr",page:location.pathname+location.hash,msg:String(msg||"").slice(0,500),src:String(src||"").slice(0,300)}),keepalive:true}).catch(()=>{})};
+  addEventListener("error",e=>{if(e&&e.message)rep(e.message,(e.filename||"")+":"+(e.lineno||"")+":"+(e.colno||"")+" "+(e.error&&e.error.stack||"").slice(0,200))});
+  addEventListener("unhandledrejection",e=>{const r=e&&e.reason;rep("Promise: "+(r&&r.message||r),r&&r.stack||"")})}catch(e){}
 const f=n=>n.toFixed(2).replace(".",",")+"\u00a0€";
 const fi=()=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Helsinki",year:"numeric",month:"2-digit",day:"2-digit",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;
   return{date:`${g("year")}-${g("month")}-${g("day")}`,dow:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")),t:(+g("hour")%24)+(+g("minute"))/60}};

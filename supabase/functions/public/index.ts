@@ -662,6 +662,7 @@ Deno.serve(async (req) => {
       return j({ ok: true });
     }
     if (b.action === "order_cfg") return j(await orderCfg());
+    if (b.action === "jserr") { try { const { count } = await db.from("client_errors").select("id", { count: "exact", head: true }).gte("at", new Date(Date.now() - 3600e3).toISOString()); if ((count || 0) < 200) await db.from("client_errors").insert({ page: String(b.page || "").slice(0, 120), msg: String(b.msg || "").slice(0, 500), src: String(b.src || "").slice(0, 300), ua: String(req.headers.get("user-agent") || "").slice(0, 200) }); } catch (_e) { /* ei kaadeta */ } return j({ ok: true }); }
     if (b.action === "del_quote") { const a = String(b.a || "").slice(0, 120).trim(), z = String(b.z || "").trim(), ci = String(b.ci || "").slice(0, 40).trim(); if (!/\d/.test(a) || !/^\d{5}$/.test(z) || !ci) return j({ ok: false, error: "Täytä katuosoite, postinumero ja paikkakunta." }); return j(await delQuote(a, z, ci, await cfg())); }
     // Sähköpostin toimivuuden testi: lähettää vain omistajalle, korkeintaan kerran 10 minuutissa
     if (b.action === "mail_ping") {
