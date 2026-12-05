@@ -83,7 +83,7 @@ try{
   var FAV=[["Mio Special","Pizza"],["Kebab ranskalaisilla","Kebab"],["Rullakebab","Rulla"],["Pekoniburgeri","Burgeri"],["Hotwings-ateria","Hot Wings"],["Iskender","Kebab"],["Rolex","Pizza"]];
   var rail=$("#nxRail");
   if(rail)rail.innerHTML=FAV.map(function(f){var it=find(f[0]);if(!it||!IMG[f[0]])return "";
-    return '<a class="nx-it" href="tilaa.html?ruoka='+encodeURIComponent(f[0])+'"><div class="pi"><img src="media/tilaa/t/'+IMG[f[0]]+'.webp?v=18" alt="'+f[0]+'" loading="lazy" width="150" height="150"></div><small>'+f[1]+'</small><h3>'+f[0].replace("Hotwings-ateria","Hot wings -ateria")+'</h3><b>'+eur(it[2])+'</b></a>'}).join("");
+    return '<a class="nx-it" href="tilaa.html?ruoka='+encodeURIComponent(f[0])+'"><div class="pi"><img src="media/tilaa/t/'+IMG[f[0]]+'.webp?v=18" alt="'+f[0]+'" decoding="async" width="150" height="150"></div><small>'+f[1]+'</small><h3>'+f[0].replace("Hotwings-ateria","Hot wings -ateria")+'</h3><b>'+eur(it[2])+'</b></a>'}).join("");
 }catch(e){}
 
 /* 4b. Suosikit liikkuvat itsestään (sormella voi silti pyyhkäistä) */
@@ -107,13 +107,21 @@ try{
     R.innerHTML+=R.innerHTML;R.classList.add("auto");
     [].forEach.call(R.querySelectorAll(".nx-it"),function(x,i){if(i>=R.children.length/2)x.setAttribute("aria-hidden","true")});
     var nH=R.children.length/2,halfW=function(){return R.children[nH].offsetLeft-R.children[0].offsetLeft};
-    var paused=false,resumeT,pos=R.scrollLeft,last=0,vis=true;
-    var hold=function(){paused=true;clearTimeout(resumeT)},rel=function(){clearTimeout(resumeT);resumeT=setTimeout(function(){pos=R.scrollLeft;paused=false},2500)};
-    R.addEventListener("touchstart",hold,{passive:true});R.addEventListener("touchend",rel,{passive:true});
+    var touching=false,idleAt=0,pos=R.scrollLeft,last=0,vis=true,mine=0;
+    var busy=function(){idleAt=performance.now()+3000};
+    R.addEventListener("touchstart",function(){touching=true;busy()},{passive:true});
+    R.addEventListener("touchmove",busy,{passive:true});
+    R.addEventListener("touchend",function(){touching=false;busy()},{passive:true});
+    R.addEventListener("scroll",function(){if(performance.now()-mine>60)busy()},{passive:true});
     if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(R);
+    var resumed=true;
     var step=function(t){var dt=last?Math.min(50,t-last):16;last=t;
-      if(!paused&&vis){pos+=dt*0.045;var half=halfW();if(pos>=half)pos-=half;R.scrollLeft=pos}
-      else if(paused){pos=R.scrollLeft;var h2=halfW();if(pos>=h2){pos-=h2;R.scrollLeft=pos}}
+      if(touching||t<idleAt){resumed=false}
+      else if(vis){
+        if(!resumed){pos=R.scrollLeft;var h0=halfW();if(pos>=h0){pos-=h0;mine=t;R.scrollLeft=pos}resumed=true}
+        pos+=dt*0.04;var half=halfW();if(pos>=half)pos-=half;
+        var nl=Math.round(pos);if(nl!==R.scrollLeft){mine=t;R.scrollLeft=nl}
+      }
       requestAnimationFrame(step)};
     requestAnimationFrame(step);
   }

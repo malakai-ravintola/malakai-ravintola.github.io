@@ -308,3 +308,10 @@ html,body{overflow-x:clip}
 /* Suosikkirivi liikkuu vain sivuttain */
 .nx-rail{overflow-x:auto;overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding-top:16px!important;padding-bottom:16px!important}
 .nx-it .pi{overflow:visible}
+
+/* Suosikit: ei hyppimistä kosketuksessa */
+.nx-it:hover .pi{transform:none}
+@media(hover:hover) and (pointer:fine){.nx-it:hover .pi{transform:rotate(10deg) scale(1.05)}}
+.nx-it .pi{-webkit-tap-highlight-color:transparent;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
+.nx-it{-webkit-tap-highlight-color:transparent}
+.nx-rail{-webkit-overflow-scrolling:touch}
