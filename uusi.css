@@ -78,8 +78,6 @@ html,body{overflow-x:clip}
 
 /* Yläosa: väljempi ja selkeämpi järjestys */
 .hx .hx-in{padding-top:130px;padding-bottom:70px}
-.hx .hx-kick{font-size:11px;letter-spacing:.24em;margin:0 0 16px;gap:12px;text-align:center}
-.hx .hx-kick:before,.hx .hx-kick:after{width:22px}
 .hx .hx-h{margin:0 0 30px}
 .hx .hx-h em{margin-top:2px}
 .hx .hx-btns{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;width:min(460px,100%)}
@@ -91,8 +89,6 @@ html,body{overflow-x:clip}
 .hx .hx-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(460px,100%)}
 .hx .hx-btns .btn{width:100%;padding:16px 8px;font-size:.8rem}
 .hx .hx-btns .nx-live{grid-column:1/-1;justify-self:center;max-width:none;margin:14px 0 0}
-@media(max-width:420px){.hx .hx-kick{font-size:10px;letter-spacing:.16em;gap:8px}.hx .hx-kick:before,.hx .hx-kick:after{width:14px}}
-@media(max-width:420px){.hx .hx-kick{white-space:nowrap;font-size:clamp(9px,2.7vw,11px);letter-spacing:.14em}.hx .hx-kick:before,.hx .hx-kick:after{display:none}}
 
 /* Yhteystiedot yhdessä kortissa */
 .h-cgrid{grid-template-columns:1.25fr 1fr!important}
