@@ -73,10 +73,10 @@ let popRot=null;
   const get=()=>({src:pi&&pi.getAttribute("src"),w:pi&&pi.width,alt:pi&&pi.alt,lab:pop.getAttribute("aria-label"),k:q(".pjk")&&q(".pjk").textContent,h:q("h2")&&q("h2").innerHTML,t:q(".pjt")&&q(".pjt").textContent,href:b&&b.getAttribute("href"),bh:b&&b.innerHTML});
   const set=o=>{if(pi){pi.src=o.src;if(o.w)pi.width=o.w;pi.alt=o.alt}pop.setAttribute("aria-label",o.lab);if(q(".pjk"))q(".pjk").textContent=o.k;if(q("h2"))q("h2").innerHTML=o.h;if(q(".pjt"))q(".pjt").textContent=o.t;if(b){b.href=o.href;b.innerHTML=o.bh}};
   if(ITP){const pj=get(),it={src:"media/itsenaisyyspaiva.jpg?v=10",w:960,alt:"Itsenäisyyspäivä su 6.12.2026 Malakai Ravintolassa: pizzabuffet klo 12–19, 13,90 € (norm. 14,90 €). Varaa pöytäsi: 045 353 7000.",lab:"Itsenäisyyspäivä 6.12.",k:ITD?"🇫🇮 Hyvää itsenäisyyspäivää!":"🇫🇮 Itsenäisyyspäivä su 6.12.",h:"Pizzabuffet <em>13,90 €</em>",t:(ITD?"Tänään klo 12–19":"Klo 12–19")+" · norm. 14,90 €. Varaa netissä tai soita 045 353 7000.",href:"index.html#varaa",bh:'Varaa pöytä <span aria-hidden="true">→</span>'};
-    const S2=[it,pj];let i=0;new Image().src=pj.src;set(it);
+    const S2=[it];let i=0;new Image().src=pj.src;set(it);
     const dots=document.createElement("div");dots.style.cssText="display:flex;gap:6px;margin-top:8px";
     const ds=S2.map((_,k)=>{const d=document.createElement("button");d.type="button";d.setAttribute("aria-label","Kortti "+(k+1));d.style.cssText="width:8px;height:8px;border-radius:50%;border:0;padding:0;cursor:pointer;background:"+(k?"#555":"#E3A51C");d.onclick=()=>go(k,true);dots.appendChild(d);return d});
-    if(q(".pjb"))q(".pjb").appendChild(dots);pop.style.transition="opacity .25s";
+    if(q(".pjb")&&S2.length>1)q(".pjb").appendChild(dots);pop.style.transition="opacity .25s";
     let tm=null;const go=(k,user)=>{if(k===i)return;i=k;pop.style.opacity="0";setTimeout(()=>{set(S2[i]);ds.forEach((d,n)=>d.style.background=n===i?"#E3A51C":"#555");pop.style.opacity="1"},250);if(user)stop()};
     const stop=()=>{if(tm){clearInterval(tm);tm=null}};
     popRot={start:()=>{if(!tm)tm=setInterval(()=>go((i+1)%S2.length),7000)},stop};}}}
@@ -101,7 +101,8 @@ try{if(localStorage.getItem("lang")==="en")setLang(true)}catch(x){}
 // --- Ponnahdusikkuna (asetukset data.js:ssä)
 const pop=$("#pop");
 let popSeen=false;try{popSeen=sessionStorage.getItem("popSeen")==="1";sessionStorage.setItem("popSeen","1")}catch(e){}
-if(pop&&until(S.popup)&&!popSeen){const close=()=>{pop.hidden=true;if(popRot)popRot.stop()};
+if(pop&&until(S.popup)&&ITP&&!popSeen){ // pikkujoulut poistettu etusivulta: kortti vain itsenäisyyspäivälle
+const close=()=>{pop.hidden=true;if(popRot)popRot.stop()};
   // Kortti nousee alakulmaan 6 s jälkeen tai kun sivua vieritetään. Se ei peitä sivua eikä estä vierittämistä.
   let shown=false;const show=()=>{if(shown)return;shown=true;removeEventListener("scroll",onSc);pop.hidden=false;if(popRot)popRot.start()};
   const onSc=()=>{if(scrollY>innerHeight*.9)show()};addEventListener("scroll",onSc,{passive:true});setTimeout(show,6000);

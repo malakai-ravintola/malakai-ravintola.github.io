@@ -51,7 +51,6 @@ try{
   if(ITP)items.push(["Su 6.12.","Itsenäisyyspäivän pizzabuffet 13,90 €","index.html#varaa"]);
   var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza",dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);
   if(now.date>="2026-12-01"&&now.date<="2026-12-31")items.push(["Joulukuun etu","Pääruuat −10 % nettitilauksissa","tilaa.html"]);
-  var ev=S.event;if(ev&&ev.on&&(!ev.until||now.date<=ev.until))items.push(["Pikkujoulut","20.11.–23.12. · varaa pöytä","#pikkujoulut"]);
   items.push(["Ensitilaus","−20 % netistä","tilaa.html"]);
   items.push(["Kotiinkuljetus","0 € yli 60 € tilauksiin","tilaa.html"]);
   var cl=function(t){return String(t).replace(/[<>&"]/g,"")};
@@ -89,15 +88,28 @@ try{
 
 /* 4b. Suosikit liikkuvat itsestään (sormella voi silti pyyhkäistä) */
 try{
-  var R=$("#nxRail");
-  if(R&&R.children.length&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  var R=$("#nxRail"),RM=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(R&&R.children.length&&RM&&matchMedia("(min-width:900px)").matches){
+    /* Tietokone: ei toistoa – kulkee ensimmäisestä viimeiseen ja palaa alkuun */
+    var dPaused=false,dT,dWait=0,dPos=0,dLast=0,dVis=true;
+    R.addEventListener("mouseenter",function(){dPaused=true});R.addEventListener("mouseleave",function(){dPaused=false;dPos=R.scrollLeft});
+    if("IntersectionObserver" in window)new IntersectionObserver(function(e){dVis=e[0].isIntersecting}).observe(R);
+    var dStep=function(t){var dt=dLast?Math.min(50,t-dLast):16;dLast=t;var max=R.scrollWidth-R.clientWidth;
+      if(max>4&&!dPaused&&dVis){
+        if(dWait>0){dWait-=dt}
+        else if(dPos>=max){dWait=1800;R.scrollTo({left:0,behavior:"smooth"});dPos=-1}
+        else if(dPos<0){dPos=0;dWait=1500}
+        else{dPos=Math.min(max,dPos+dt*0.05);R.scrollLeft=dPos;if(dPos>=max)dWait=1500}
+      }
+      requestAnimationFrame(dStep)};
+    requestAnimationFrame(dStep);
+  }else if(R&&R.children.length&&RM){
     R.innerHTML+=R.innerHTML;R.classList.add("auto");
     [].forEach.call(R.querySelectorAll(".nx-it"),function(x,i){if(i>=R.children.length/2)x.setAttribute("aria-hidden","true")});
     var nH=R.children.length/2,halfW=function(){return R.children[nH].offsetLeft-R.children[0].offsetLeft};
     var paused=false,resumeT,pos=R.scrollLeft,last=0,vis=true;
     var hold=function(){paused=true;clearTimeout(resumeT)},rel=function(){clearTimeout(resumeT);resumeT=setTimeout(function(){pos=R.scrollLeft;paused=false},2500)};
     R.addEventListener("touchstart",hold,{passive:true});R.addEventListener("touchend",rel,{passive:true});
-    R.addEventListener("mouseenter",hold);R.addEventListener("mouseleave",rel);
     if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(R);
     var step=function(t){var dt=last?Math.min(50,t-last):16;last=t;
       if(!paused&&vis){pos+=dt*0.045;var half=halfW();if(pos>=half)pos-=half;R.scrollLeft=pos}
