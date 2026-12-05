@@ -304,3 +304,7 @@ html,body{overflow-x:clip}
  .h-story p{font-size:1.15rem;line-height:1.7}
 }
 @media(min-width:900px){.nx-rail,.nx-rail.auto{scroll-snap-type:none!important}.nx-it{scroll-snap-align:none}}
+
+/* Suosikkirivi liikkuu vain sivuttain */
+.nx-rail{overflow-x:auto;overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding-top:16px!important;padding-bottom:16px!important}
+.nx-it .pi{overflow:visible}
