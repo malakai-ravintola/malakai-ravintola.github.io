@@ -53,7 +53,7 @@ if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
   (S.offers||[]).filter(o=>o.on&&(!o.until||now.date<=o.until)&&(!o.from||now.date>=o.from)).forEach(o=>{const d=o.until?o.until.split("-"):null;L.push({i:"tag",t:o.title+(o.price?" "+o.price:"")+(d?" · "+(+d[2])+"."+(+d[1])+". asti":""),l:"index.html#tarjoukset"})});
   if(S.ann&&until(S.ann)&&!(document.body.classList.contains("home")&&/pikkujoulu/i.test(S.ann.text||"")))L.push({i:"heart",t:S.ann.text.replace(/\s*·?\s*Varaa pöytä\s*→?\s*$/,""),l:S.ann.link||"index.html#lounas"});
   if(now.date>="2026-12-01"&&now.date<="2026-12-31"&&!document.body.classList.contains("home"))L.unshift({i:"star",t:"Joulukuu: pääruuat −10 % nettitilauksissa · Tilaa netistä",l:"tilaa.html"}); // etusivulla etu näkyy nauhassa ja pallossa
-  if(ITP)L.unshift({i:"star",t:ITD?"Hyvää itsenäisyyspäivää! Tänään pizzabuffet klo 12–19 · 13,90 € · Varaa pöytä":"Itsenäisyyspäivä su 6.12. · Pizzabuffet klo 12–19 · 13,90 € (norm. 14,90 €) · Varaa pöytä",l:"index.html#varaa"});
+  if(ITP&&!document.body.classList.contains("home"))L.unshift({i:"star",t:ITD?"Hyvää itsenäisyyspäivää! Tänään pizzabuffet klo 12–19 · 13,90 € · Varaa pöytä":"Itsenäisyyspäivä su 6.12. · Pizzabuffet klo 12–19 · 13,90 € (norm. 14,90 €) · Varaa pöytä",l:"index.html#varaa"});
   if(now.date<="2026-12-23"&&!document.body.classList.contains("home"))L.push({i:"star",t:"Pikkujoulut Malakaissa · pienille ja isoille porukoille",l:"pikkujoulut.html"});
   if(!L.length){a.hidden=true}else{let k=0;const show=()=>{const x=L[k%L.length];a.classList.remove("in");setTimeout(()=>{a.innerHTML='<span class="annin">'+I[x.i]+'<span></span></span>';a.querySelector(".annin span").textContent=x.t;a.href=x.l;a.classList.add("in")},L.length>1?250:0);k++};
     show();if(L.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(show,4500)}}}
@@ -145,7 +145,13 @@ const post=async body=>{if(!API)throw new Error("Ei yhteyttä");let r,last;
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error||j.message||j.msg||"Virhe")+" · koodi "+r.status);return j};
 // Kävijälaskuri (ei evästeitä)
 if(API&&/malakairavintola\.fi$/.test(location.hostname)&&navigator.doNotTrack!=="1"&&!/admin|tulostus/.test(location.pathname))
-  setTimeout(()=>post({action:"hit",p:location.pathname,r:document.referrer}).catch(()=>{}),800);
+  {let q="";try{const u=new URLSearchParams(location.search);q=u.get("qr")!==null?"qr":(u.get("utm_source")||u.get("src")||"")}catch(e){}
+  setTimeout(()=>post({action:"hit",p:location.pathname,r:document.referrer,q}).catch(()=>{}),800);}
+  // Nappien painallukset tilastoihin (Tilaa, Varaa pöytä, Soita, Reitti, Lahjakortti) – ei henkilötietoja
+  {const sentK={};document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const h=a.getAttribute("href")||"";
+    const k=/^tel:/.test(h)?"soita":/tilaa\.html/.test(h)?"tilaa":/#varaa|pikkujoulut\.html#varaa/.test(h)?"varaa":/maps|google\.[a-z]+\/maps|maps\.app/.test(h)?"reitti":/lahjakortti\.html/.test(h)?"lahjakortti":"";
+    if(!k||sentK[k]>=3)return;sentK[k]=(sentK[k]||0)+1;
+    try{fetch(API,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:C.anon||"",Authorization:"Bearer "+(C.anon||"")},body:JSON.stringify({action:"click",k,p:location.pathname})}).catch(()=>{})}catch(err){}},{capture:true,passive:true})}
 const busy=(f,on,txt)=>{const b=f.querySelector("button[type=submit]");if(!b.dataset.t)b.dataset.t=b.innerHTML;b.disabled=on;b.innerHTML=on?txt:b.dataset.t};
 const rf=$("#resForm");
 const PJ=rf&&rf.dataset.kind==="pikkujoulu";

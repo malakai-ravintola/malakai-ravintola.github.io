@@ -171,7 +171,7 @@ async function hash(x: string) {
 function source(ref: string) {
   if (!ref) return "suora";
   let h = ""; try { h = new URL(ref).hostname.replace(/^www\./, ""); } catch { return "suora"; }
-  if (/malakairavintola\.fi$|github\.io$/.test(h)) return "sivusto";
+  if (/malakairavintola\.fi$|github\.io$|stripe\.com$/.test(h)) return "sivusto";
   if (/google\./.test(h)) return "Google";
   if (/instagram\./.test(h)) return "Instagram";
   if (/facebook\.|fb\.|messenger\./.test(h)) return "Facebook";
@@ -679,9 +679,21 @@ Deno.serve(async (req) => {
       const path = s(b.p, 80).replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
       if (/admin|tulostus/.test(path)) return j({ ok: true });
       const day = today();
-      await db.from("page_views").insert({ day, path, source: source(s(b.r, 300)),
+      const q = s(b.q, 40).toLowerCase().replace(/[^a-z0-9äö_-]/g, "");
+      await db.from("page_views").insert({ day, path, source: q ? (/qr|laatikko|tarra|poyta|pöytä/.test(q) ? "QR-koodi" : q.charAt(0).toUpperCase() + q.slice(1)) : source(s(b.r, 300)),
         device: /mobile|android|iphone|ipad/i.test(ua) ? "puhelin" : "tietokone",
         visitor: await hash(`${ip}|${ua}|${day}|${SALT}`) });
+      return j({ ok: true });
+    }
+    if (b.action === "click") {
+      const ua = req.headers.get("user-agent") ?? "";
+      const kind = s(b.k, 20);
+      if (!ua || /bot|crawl|spider|slurp|headless|preview|lighthouse|monitor/i.test(ua) || !["tilaa", "varaa", "soita", "reitti", "lahjakortti"].includes(kind)) return j({ ok: true });
+      const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+      const day = today();
+      const path = s(b.p, 80).replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
+      if (/admin|kauppias|tabletti/.test(path)) return j({ ok: true });
+      await db.from("site_clicks").insert({ day, kind, path, device: /mobile|android|iphone|ipad/i.test(ua) ? "puhelin" : "tietokone", visitor: await hash(`${ip}|${ua}|${day}|${SALT}`) });
       return j({ ok: true });
     }
     if (b.action === "order_cfg") return j(await orderCfg());

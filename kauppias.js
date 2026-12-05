@@ -49,6 +49,7 @@ const IC={
  koti:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  tilaukset:'<path d="M6 3h12l1 4H5zM5 7h14v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM9 11h6M9 15h6"/>',
  myynti:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ tilastot:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  tuotteet:'<path d="M4 6h16M4 12h16M4 18h10"/>',
  lahjakortit:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3.5-5-1s3 1 5 1c2 0 5 .5 5-1s-3.5-2-5 1"/>',
  kampanjat:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
@@ -56,8 +57,8 @@ const IC={
  yritys:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
 const svg=k=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.innerHTML=IC[k];return s};
-const NAV=[["koti","Koti"],["tilaukset","Tilaukset"],["myynti","Myyntiraportit"],["tuotteet","Tuotteet"],["kampanjat","Kampanjat"],["lahjakortit","Lahjakortit"],["asiakkaat","Asiakkaat"],["yritys","Yritystiedot"]];
-const TITLE={koti:"Hei Hardi!",tilaukset:"Tilaukset",myynti:"Myyntiraportit",tuotteet:"Tuotteet",kampanjat:"Kampanjat",lahjakortit:"Lahjakortit",asiakkaat:"Asiakkaat",yritys:"Yritystiedot"};
+const NAV=[["koti","Koti"],["tilaukset","Tilaukset"],["myynti","Myyntiraportit"],["tuotteet","Tuotteet"],["kampanjat","Kampanjat"],["lahjakortit","Lahjakortit"],["asiakkaat","Asiakkaat"],["tilastot","Kävijätilastot"],["yritys","Yritystiedot"]];
+const TITLE={koti:"Hei Hardi!",tilaukset:"Tilaukset",myynti:"Myyntiraportit",tuotteet:"Tuotteet",kampanjat:"Kampanjat",lahjakortit:"Lahjakortit",asiakkaat:"Asiakkaat",tilastot:"Kävijätilastot",yritys:"Yritystiedot"};
 
 function boot(){document.body.classList.add("in");
   $("#mn").onclick=()=>$("#dr").classList.add("open");$("#drx").onclick=()=>$("#dr").classList.remove("open");
@@ -102,7 +103,7 @@ async function saveFile(blob,name){const iOS=/iPad|iPhone|iPod/.test(navigator.u
 // ---------- Näkymät
 function render(){nav();newbar();const m=$("#m");m.textContent="";$("#ttl").textContent=TITLE[view]||(view="koti",TITLE.koti);
   if(ORD===null){m.append(mk("div",{class:"card"},mk("p",{class:"mut",text:"Ladataan…"})));return}
-  ({koti:vKoti,tilaukset:vTil,myynti:vRep,tuotteet:vProd,kampanjat:vCamp,lahjakortit:vGift,asiakkaat:vCust,yritys:vYri})[view](m)}
+  ({koti:vKoti,tilaukset:vTil,myynti:vRep,tuotteet:vProd,kampanjat:vCamp,lahjakortit:vGift,asiakkaat:vCust,tilastot:vStats,yritys:vYri})[view](m)}
 
 const dl1=(a,b,lbl)=>{const p=pct(a,b);return mk("div",{class:"dl"},mk("i",{class:p>=0?"up":"dn",text:(p>=0?"↑ ":"↓ ")+Math.abs(p)+" %"})," "+lbl)};
 function todayHours(){const k=wd(hToday()),h=(SITE.hours||{})[k];return h&&h[0]?h[0].replace(":",".")+"–"+h[1].replace(":","."):"suljettu"}
@@ -406,4 +407,46 @@ function vYri(m){const c=OCFG,kv=(k,v)=>mk("div",{class:"kv"},mk("span",{text:k}
     mk("div",{class:"g3"},f("preDays","Ennakkotilaus päiviä eteenpäin (0 = pois)",{type:"number",min:"0",max:"7"})),
     act("Tallenna asetukset",async()=>saveCfg("Asetukset tallennettu"),"y")),
     mk("section",{class:"card"},mk("h2",{text:"Tili"}),mk("p",{class:"mut",text:"Kauppiasportaaliin ja ylläpitoon pääsee vain omistajan sähköpostilla ja salasanalla. Kirjaudu ulos, jos käytät yhteistä laitetta."}),act("Kirjaudu ulos",async()=>SB.auth.signOut({scope:"local"}),"r")))}
+
+
+// ---------- Kävijätilastot (ei evästeitä, ei henkilötietoja)
+let STATS=null,statsAt=0;
+function vStats(m){
+  const box=mk("div");m.append(box);
+  const draw=V=>{box.textContent="";
+    const P=V.periods||{},g=k=>P[k]||{views:0,visits:0},n=x=>Number(x||0).toLocaleString("fi-FI");
+    const kpi=(lbl,k,pk,vs)=>mk("div",{class:"kpi"},mk("small",{text:lbl}),mk("b",{text:n(g(k).visits)}),pk&&g(pk).visits?dl1(g(k).visits,g(pk).visits,vs):mk("span",{class:"dl",text:n(g(k).views)+" sivunäyttöä"}));
+    box.append(mk("section",{class:"card"},mk("h2",{text:"Kävijät"}),
+      mk("div",{class:"kpis st-k"},kpi("Tänään","d1","y1","vs eilen"),kpi("7 päivää","d7","p7","vs edelliset 7 pv"),kpi("30 päivää","d30","p30","vs edelliset 30 pv"),
+        mk("div",{class:"kpi"},mk("small",{text:"Sivunäyttöjä 30 pv"}),mk("b",{text:n(g("d30").views)}),mk("span",{class:"dl",text:(g("d30").visits?(g("d30").views/g("d30").visits).toFixed(1).replace(".",","):"0")+" sivua / käynti"})))));
+    // Päivittäin
+    let D=V.daily||[];{const f=D.findIndex(r=>r.u>0);if(f>0)D=D.slice(f)}const mx=Math.max(1,...D.map(r=>r.u));
+    const bars=mk("div",{class:"st-bars",style:"grid-template-columns:repeat("+Math.max(D.length,7)+",1fr)"});
+    D.forEach((r,i)=>{const d=new Date(r.d+"T12:00:00");bars.append(mk("div",{class:"st-b"+(i===D.length-1?" now":""),title:d.toLocaleDateString("fi-FI",{weekday:"short",day:"numeric",month:"numeric"})+": "+r.u+" kävijää, "+r.v+" sivunäyttöä"},
+      mk("i",{style:"height:"+Math.max(2,r.u/mx*100)+"%"}),mk("span",{text:(i%5===0||i===D.length-1)?d.getDate()+"."+(d.getMonth()+1)+".":""})))});
+    box.append(mk("section",{class:"card"},mk("h2",{text:"Kävijät päivittäin"}),bars,mk("p",{class:"mut st-note",text:"Paina tai vie hiiri pylvään päälle, niin näet päivän luvut."})));
+    // Napit
+    const C=V.clicks||{},ck=(k,lbl,ic)=>{const x=C[k]||{d1:0,d7:0,d30:0};return mk("div",{class:"st-c"},mk("span",{class:"st-ci",text:ic}),mk("div",null,mk("b",{text:lbl}),mk("small",{text:"Tänään "+n(x.d1)+" · 7 pv "+n(x.d7)})),mk("strong",{text:n(x.d30)}))};
+    box.append(mk("section",{class:"card"},mk("h2",{text:"Mitä kävijät painavat (30 pv)"}),
+      mk("div",{class:"st-cs"},ck("tilaa","Tilaa netistä","🛒"),ck("varaa","Varaa pöytä","📅"),ck("soita","Soita","📞"),ck("reitti","Reittiohjeet","📍"),ck("lahjakortti","Lahjakortti","💳")),
+      mk("p",{class:"mut st-note",text:"Painallusten seuranta alkoi 5.12.2026, joten luvut kasvavat tästä eteenpäin."})));
+    // Listat
+    const PN={"/":"Etusivu","/tilaa":"Tilaa netistä","/tili":"Oma tili","/tarjoukset":"Tarjoukset","/lahjakortti":"Lahjakortti","/pikkujoulut":"Pikkujoulut","/kupongit":"Kupongit","/pizza-lempaala":"Pizza Lempäälä","/kebab-lempaala":"Kebab Lempäälä","/lounas":"Lounas (vanha)","/ruokalista":"Ruokalista (vanha)","/kayttoehdot":"Käyttöehdot","/tietosuoja":"Tietosuoja"};
+    const SN={suora:"Suoraan / sovellus / QR",Google:"Google",Facebook:"Facebook",Instagram:"Instagram",TikTok:"TikTok","Muu hakukone":"Muu hakukone","QR-koodi":"QR-koodi"};
+    const list=(title,rows,f,unit)=>{const tot=rows.reduce((a,r)=>a+r.n,0)||1;const c=mk("section",{class:"card"},mk("h2",{text:title}));
+      if(!rows.length)c.append(mk("p",{class:"mut",text:"Ei vielä tietoja."}));
+      rows.forEach(r=>c.append(mk("div",{class:"st-r"},mk("span",{text:f(r.k)}),mk("i",null,mk("em",{style:"width:"+Math.round(r.n/tot*100)+"%"})),mk("b",{text:Math.round(r.n/tot*100)+" %"}),mk("small",{text:n(r.n)+" "+unit}))));return c};
+    box.append(mk("div",{class:"g2"},list("Mistä kävijät tulevat",V.sources||[],k=>SN[k]||k,"kävijää"),list("Suosituimmat sivut",V.pages||[],k=>PN[k]||k,"näyttöä")));
+    box.append(mk("div",{class:"g2"},list("Laitteet",V.devices||[],k=>k==="puhelin"?"Puhelin":"Tietokone","kävijää"),(()=>{
+      const H=V.hours||[],hm=Math.max(1,...H.map(r=>r.n)),hb=mk("div",{class:"st-bars st-h"});
+      H.forEach(r=>hb.append(mk("div",{class:"st-b",title:"klo "+r.h+"–"+(r.h+1)+": "+r.n+" sivunäyttöä"},mk("i",{style:"height:"+Math.max(2,r.n/hm*100)+"%"}),mk("span",{text:r.h%3===0?String(r.h):""}))));
+      return mk("section",{class:"card"},mk("h2",{text:"Vilkkaimmat kellonajat (30 pv)"}),hb)})()));
+    box.append(mk("section",{class:"card"},mk("h3",{text:"Hyvä tietää"}),mk("p",{class:"mut",text:"Kävijä = eri laite päivässä. Sama ihminen lasketaan uudelleen eri päivinä. Tilastot eivät käytä evästeitä eikä niihin tallennu nimiä, IP-osoitteita tai muita henkilötietoja. Botit, admin- ja kauppias-sivut jätetään pois. QR-koodit näkyvät omana lähteenään, kun koodin osoitteen perässä on ?qr (esim. malakairavintola.fi/?qr)."})));
+  };
+  if(STATS&&Date.now()-statsAt<60000){draw(STATS);return}
+  box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Ladataan tilastoja…"})));
+  SB.rpc("visit_stats2").then(({data,error})=>{if(view!=="tilastot")return;
+    if(error||!data){box.textContent="";box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Tilastojen lataus epäonnistui. Kirjaudu uudelleen ja yritä hetken päästä."})));return}
+    STATS=data;statsAt=Date.now();draw(data)});
+}
 })();
