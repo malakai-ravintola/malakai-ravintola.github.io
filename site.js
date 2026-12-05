@@ -49,9 +49,9 @@ if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
     tag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg>',
     star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'};
   const L=[],h=H[now.dow],wk=now.dow===0||now.dow===6,b=S.buffet&&S.buffet[wk?"vkl":"arki"];
-  if(b)L.push({i:"fork",t:"Pizzabuffet "+(wk?"la–su":"ma–pe")+" klo "+b.aika+" · "+f(b.pizza),l:"lounas.html"});
+  if(b)L.push({i:"fork",t:"Pizzabuffet "+(wk?"la–su":"ma–pe")+" klo "+b.aika+" · "+f(b.pizza),l:"index.html#lounas"});
   (S.offers||[]).filter(o=>o.on&&(!o.until||now.date<=o.until)&&(!o.from||now.date>=o.from)).forEach(o=>{const d=o.until?o.until.split("-"):null;L.push({i:"tag",t:o.title+(o.price?" "+o.price:"")+(d?" · "+(+d[2])+"."+(+d[1])+". asti":""),l:"index.html#tarjoukset"})});
-  if(S.ann&&until(S.ann))L.push({i:"heart",t:S.ann.text.replace(/\s*·?\s*Varaa pöytä\s*→?\s*$/,""),l:S.ann.link||"lounas.html"});
+  if(S.ann&&until(S.ann))L.push({i:"heart",t:S.ann.text.replace(/\s*·?\s*Varaa pöytä\s*→?\s*$/,""),l:S.ann.link||"index.html#lounas"});
   if(now.date>="2026-12-01"&&now.date<="2026-12-31")L.unshift({i:"star",t:"Joulukuu: pääruuat −10 % nettitilauksissa · Tilaa netistä",l:"tilaa.html"});
   if(ITP)L.unshift({i:"star",t:ITD?"Hyvää itsenäisyyspäivää! Tänään pizzabuffet klo 12–19 · 13,90 € · Varaa pöytä":"Itsenäisyyspäivä su 6.12. · Pizzabuffet klo 12–19 · 13,90 € (norm. 14,90 €) · Varaa pöytä",l:"index.html#varaa"});
   if(now.date<="2026-12-23")L.push({i:"star",t:"Pikkujoulut Malakaissa · pienille ja isoille porukoille",l:"pikkujoulut.html"});

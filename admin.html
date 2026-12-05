@@ -153,8 +153,8 @@ body:not(.auth) .top,body:not(.auth) .hero,body:not(.auth) .dr,body:not(.auth) m
 <main class="w" id="main"></main>
 <div class="save" id="saveBar"><div class="w"><span id="saveTxt">Ei tallentamattomia muutoksia</span><button class="o" id="undo" disabled>Peru muutokset</button><button id="saveBtn" disabled>Tallenna ja julkaise</button></div></div>
 <div id="toast" hidden></div>
-<script src="data.js?v=1796503175"></script>
-<script src="config.js?v=1796503175"></script>
+<script src="data.js?v=1796504724"></script>
+<script src="config.js?v=1796504724"></script>
 <script>
 (function(){
 const REPO="malakai-ravintola/malakai-ravintola.github.io",BR="main",FILE="data.js";
@@ -249,7 +249,7 @@ function vAnn(m){S.ann=S.ann||{on:false};S.event=S.event||{on:false};S.popup=S.p
   m.append(mk("h2",{text:"Ilmoitukset"}),mk("p",{class:"muted",text:"Jokainen ilmoitus piilotetaan automaattisesti Näytä asti -päivän jälkeen. Jätä päivä tyhjäksi, jos ilmoitus on voimassa toistaiseksi."}));
   const A=S.ann;m.append(mk("div",{class:"card"},mk("h3",{text:"Yläpalkin tiedote (kaikki sivut)"}),chk(A.on,v=>A.on=v,"Näytä tiedote"),
     lab("Teksti",inp(A.text,v=>A.text=v)),lab("Teksti englanniksi (valinnainen)",inp(A.text_en,v=>A.text_en=v)),
-    mk("div",{class:"g2"},lab("Linkki (minne klikkaus vie)",inp(A.link,v=>A.link=v,{placeholder:"esim. lounas.html tai index.html#varaa"})),lab("Näytä asti",inp(A.until,v=>A.until=v,{type:"date"})))));
+    mk("div",{class:"g2"},lab("Linkki (minne klikkaus vie)",inp(A.link,v=>A.link=v,{placeholder:"esim. index.html#lounas tai index.html#varaa"})),lab("Näytä asti",inp(A.until,v=>A.until=v,{type:"date"})))));
   const E=S.event;m.append(mk("div",{class:"card"},mk("h3",{text:"Tapahtumanosto (Pizzabuffet-sivu)"}),chk(E.on,v=>E.on=v,"Näytä nosto"),
     lab("Otsikko",inp(E.title,v=>E.title=v)),lab("Teksti",area(E.text,v=>E.text=v)),lab("Näytä asti",inp(E.until,v=>E.until=v,{type:"date",style:"max-width:220px"}))));
   S.offers=S.offers||[];const oc=mk("div",{class:"card"},mk("h3",{text:"Tarjoukset (etusivu)"}),mk("p",{class:"muted",text:"Tarjous näkyy etusivun Tarjoukset-osiossa alkupäivästä loppupäivään ja poistuu sitten itsestään. Kun voimassa olevia tarjouksia ei ole, osio piilotetaan."}));
