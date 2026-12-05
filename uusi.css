@@ -316,3 +316,9 @@ html,body{overflow-x:clip}
 .nx-it{-webkit-tap-highlight-color:transparent}
 .nx-rail{-webkit-overflow-scrolling:touch}
 .nx-rail{scroll-snap-type:none!important}.nx-it{scroll-snap-align:none!important}
+
+/* Arvostelut ohuen kultaisen reunan sisään */
+.nx-rev{padding:56px 0!important}
+.nx-rev .wrap{border:1.5px solid #d6a640;border-radius:24px;padding:36px 22px;background:radial-gradient(ellipse at 50% 0%,rgba(214,166,64,.08),transparent 65%)}
+@media(min-width:900px){.nx-rev{padding:80px 0!important}.nx-rev .wrap{padding:56px 60px}}
+@media(max-width:899px){.nx-rev .wrap{margin-left:16px!important;margin-right:16px!important;width:auto!important;max-width:none!important}}
