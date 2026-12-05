@@ -28,6 +28,20 @@ try{
   var hb=$(".hx-btns"),hl=$(".hx-btns .hx-link"),hin=$(".hx-in");if(hl)hb.insertBefore(box,hl);else if(hb&&hb.parentNode)hb.parentNode.insertBefore(box,hb.nextSibling);else if(hin)hin.insertBefore(box,hin.firstChild);
 }catch(e){}
 
+/* 1b. Pyöreä tarjousmerkki yläosaan */
+try{
+  var hero=$(".hx");
+  if(hero){
+    var dec=now.date>="2026-12-01"&&now.date<="2026-12-31";
+    var bd=document.createElement("a");bd.className="nx-badge";bd.href="tilaa.html";bd.setAttribute("aria-label","Tilaa netistä: −20 % ensimmäisestä tilauksesta"+(dec?", joulukuussa pääruuat −10 %":""));
+    bd.innerHTML='<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="nxC" d="M50,50 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"/></defs><text><textPath href="#nxC" textLength="268" lengthAdjust="spacing">Tilaa netistä ✦ Tilaa netistä ✦ </textPath></text></svg>'
+      +'<span class="core"><span class="face a"><b>−20 %</b><small>ensi-<br>tilauksesta</small></span>'+(dec?'<span class="face b"><b>−10 %</b><small>joulukuun<br>etu</small></span>':'')+'</span>';
+    if(getComputedStyle(hero).position==="static")hero.style.position="relative";
+    hero.appendChild(bd);
+    if(dec&&!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(function(){bd.classList.toggle("flip")},3200);
+  }
+}catch(e){}
+
 /* 2. Juokseva nauha: jokainen kohta = oma merkki + lyhyt teksti */
 try{
   var B=S.buffet||{},items=[],wk=now.dow===0||now.dow===6;

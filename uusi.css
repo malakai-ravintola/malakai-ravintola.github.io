@@ -171,3 +171,26 @@ html,body{overflow-x:clip}
 .nx-og span{color:#f3e9e4!important;font-weight:500}
 .nx-ob2 .btn{background:#d6a640!important;color:#15100a!important}
 .nx-ob2 .lnk{color:#fff!important}
+
+/* Yläosa: väljemmät välit */
+.hx .hx-in{padding-top:120px;padding-bottom:90px}
+.hx .hx-kick{margin-bottom:30px!important}
+.hx .hx-h{margin:0 0 44px!important}
+.hx .hx-btns .nx-live{margin-top:24px!important}
+.hx .hx-rate{margin-top:22px!important}
+
+/* Pyöreä tarjousmerkki */
+.nx-badge{position:absolute;z-index:4;right:14px;top:118px;width:108px;height:108px;display:block;text-decoration:none!important;animation:nxFloat 4s ease-in-out infinite;perspective:600px}
+.nx-badge .ring{position:absolute;inset:0;animation:nxSpin 14s linear infinite}
+.nx-badge .ring text{font:800 9.6px Inter,sans-serif;fill:#f0c55e;text-transform:uppercase}
+.nx-badge .core{position:absolute;inset:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0323b,#a80f17 60%,#7a0a10);box-shadow:0 0 0 2.5px #d6a640,0 10px 26px rgba(0,0,0,.55),0 0 26px rgba(214,166,64,.35);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,1.4,.5,1)}
+.nx-badge.flip .core{transform:rotateY(180deg)}
+.nx-badge .face{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#fff}
+.nx-badge .face.b{transform:rotateY(180deg)}
+.nx-badge .face b{font:400 27px/1 Anton,Impact,sans-serif;letter-spacing:.01em}
+.nx-badge .face small{font:800 8.5px/1.15 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffe3a0;margin-top:4px}
+.nx-badge .face.one small{font-size:8px}
+@keyframes nxSpin{to{transform:rotate(360deg)}}
+@keyframes nxFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@media(min-width:900px){.nx-badge{right:6vw;top:170px;width:150px;height:150px}.nx-badge .core{inset:20px}.nx-badge .face b{font-size:38px}.nx-badge .face small{font-size:10.5px}.nx-badge .ring text{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.nx-badge,.nx-badge .ring{animation:none}}
