@@ -315,12 +315,20 @@ const WDF = ["sunnuntaina", "maanantaina", "tiistaina", "keskiviikkona", "torsta
 const whenTxt = (w: string) => { if (w === "heti") return "mahdollisimman pian"; const m = w.match(/^(\d{4})-(\d{2})-(\d{2}) (.+)$/);
   if (!m) return "tänään klo " + w.replace(":", "."); const d = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00Z`); return `${WDF[d.getUTCDay()]} ${+m[3]}.${+m[2]}. klo ${m[4].replace(":", ".")} (ennakkotilaus)`; };
 const lines = (items: any[]) => items.map((i) => `${i.q} × ${i.n}${i.opt ? " (" + i.opt + ")" : ""}  ${eur(i.unit * i.q)}${i.m ? "\n    Lisätoive: " + i.m : ""}`).join("\n");
-async function orderCount(email: string, phone: string) {
+// Ensitilauksen alennus vain kerran: sama sähköposti (myös aliakset kuten nimi+1@ ja gmailin pisteet),
+// sama puhelinnumero, sama kotiinkuljetusosoite tai sama laite = ei enää ensitilaus.
+async function orderCount(email: string, phone: string, x: { a?: string; apt?: string; z?: string; dv?: string } = {}) {
   const e = email.toLowerCase().trim(), p = norm(phone);
   if (!e && p.length < 8) return -1;
-  const { count } = await db.from("orders").select("id", { count: "exact", head: true }).not("status", "in", "(peruttu,maksu)").or(`email.eq."${e.replace(/"/g, "")}",phone.eq."${p.replace(/"/g, "")}"`);
-  return count ?? 0;
+  const { data, error } = await db.rpc("prior_orders", { e, p, a: x.a || "", apt: x.apt || "", z: x.z || "", dv: x.dv || "" });
+  if (error) {
+    console.error("prior_orders", error.message);
+    const { count } = await db.from("orders").select("id", { count: "exact", head: true }).not("status", "in", "(peruttu,maksu)").or(`email.eq."${e.replace(/"/g, "")}",phone.eq."${p.replace(/"/g, "")}"`);
+    return count ?? 0;
+  }
+  return +data || 0;
 }
+const devId = (v: unknown) => { const d = s(v, 64); return /^[a-z0-9]{16,64}$/i.test(d) ? d : ""; };
 // Leimakortti korvattu bonusjärjestelmällä (1 € = 1 piste)
 const loyOf = (_c: any) => ({ every: 0, pct: 0 });
 const BONUS = { rate: 1, round: 300, tiers: [{ p: 50, e: 1 }, { p: 90, e: 2 }, { p: 120, e: 3 }, { p: 150, e: 5 }, { p: 200, e: 7 }, { p: 250, e: 9 }, { p: 300, e: 12 }], minMul: 2 };
@@ -573,7 +581,8 @@ async function placeOrder(b: any) {
   }
   items.forEach((i: any) => delete i.until);
   if (/^\d{4}-/.test(want) && items.some((i: any) => i.c === "Päivän pizza")) return j({ error: "Päivän pizza on tilattavissa vain samalle päivälle. Poista se ostoskorista tai valitse aika tälle päivälle." }, 400);
-  const N0 = await orderCount(o.email, o.phone);
+  o.dev = devId(b.dv) || null;
+  const N0 = await orderCount(o.email, o.phone, { a: o.address || "", apt: o.apt || "", z: o.zip || "", dv: o.dev || "" });
   const D = discountFor(N0, C.firstPct, { every: C.loyEvery, pct: C.loyPct });
   // Uuden asiakkaan alennus ei koske tarjouksia (päivän pizza, paketit, noutotarjoukset)
   const regSub = Math.round(items.filter((i: any) => !OFFER_C.includes(i.c)).reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
@@ -733,7 +742,7 @@ Deno.serve(async (req) => {
     }
     if (b.action === "verify_send") { const r: any = await sendCode(s(b.e, 120).toLowerCase(), norm(s(b.p, 30))); return j(r.ok ? { ok: true } : { error: r.error }, r.ok ? 200 : r.st); }
     if (b.action === "first") {
-      const c = await cfg(), pct = c.firstPct === 0 ? 0 : +c.firstPct || 15, L = loyOf(c), n = await orderCount(s(b.e, 120), s(b.p, 30)), D = discountFor(n, pct, L);
+      const c = await cfg(), pct = c.firstPct === 0 ? 0 : +c.firstPct || 15, L = loyOf(c), n = await orderCount(s(b.e, 120), s(b.p, 30), b.kind === "kuljetus" ? { a: s(b.a, 120), apt: s(b.apt, 30), z: s(b.z, 10), dv: devId(b.dv) } : { dv: devId(b.dv) }), D = discountFor(n, pct, L);
       return j({ first: n === 0 && pct > 0, pct, count: Math.max(0, n), every: L.every, loyPct: L.pct, loy: D.loy });
     }
     if (b.action === "popular") {

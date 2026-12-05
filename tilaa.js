@@ -7,6 +7,7 @@ const eur=n=>(Math.round(n*100)/100).toFixed(2).replace(".",",")+" €";
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const slug=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DV=(()=>{let d=ls.get("mk_dv");if(!/^[a-z0-9]{16,64}$/.test(d||"")){try{d=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("")}catch(e){d=(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,24)}ls.set("mk_dv",d)}return d})();
 const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const VAT=13.5,vat=t=>Math.round(t*VAT/(100+VAT)*100)/100;
 const DK=["su","ma","ti","ke","to","pe","la"];
@@ -267,7 +268,8 @@ $$('input[name="kind"]').forEach(i=>i.onchange=kindUi);
 $("#odWhen").addEventListener("change",()=>{when();draw()});
 let fT=null;async function checkFirst(){const f=$("#odForm"),e=f.elements.e.value.trim(),p=f.elements.p.value.trim();
   if(!/^\S+@\S+\.\S+$/.test(e)||p.replace(/\D/g,"").length<7){FIRST=false;LOY=null;stamps();draw();return}
-  try{const r=await call({action:"first",e,p});FIRST=!!r.first;if(CFG)CFG.firstPct=r.pct;LOY=r.every>0&&r.loyPct>0?{n:+r.count||0,every:+r.every,pct:+r.loyPct,now:!!r.loy}:null}catch(x){FIRST=false;LOY=null}
+  const kk=($('input[name="kind"]:checked')||{}).value,fe=f.elements,fv=n=>fe[n]?fe[n].value.trim():"";
+  try{const r=await call({action:"first",e,p,dv:DV,kind:kk,a:fv("a"),apt:fv("apt"),z:fv("z")});FIRST=!!r.first;if(CFG)CFG.firstPct=r.pct;LOY=r.every>0&&r.loyPct>0?{n:+r.count||0,every:+r.every,pct:+r.loyPct,now:!!r.loy}:null}catch(x){FIRST=false;LOY=null}
   $("#odFirst").hidden=!FIRST;if(FIRST&&REF)$("#odFirst").textContent=`🎉 Tervetuloa uutena asiakkaana! Saat ensimmäisestä tilauksestasi uuden asiakkaan alennuksen ja ${REF.name} kutsui sinut: lisäksi −${REF.eur} € (tilaus väh. ${REF.min} €).`;stamps();draw()}
 function stamps(){bonus();return;const el=$("#odStamps");if(!el)return;if(!LOY||FIRST){el.hidden=true;return}
   const k=LOY.now?LOY.every:LOY.n%LOY.every,left=LOY.every-k;el.hidden=false;
@@ -279,7 +281,8 @@ function upsell(){const el=$("#odUps");if(!el)return;const have=new Set(cart.map
   if(!cart.length||!l.length){el.hidden=true;return}el.hidden=false;
   el.innerHTML=`<div class="od-ups-h"><b>Täydennä tilaustasi</b><span>Suosituimmat lisät</span></div><div class="od-ups-r">${l.map(([c,n,t,img,sub])=>{const it=M[c].items.find(i=>i[0]===n);return`<button type="button" class="od-uc" data-c="${esc(c)}" data-n="${esc(n)}" aria-label="Lisää ${esc(t)}"><span class="od-uc-i"><img src="media/tilaa/${img}.webp?v=18" alt="" loading="lazy"></span><span class="od-uc-t"><b>${esc(t)}</b><small>${esc(sub)}</small><em>${eur(+it[2])}</em></span><i class="od-uc-p" aria-hidden="true">+</i></button>`}).join("")}</div>`}
 $("#odUps")&&$("#odUps").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b)open(b.dataset.c,b.dataset.n)});
-["e","p"].forEach(k=>$("#odForm").elements[k].addEventListener("input",()=>{clearTimeout(fT);fT=setTimeout(checkFirst,600)}));
+["e","p","a","apt","z"].forEach(k=>{const el=$("#odForm").elements[k];if(el)el.addEventListener("input",()=>{clearTimeout(fT);fT=setTimeout(checkFirst,600)})});
+$$('input[name="kind"]').forEach(i=>i.addEventListener("change",()=>{clearTimeout(fT);fT=setTimeout(checkFirst,300)}));
 var DQ=null,dqT,dqK="";
 async function delQuote(){const f=$("#odForm"),a=f.elements.a.value.trim(),z=f.elements.z.value.trim(),ci=f.elements.ci.value.trim(),el=$("#odDelQ");
   if(kind()!=="kuljetus")return;if(!/\d/.test(a)||!/^\d{5}$/.test(z)||!ci){DQ=null;if(el)el.textContent="";draw();return}
@@ -328,7 +331,7 @@ $("#odForm").onsubmit=async e=>{e.preventDefault();const f=e.target,send=$("#odS
   if(k==="kuljetus"){if(!/\d/.test(v("a"))){alert("Lisää katuosoitteeseen talon numero.");f.elements.a.focus();return}if(!/^\d{5}$/.test(v("z"))){alert("Tarkista postinumero (5 numeroa).");f.elements.z.focus();return}}
   ls.set("mk_me",{n:v("n"),p:v("p"),e:v("e"),a:v("a"),apt:v("apt"),door:v("door"),z:v("z"),ci:v("ci")});
   send.disabled=true;send.textContent="Lähetetään…";clearTimeout(fT);await checkFirst();if(RWSEL&&SBC){try{const{data:{session}}=await SBC.auth.getSession();if(session)BON.at=session.access_token}catch(e){}}const T0=totals();send.disabled=true;send.textContent="Lähetetään…";
-  try{const r=await call({action:"order",kind:k,n:v("n"),p:v("p"),e:v("e"),a:v("a"),apt:v("apt"),door:v("door"),dn:v("dn"),z:v("z"),ci:v("ci"),m:v("m"),w:v("w"),website:f.elements.website.value,vt:(ls.get("mk_vt")||{})[v("e").toLowerCase()]||"",vc:VC,cp:T0.rw?T0.rw.id:"",at:T0.rw?BON.at:"",ref:T0.ref?REF.code:"",gc:GC?GC.code:"",pay:($('input[name="pay"]:checked')||{}).value||"kortti",pt:PT,total:T0.t,
+  try{const r=await call({action:"order",dv:DV,kind:k,n:v("n"),p:v("p"),e:v("e"),a:v("a"),apt:v("apt"),door:v("door"),dn:v("dn"),z:v("z"),ci:v("ci"),m:v("m"),w:v("w"),website:f.elements.website.value,vt:(ls.get("mk_vt")||{})[v("e").toLowerCase()]||"",vc:VC,cp:T0.rw?T0.rw.id:"",at:T0.rw?BON.at:"",ref:T0.ref?REF.code:"",gc:GC?GC.code:"",pay:($('input[name="pay"]:checked')||{}).value||"kortti",pt:PT,total:T0.t,
       items:cart.map(x=>({c:x.c,n:x.n,s:x.s,o:x.o,t:x.t,tx:x.tx,pd:x.pd,pp:x.pp,x:x.x,meal:x.meal,l:x.l,pt:x.pt,d:x.d,dr:x.dr,hot:x.hot,gf:x.gf,sp:x.sp,q:x.q,m:x.m}))});
     VC="";if(r.vt){const t=ls.get("mk_vt")||{};t[v("e").toLowerCase()]=r.vt;ls.set("mk_vt",t)}
     if(r.pay_url){try{const im=x=>{const f=IMG[x.n]||(x.c==="Wings"?"wings":"");return f?T+(f.includes(".")?f:f+".webp"):""};ls.set("mk_paying",{t:r.t,e:v("e"),name:v("n").split(" ")[0],kind:k,cp:T0.rw?T0.rw.id:"",items:cart.filter(x=>x.c!=="Päivän pizza").map(x=>({...x,img:im(x)}))})}catch(e){}
