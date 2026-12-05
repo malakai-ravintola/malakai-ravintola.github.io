@@ -115,8 +115,17 @@ try{
 
 /* 5. Arvostelut vaihtuvat */
 try{
-  var Q=[["”Pitsoissa ohut pohja ja hyvä maku! Erityismaininta herkullisista siivistä ja kebabista!”","Salla L. · Google"],["”Hyvä oli pizza ja siisti paikka kaikinpuolin.”","Jarkko L. · Google"]],qi=0,bq=$("#nxQ");
-  if(bq)setInterval(function(){bq.style.opacity=0;setTimeout(function(){qi=(qi+1)%Q.length;bq.textContent=Q[qi][0];$("#nxQC").textContent=Q[qi][1];bq.style.opacity=1},400)},7000);
+  var Q=[
+    ["”Todella hyvää ruokaa! Ristikkoperunat ihanan rapeat. Palvelu todella iloista ja asiakasta huomioivaa!”","Mai T. · Google",5],
+    ["”5/5 ihan mahtava paikka, hyvä ruoka ja asiakaspalvelu.”","Peetu K. · Google",5],
+    ["”5/5 kokemus ja asiakaspalvelu parasta mahdollista! Suosittelen ihan kaikille!”","Olli P. · Google",5],
+    ["”Pitsoissa ohut pohja ja hyvä maku! Erityismaininta herkullisista siivistä ja kebabista!”","Salla L. · Google",5],
+    ["”Todella hyvä pizzeria, myös tosi hyvä buffa!”","Paul S. · Google",5],
+    ["”Huippu palvelu! Maku ja hinta kohdillaan 💪”","Aaron Y. · Google",5],
+    ["”Hyvä oli pizza ja siisti paikka kaikinpuolin.”","Jarkko L. · Google",4]
+  ],qi=0,bq=$("#nxQ"),st=$(".nx-st");
+  var putQ=function(){bq.textContent=Q[qi][0];$("#nxQC").textContent=Q[qi][1];if(st)st.textContent="★★★★★".slice(0,Q[qi][2])+"☆☆☆☆☆".slice(0,5-Q[qi][2])};
+  if(bq){putQ();setInterval(function(){bq.style.opacity=0;setTimeout(function(){qi=(qi+1)%Q.length;putQ();bq.style.opacity=1},400)},6500);}
 }catch(e){}
 
 /* 6. Pyörivä pizza + esiintulo vierittäessä */
