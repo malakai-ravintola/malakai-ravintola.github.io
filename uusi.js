@@ -1,0 +1,91 @@
+/* Uudet etusivun toiminnot – esikatselu */
+(function(){
+"use strict";
+var S=window.SITE||{},$=function(s){return document.querySelector(s)};
+var eur=function(n){return (+n).toFixed(2).replace(".",",")+" €"};
+var DK=["su","ma","ti","ke","to","pe","la"],ORD=["ma","ti","ke","to","pe","la","su"];
+var DN={ma:"maanantai",ti:"tiistai",ke:"keskiviikko",to:"torstai",pe:"perjantai",la:"lauantai",su:"sunnuntai"};
+var IMG={"Tropicana":"tropicana-uusi","Kebab Pizza":"kebab","Mexicana":"mexicana","Americano":"americano","Mamma Mia":"mammamia","Julia":"julia-uusi","Romeo":"romeo","Pepperoni Pizza":"pepperoni","Kana-pesto":"kana-pesto-uusi","Chicken Hawai":"chicken-hawai","Mio Special":"mio-special","Rolex":"rolex","Opera Special":"opera","Barbeque":"bbq","Margarita Mozzarella":"margarita-uusi","Finlandia":"finlandia","Tonnikala Pizza":"tonnikala","Malakai Special":"malakai-special","Kebab ranskalaisilla":"kebab-ranskalaiset","Rullakebab":"kebabrulla","Pekoniburgeri":"pekoniburgeri","Hotwings-ateria":"wings-ateria","Iskender":"iskender","Kanakori":"kanakori"};
+var M=S.menu||{},all=[];Object.keys(M).forEach(function(c){(M[c].items||[]).forEach(function(i){all.push(i)})});
+var find=function(n){for(var i=0;i<all.length;i++)if(all[i][0]===n)return all[i];return null};
+
+/* Suomen aika */
+var now=(function(){try{var p={};new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Helsinki",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+  var wd={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];return{date:p.year+"-"+p.month+"-"+p.day,dow:wd,min:(+p.hour%24)*60+ +p.minute}}catch(e){var d=new Date();return{date:d.toISOString().slice(0,10),dow:d.getDay(),min:d.getHours()*60+d.getMinutes()}}})();
+var dk=DK[now.dow];
+var hm=function(s){var a=s.split(":");return +a[0]*60+ +a[1]},dot=function(s){return s.replace(":",".")};
+
+/* 1. Auki / suljettu */
+try{
+  var h=(S.hours||{})[dk],box=document.createElement("p");box.className="nx-live";
+  var txt;
+  if(h&&h[0]){var o=hm(h[0]),c=hm(h[1]);
+    if(now.min<o){txt="Avataan tänään klo "+dot(h[0]);box.classList.add("cl")}
+    else if(now.min<c){txt="Auki nyt · klo "+dot(h[1])+" asti"}
+    else{box.classList.add("cl");var nh=(S.hours||{})[DK[(now.dow+1)%7]];txt=nh&&nh[0]?"Suljettu · huomenna klo "+dot(nh[0]):"Suljettu nyt"}
+  }else{box.classList.add("cl");txt="Suljettu tänään"}
+  box.innerHTML='<i></i><span></span>';box.querySelector("span").textContent=txt;
+  var hin=$(".hx-in");if(hin)hin.insertBefore(box,hin.firstChild);
+}catch(e){}
+
+/* 2. Juokseva nauha */
+try{
+  var B=S.buffet||{},items=[],wk=now.dow===0||now.dow===6;
+  var ITD=now.date==="2026-12-06"&&now.min<22*60,ITP=now.date<"2026-12-06";
+  if(ITD)items.push(["Hyvää itsenäisyyspäivää! Pizzabuffet tänään klo 12–19 · 13,90 €","index.html#varaa"]);
+  else{var b=wk?B.vkl:B.arki;if(b)items.push(["Pizzabuffet tänään klo "+b.aika+" · "+eur(b.pizza),"#lounas"])}
+  if(ITP)items.push(["Itsenäisyyspäivä su 6.12. · pizzabuffet klo 12–19 · 13,90 €","index.html#varaa"]);
+  var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza tänään: "+dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);
+  var ev=S.event;if(ev&&ev.on&&(!ev.until||now.date<=ev.until))items.push([(ev.title||"Pikkujoulut")+" · varaa pöytä","pikkujoulut.html"]);
+  items.push(["Tilaa netistä −20 % ensimmäisestä tilauksesta","tilaa.html"]);
+  items.push(["Kotiinkuljetus · 0 € yli 60 € tilauksiin","tilaa.html"]);
+  var one=items.map(function(x){return '<a href="'+x[1]+'">'+x[0].replace(/[<>&]/g,"")+"</a><em>✦</em>"}).join("");
+  var mq=$("#nxMq");if(mq){mq.innerHTML=one+one;
+    // pidä nopeus samana pituudesta riippumatta
+    requestAnimationFrame(function(){var w=mq.scrollWidth/2;mq.style.animationDuration=Math.max(25,w/70)+"s"});}
+}catch(e){}
+
+/* 3. Päivän pizza */
+try{
+  var dImg=$("#nxDI"),daysEl=$("#nxDays");
+  var show=function(k){var d=(S.daily||{})[k];if(!d)return;var it=find(d.name);
+    $("#nxDL").textContent="Päivän pizza · "+(k===dk?"tänään":DN[k]);
+    $("#nxDN").textContent=d.name;$("#nxDD").textContent=it?it[1]:"";
+    var src=IMG[d.name]?"media/tilaa/"+IMG[d.name]+".webp?v=18":d.img;
+    dImg.style.opacity=0;var im=new Image();im.onload=im.onerror=function(){dImg.src=src;dImg.alt=d.name+"-pizza";dImg.style.opacity=1};im.src=src;
+    [].forEach.call(daysEl.querySelectorAll("button"),function(x){x.classList.toggle("on",x.dataset.k===k)});
+  };
+  if(daysEl){daysEl.innerHTML=ORD.map(function(k){return '<button type="button" data-k="'+k+'">'+(k===dk?"Tänään":k)+"</button>"}).join("");
+    daysEl.addEventListener("click",function(e){var x=e.target.closest("button");if(x)show(x.dataset.k)});show(dk);}
+}catch(e){}
+
+/* 4. Talon suosikit */
+try{
+  var FAV=[["Mio Special","Pizza"],["Kebab ranskalaisilla","Kebab"],["Rullakebab","Rulla"],["Pekoniburgeri","Burgeri"],["Hotwings-ateria","Hot Wings"],["Iskender","Kebab"],["Rolex","Pizza"]];
+  var rail=$("#nxRail");
+  if(rail)rail.innerHTML=FAV.map(function(f){var it=find(f[0]);if(!it||!IMG[f[0]])return "";
+    return '<a class="nx-it" href="tilaa.html"><div class="pi"><img src="media/tilaa/t/'+IMG[f[0]]+'.webp?v=18" alt="'+f[0]+'" loading="lazy" width="150" height="150"></div><small>'+f[1]+'</small><h3>'+f[0].replace("Hotwings-ateria","Hot wings -ateria")+'</h3><b>'+eur(it[2])+'</b></a>'}).join("");
+}catch(e){}
+
+/* 5. Arvostelut vaihtuvat */
+try{
+  var Q=[["”Pitsoissa ohut pohja ja hyvä maku! Erityismaininta herkullisista siivistä ja kebabista!”","Salla L. · Google"],["”Hyvä oli pizza ja siisti paikka kaikinpuolin.”","Jarkko L. · Google"]],qi=0,bq=$("#nxQ");
+  if(bq)setInterval(function(){bq.style.opacity=0;setTimeout(function(){qi=(qi+1)%Q.length;bq.textContent=Q[qi][0];$("#nxQC").textContent=Q[qi][1];bq.style.opacity=1},400)},7000);
+}catch(e){}
+
+/* 6. Pyörivä pizza + esiintulo vierittäessä */
+var spin=$(".nx-spin"),tk=false;
+if(spin&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  var rot=function(){var r=spin.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)spin.style.transform="rotate("+((r.top-innerHeight/2)*-.12).toFixed(1)+"deg)";tk=false};
+  addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(rot)}},{passive:true});rot();
+}
+try{
+  if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    var sel=["main section:not(.hx):not([hidden]) .wrap > *",".nx-it",".h-lcards > *",".nx-og > div"].join(",");
+    var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){return !e.closest(".hx")&&e.getBoundingClientRect().top>innerHeight*.9});
+    els.forEach(function(e){e.classList.add("nx-rv")});
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -6% 0px",threshold:.01});
+    els.forEach(function(e){io.observe(e)});
+  }
+}catch(e){}
+})();
