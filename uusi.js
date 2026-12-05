@@ -28,21 +28,23 @@ try{
   var hb=$(".hx-btns"),hl=$(".hx-btns .hx-link"),hin=$(".hx-in");if(hl)hb.insertBefore(box,hl);else if(hb&&hb.parentNode)hb.parentNode.insertBefore(box,hb.nextSibling);else if(hin)hin.insertBefore(box,hin.firstChild);
 }catch(e){}
 
-/* 2. Juokseva nauha */
+/* 2. Juokseva nauha: jokainen kohta = oma merkki + lyhyt teksti */
 try{
   var B=S.buffet||{},items=[],wk=now.dow===0||now.dow===6;
   var ITD=now.date==="2026-12-06"&&now.min<22*60,ITP=now.date<"2026-12-06";
-  if(ITD)items.push(["Hyvää itsenäisyyspäivää! Pizzabuffet tänään klo 12–19 · 13,90 €","index.html#varaa"]);
-  else{var b=wk?B.vkl:B.arki;if(b)items.push(["Pizzabuffet tänään klo "+b.aika+" · "+eur(b.pizza),"#lounas"])}
-  if(ITP)items.push(["Itsenäisyyspäivä su 6.12. · pizzabuffet klo 12–19 · 13,90 €","index.html#varaa"]);
-  var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza tänään: "+dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);
-  var ev=S.event;if(ev&&ev.on&&(!ev.until||now.date<=ev.until))items.push([(ev.title||"Pikkujoulut")+" · varaa pöytä","pikkujoulut.html"]);
-  items.push(["Tilaa netistä −20 % ensimmäisestä tilauksesta","tilaa.html"]);
-  items.push(["Kotiinkuljetus · 0 € yli 60 € tilauksiin","tilaa.html"]);
-  var one=items.map(function(x){return '<a href="'+x[1]+'">'+x[0].replace(/[<>&]/g,"")+"</a><em>✦</em>"}).join("");
+  var sh=function(t){return String(t||"").replace(/\.00/g,"")};
+  if(ITD)items.push(["Itsenäisyyspäivä","Pizzabuffet tänään klo 12–19 · 13,90 €","index.html#varaa"]);
+  else{var b=wk?B.vkl:B.arki;if(b)items.push(["Tänään","Pizzabuffet klo "+sh(b.aika)+" · "+eur(b.pizza),"#lounas"])}
+  if(ITP)items.push(["Su 6.12.","Itsenäisyyspäivän pizzabuffet 13,90 €","index.html#varaa"]);
+  var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza",dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);
+  if(now.date>="2026-12-01"&&now.date<="2026-12-31")items.push(["Joulukuun etu","Pääruuat −10 % nettitilauksissa","tilaa.html"]);
+  var ev=S.event;if(ev&&ev.on&&(!ev.until||now.date<=ev.until))items.push(["Pikkujoulut","20.11.–23.12. · varaa pöytä","#pikkujoulut"]);
+  items.push(["Ensitilaus","−20 % netistä","tilaa.html"]);
+  items.push(["Kotiinkuljetus","0 € yli 60 € tilauksiin","tilaa.html"]);
+  var cl=function(t){return String(t).replace(/[<>&"]/g,"")};
+  var one=items.map(function(x){return '<a href="'+x[2]+'"><i>'+cl(x[0])+'</i><span>'+cl(x[1])+'</span></a>'}).join("");
   var mq=$("#nxMq");if(mq){mq.innerHTML=one+one;
-    // pidä nopeus samana pituudesta riippumatta
-    requestAnimationFrame(function(){var w=mq.scrollWidth/2;mq.style.animationDuration=Math.max(25,w/70)+"s"});}
+    requestAnimationFrame(function(){var w=mq.scrollWidth/2;mq.style.animationDuration=Math.max(30,w/60)+"s"});}
 }catch(e){}
 
 /* 3. Päivän pizza */

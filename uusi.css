@@ -125,3 +125,23 @@ html,body{overflow-x:clip}
 .nx-xb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .nx-ol{border:1.5px solid rgba(255,255,255,.4)!important;background:transparent!important;color:#fff!important}
 @media(min-width:900px){.nx-xc{display:grid;grid-template-columns:1fr 1.4fr;gap:10px 40px;align-items:center;padding:32px 36px}.nx-xl{margin:0}.nx-xb{grid-column:1/-1}}
+
+/* Nauha: selkeät erilliset kohdat */
+.nx-mq{padding:11px 0}
+.nx-mqt a{display:inline-flex;align-items:center;gap:12px;padding:0 26px 0 0;margin-right:26px;border-right:2px solid rgba(21,16,10,.28);font:inherit}
+.nx-mqt a i{font:800 11px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;font-style:normal;background:#15100a;color:#f0c55e;padding:7px 11px;border-radius:999px;white-space:nowrap}
+.nx-mqt a span{font-family:Anton,Impact,sans-serif;font-size:21px;letter-spacing:.02em;text-transform:uppercase;color:#15100a;padding:0;white-space:nowrap}
+
+/* Tilaa suoraan meiltä: pienempi, kultainen tausta */
+.nx-order{padding:30px 0}
+.nx-ob{background:linear-gradient(135deg,#e8b64e 0%,#d6a640 45%,#b9862a 100%)!important;border:0!important;border-radius:22px;padding:22px 20px!important;color:#15100a;box-shadow:0 18px 50px rgba(214,166,64,.18),0 10px 30px rgba(0,0,0,.4)!important}
+.nx-ob .h-kick{color:#15100a!important;opacity:.75;margin-bottom:6px!important}
+.nx-ob .nx-big{color:#15100a!important;font-size:clamp(28px,6vw,40px)!important}
+.nx-og{gap:8px!important;margin:16px 0!important}
+.nx-og div{background:rgba(21,16,10,.1)!important;border:1px solid rgba(21,16,10,.16)!important;border-radius:14px!important;padding:12px 12px!important}
+.nx-og b{color:#15100a!important;font-size:clamp(24px,6vw,32px)!important}
+.nx-og span{color:#2b2015!important;font-weight:600;font-size:12.5px!important;margin-top:4px!important}
+.nx-ob2{gap:8px 18px!important}
+.nx-ob2 .btn{background:#15100a!important;color:#f0c55e!important;border:0!important}
+.nx-ob2 .lnk{color:#15100a!important;font-weight:700}
+@media(min-width:900px){.nx-ob{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:6px 34px;padding:26px 32px!important}.nx-ob .nx-oh{grid-row:1/3}.nx-og{margin:0!important}.nx-ob2{grid-column:2}}
