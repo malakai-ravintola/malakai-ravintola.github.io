@@ -80,47 +80,33 @@ try{
 
 /* 4. Talon suosikit */
 try{
-  var FAV=[["Mio Special","Pizza"],["Kebab ranskalaisilla","Kebab"],["Rullakebab","Rulla"],["Pekoniburgeri","Burgeri"],["Hotwings-ateria","Hot Wings"],["Iskender","Kebab"],["Rolex","Pizza"]];
+  var FAV=[["Malakai Special","Pizza"],["Kebab ranskalaisilla","Kebab"],["Rullakebab","Rulla"],["Pekoniburgeri","Burgeri"],["Hotwings-ateria","Hot Wings"],["Iskender","Kebab"],["Rolex","Pizza"]];
   var rail=$("#nxRail");
   if(rail)rail.innerHTML=FAV.map(function(f){var it=find(f[0]);if(!it||!IMG[f[0]])return "";
     return '<a class="nx-it" href="tilaa.html?ruoka='+encodeURIComponent(f[0])+'"><div class="pi"><img src="media/tilaa/t/'+IMG[f[0]]+'.webp?v=18" alt="'+f[0]+'" decoding="async" width="150" height="150"></div><small>'+f[1]+'</small><h3>'+f[0].replace("Hotwings-ateria","Hot wings -ateria")+'</h3><b>'+eur(it[2])+'</b></a>'}).join("");
 }catch(e){}
 
-/* 4b. Suosikit liikkuvat itsestään (sormella voi silti pyyhkäistä) */
+/* 4b. Suosikit liikkuvat itsestään: jokainen ruoka kerran, ensimmäisestä viimeiseen ja takaisin alkuun.
+   Sormella / hiirellä selatessa liike pysähtyy ja jatkuu 3 s kuluttua siitä kohdasta. */
 try{
-  var R=$("#nxRail"),RM=!matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(R&&R.children.length&&RM&&matchMedia("(min-width:900px)").matches){
-    /* Tietokone: ei toistoa – kulkee ensimmäisestä viimeiseen ja palaa alkuun */
-    var dPaused=false,dT,dWait=0,dPos=0,dLast=0,dVis=true;
-    R.addEventListener("mouseenter",function(){dPaused=true});R.addEventListener("mouseleave",function(){dPaused=false;dPos=R.scrollLeft});
-    if("IntersectionObserver" in window)new IntersectionObserver(function(e){dVis=e[0].isIntersecting}).observe(R);
-    var dStep=function(t){var dt=dLast?Math.min(50,t-dLast):16;dLast=t;var max=R.scrollWidth-R.clientWidth;
-      if(max>4&&!dPaused&&dVis){
-        if(dWait>0){dWait-=dt}
-        else if(dPos>=max){dWait=1800;R.scrollTo({left:0,behavior:"smooth"});dPos=-1}
-        else if(dPos<0){dPos=0;dWait=1500}
-        else{dPos=Math.min(max,dPos+dt*0.05);R.scrollLeft=dPos;if(dPos>=max)dWait=1500}
-      }
-      requestAnimationFrame(dStep)};
-    requestAnimationFrame(dStep);
-  }else if(R&&R.children.length&&RM){
-    R.innerHTML+=R.innerHTML;R.classList.add("auto");
-    [].forEach.call(R.querySelectorAll(".nx-it"),function(x,i){if(i>=R.children.length/2)x.setAttribute("aria-hidden","true")});
-    var nH=R.children.length/2,halfW=function(){return R.children[nH].offsetLeft-R.children[0].offsetLeft};
-    var touching=false,idleAt=0,pos=R.scrollLeft,last=0,vis=true,mine=0;
+  var R=$("#nxRail");
+  if(R&&R.children.length&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    var touching=false,hover=false,idleAt=0,pos=0,last=0,vis=true,mine=0,wait=1200,back=false,synced=false;
     var busy=function(){idleAt=performance.now()+3000};
     R.addEventListener("touchstart",function(){touching=true;busy()},{passive:true});
     R.addEventListener("touchmove",busy,{passive:true});
     R.addEventListener("touchend",function(){touching=false;busy()},{passive:true});
-    R.addEventListener("scroll",function(){if(performance.now()-mine>60)busy()},{passive:true});
+    R.addEventListener("mouseenter",function(){hover=true});R.addEventListener("mouseleave",function(){hover=false;busy()});
+    R.addEventListener("scroll",function(){if(!back&&performance.now()-mine>80)busy()},{passive:true});
     if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(R);
-    var resumed=true;
-    var step=function(t){var dt=last?Math.min(50,t-last):16;last=t;
-      if(touching||t<idleAt){resumed=false}
-      else if(vis){
-        if(!resumed){pos=R.scrollLeft;var h0=halfW();if(pos>=h0){pos-=h0;mine=t;R.scrollLeft=pos}resumed=true}
-        pos+=dt*0.04;var half=halfW();if(pos>=half)pos-=half;
-        var nl=Math.round(pos);if(nl!==R.scrollLeft){mine=t;R.scrollLeft=nl}
+    var step=function(t){var dt=last?Math.min(50,t-last):16;last=t;var max=R.scrollWidth-R.clientWidth;
+      if(touching||hover||t<idleAt){synced=false}
+      else if(vis&&max>4){
+        if(!synced){pos=R.scrollLeft;synced=true}
+        if(back){if(R.scrollLeft<=2){back=false;pos=0;wait=1500}}
+        else if(wait>0){wait-=dt}
+        else if(pos>=max-1){back=true;mine=t;R.scrollTo({left:0,behavior:"smooth"})}
+        else{pos=Math.min(max,pos+dt*0.045);var nl=Math.round(pos);if(nl!==R.scrollLeft){mine=t;R.scrollLeft=nl}if(pos>=max-1)wait=1500}
       }
       requestAnimationFrame(step)};
     requestAnimationFrame(step);

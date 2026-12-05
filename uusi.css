@@ -315,3 +315,4 @@ html,body{overflow-x:clip}
 .nx-it .pi{-webkit-tap-highlight-color:transparent;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .nx-it{-webkit-tap-highlight-color:transparent}
 .nx-rail{-webkit-overflow-scrolling:touch}
+.nx-rail{scroll-snap-type:none!important}.nx-it{scroll-snap-align:none!important}
