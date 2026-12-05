@@ -93,7 +93,7 @@ html,body{overflow-x:clip}
 /* Yhteystiedot yhdessä kortissa */
 .h-cgrid{grid-template-columns:1.25fr 1fr!important}
 @media(max-width:760px){.h-cgrid{grid-template-columns:1fr!important}}
-.nx-cc{padding:8px 10px!important;background:linear-gradient(135deg,#17120c,#0e0c0a);border-color:rgba(214,166,64,.28)!important}
+.nx-cc{padding:8px 10px!important}
 .nx-ci{display:flex;align-items:center;gap:16px;padding:16px 12px;color:#fff!important;text-decoration:none!important;border-radius:14px;transition:background .2s}
 .nx-ci+.nx-ci{border-top:1px solid rgba(255,255,255,.07)}
 .nx-ci:hover{background:rgba(214,166,64,.08)}
@@ -110,3 +110,18 @@ html,body{overflow-x:clip}
 /* Talon suosikit liikkuvat */
 .nx-rail.auto{scroll-snap-type:none}
 .nx-ci b.nx-em{font-size:clamp(.86rem,3.8vw,1.05rem);overflow-wrap:normal;white-space:nowrap}
+
+/* Pikkujoulut: pieni ja selkeä */
+.nx-xmas{padding:40px 0}
+.nx-xc{border:1px solid #262626;border-radius:20px;padding:26px 22px}
+.nx-xh .h-kick{color:#d6a640;margin-bottom:8px}
+.nx-xh h2{margin:0;font-size:clamp(28px,6vw,42px)!important;line-height:1.1}
+.nx-xl{list-style:none;margin:18px 0 22px;padding:0}
+.nx-xl li{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);font-size:15px;line-height:1.45}
+.nx-xl li:first-child{border-top:0}
+.nx-xl b{color:#d6a640;font-weight:700}
+.nx-xl span{color:#e9e3da}
+@media(max-width:480px){.nx-xl li{grid-template-columns:1fr;gap:2px}}
+.nx-xb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.nx-ol{border:1.5px solid rgba(255,255,255,.4)!important;background:transparent!important;color:#fff!important}
+@media(min-width:900px){.nx-xc{display:grid;grid-template-columns:1fr 1.4fr;gap:10px 40px;align-items:center;padding:32px 36px}.nx-xl{margin:0}.nx-xb{grid-column:1/-1}}
