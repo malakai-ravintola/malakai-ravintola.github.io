@@ -25,7 +25,7 @@ try{
     else{box.classList.add("cl");var nh=(S.hours||{})[DK[(now.dow+1)%7]];txt=nh&&nh[0]?"Suljettu · huomenna klo "+dot(nh[0]):"Suljettu nyt"}
   }else{box.classList.add("cl");txt="Suljettu tänään"}
   box.innerHTML='<i></i><span></span>';box.querySelector("span").textContent=txt;
-  var hin=$(".hx-in");if(hin)hin.insertBefore(box,hin.firstChild);
+  var hb=$(".hx-btns"),hl=$(".hx-btns .hx-link"),hin=$(".hx-in");if(hl)hb.insertBefore(box,hl);else if(hb&&hb.parentNode)hb.parentNode.insertBefore(box,hb.nextSibling);else if(hin)hin.insertBefore(box,hin.firstChild);
 }catch(e){}
 
 /* 2. Juokseva nauha */

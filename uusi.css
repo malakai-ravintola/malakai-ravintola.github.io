@@ -4,8 +4,9 @@ html,body{overflow-x:clip}
 .nx-big{line-height:1.02;font-size:clamp(34px,7vw,58px)!important;margin:0}
 
 /* Auki / suljettu */
-.nx-live{display:inline-flex;align-items:center;gap:9px;padding:8px 15px;border-radius:999px;background:rgba(11,9,7,.62);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 13px/1.2 Inter,sans-serif;color:#fff;margin:0 auto 18px}
+.nx-live{display:inline-flex;align-items:center;gap:9px;padding:8px 15px;border-radius:999px;background:rgba(11,9,7,.62);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 13px/1.2 Inter,sans-serif;color:#fff;margin:16px auto 6px}
 .nx-live i{width:8px;height:8px;border-radius:50%;background:#3ccf6e;flex:none;animation:nxp 2s infinite}
+.hx-btns .nx-live{align-self:center;margin:4px auto 2px}
 .nx-live.cl i{background:#e0464f;animation:none}
 @keyframes nxp{0%{box-shadow:0 0 0 0 rgba(60,207,110,.6)}70%{box-shadow:0 0 0 9px rgba(60,207,110,0)}100%{box-shadow:0 0 0 0 rgba(60,207,110,0)}}
 
