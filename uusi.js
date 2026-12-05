@@ -47,18 +47,23 @@ try{
     requestAnimationFrame(function(){var w=mq.scrollWidth/2;mq.style.animationDuration=Math.max(30,w/60)+"s"});}
 }catch(e){}
 
-/* 3. Päivän pizza */
+/* 3. Päivän pizza: alkuperäinen ulkoasu, paremmat kuvat, pyörii ja vaihtuu päivää painamalla */
 try{
-  var dImg=$("#nxDI"),daysEl=$("#nxDays");
-  var show=function(k){var d=(S.daily||{})[k];if(!d)return;var it=find(d.name);
-    $("#nxDL").textContent="Päivän pizza · "+(k===dk?"tänään":DN[k]);
-    $("#nxDN").textContent=d.name;$("#nxDD").textContent=it?it[1]:"";
-    var src=IMG[d.name]?"media/tilaa/"+IMG[d.name]+".webp?v=18":d.img;
-    dImg.style.opacity=0;var im=new Image();im.onload=im.onerror=function(){dImg.src=src;dImg.alt=d.name+"-pizza";dImg.style.opacity=1};im.src=src;
-    [].forEach.call(daysEl.querySelectorAll("button"),function(x){x.classList.toggle("on",x.dataset.k===k)});
+  var wkEl=$("#week"),tdImg=$("#tdImg"),SH={ma:"Ma",ti:"Ti",ke:"Ke",to:"To",pe:"Pe",la:"La",su:"Su"};
+  var src=function(n,d,t){return IMG[n]?"media/tilaa/"+(t?"t/":"")+IMG[n]+".webp?v=18":d.img};
+  var show=function(k,first){var d=(S.daily||{})[k];if(!d)return;var it=find(d.name);
+    $("#tdLbl").textContent=k===dk?"Tänään · "+DN[k].charAt(0).toUpperCase()+DN[k].slice(1):DN[k].charAt(0).toUpperCase()+DN[k].slice(1);
+    $("#tdName").textContent=d.name;$("#tdDesc").textContent=it?it[1]:"";
+    var u=src(d.name,d,false);
+    if(first){tdImg.src=u}else{tdImg.classList.remove("nx-pop");var im=new Image();im.onload=im.onerror=function(){tdImg.src=u;void tdImg.offsetWidth;tdImg.classList.add("nx-pop")};im.src=u}
+    tdImg.alt=d.name+"-pizza";
+    [].forEach.call(wkEl.querySelectorAll(".day"),function(x){x.classList.toggle("now",x.dataset.k===k)});
   };
-  if(daysEl){daysEl.innerHTML=ORD.map(function(k){return '<button type="button" data-k="'+k+'">'+(k===dk?"Tänään":k)+"</button>"}).join("");
-    daysEl.addEventListener("click",function(e){var x=e.target.closest("button");if(x)show(x.dataset.k)});show(dk);}
+  if(wkEl&&tdImg){
+    wkEl.innerHTML=ORD.map(function(k){var d=(S.daily||{})[k]||{};return '<button type="button" class="day" data-k="'+k+'"><img alt="" width="64" height="64" loading="lazy" src="'+src(d.name,d,true)+'"><small>'+(k===dk?"Tänään":SH[k])+'</small><b>'+(d.name||"")+'</b></button>'}).join("");
+    wkEl.addEventListener("click",function(e){var x=e.target.closest(".day");if(x){show(x.dataset.k);var t=$(".h-daily .today");if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({behavior:"smooth",block:"start"})}});
+    show(dk,true);
+  }
 }catch(e){}
 
 /* 4. Talon suosikit */
@@ -96,7 +101,7 @@ try{
 }catch(e){}
 
 /* 6. Pyörivä pizza + esiintulo vierittäessä */
-var spin=$(".nx-spin"),tk=false;
+var spin=$("#tdImg"),tk=false;
 if(spin&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
   var rot=function(){var r=spin.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)spin.style.transform="rotate("+((r.top-innerHeight/2)*-.12).toFixed(1)+"deg)";tk=false};
   addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(rot)}},{passive:true});rot();
