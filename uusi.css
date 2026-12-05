@@ -75,3 +75,21 @@ html,body{overflow-x:clip}
 .nx-rv{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
 .nx-rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.nx-mqt,.nx-live i{animation:none}.nx-rv{opacity:1;transform:none;transition:none}.nx-spin{transform:none!important}}
+
+/* Yläosa: väljempi ja selkeämpi järjestys */
+.hx .hx-in{padding-top:130px;padding-bottom:70px}
+.hx .hx-kick{font-size:11px;letter-spacing:.24em;margin:0 0 16px;gap:12px;text-align:center}
+.hx .hx-kick:before,.hx .hx-kick:after{width:22px}
+.hx .hx-h{margin:0 0 30px}
+.hx .hx-h em{margin-top:2px}
+.hx .hx-btns{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;width:min(460px,100%)}
+.hx .hx-btns .btn{flex:1 1 0;width:auto;min-width:0;border-radius:999px;letter-spacing:.08em;font-size:.82rem;padding:15px 12px;white-space:nowrap}
+.hx .hx-btns .nx-live{flex:0 0 100%;max-width:max-content;margin:12px auto 0}
+.hx .hx-btns .hx-link{display:none}
+.hx .hx-rate{margin-top:14px;font-size:.92rem}
+@media(max-width:760px){.hx .hx-nav{display:none}}
+.hx .hx-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(460px,100%)}
+.hx .hx-btns .btn{width:100%;padding:16px 8px;font-size:.8rem}
+.hx .hx-btns .nx-live{grid-column:1/-1;justify-self:center;max-width:none;margin:14px 0 0}
+@media(max-width:420px){.hx .hx-kick{font-size:10px;letter-spacing:.16em;gap:8px}.hx .hx-kick:before,.hx .hx-kick:after{width:14px}}
+@media(max-width:420px){.hx .hx-kick{white-space:nowrap;font-size:clamp(9px,2.7vw,11px);letter-spacing:.14em}.hx .hx-kick:before,.hx .hx-kick:after{display:none}}
