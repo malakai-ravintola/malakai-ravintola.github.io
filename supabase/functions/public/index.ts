@@ -423,6 +423,29 @@ async function saveCustomer(o: any) {
   if (!c) row.first_order = now;
   await db.from("customers").upsert(row, { onConflict: "email" });
 }
+const KIITOS = { eur: 2, days: 7 };
+async function reviewMail(o: any, exp: Date | null, test = false) {
+  const fn = String(o.name || "").split(" ")[0] || "Hei", ce = eur(KIITOS.eur), until = exp ? fdt(exp) : "", em = String(o.email).toLowerCase();
+  const cpTxt = exp ? `\n\n🎁 KIITOKSEKSI −${ce} KUPONKI\nTilaa uudelleen ${until} mennessä, niin saat ${ce} alennusta seuraavasta nettitilauksestasi. Kuponki on jo omalla tililläsi – kirjaudu tai luo tili samalla sähköpostilla (${em}) ja valitse kuponki ostoskorissa.\n\n👉 Tilaa uudelleen: ${SITE}/tilaa.html` : "";
+  const cpHtml = exp ? `<div style="margin:22px 0 6px;border:2px dashed #E3A51C;border-radius:14px;padding:18px 16px;text-align:center;background:#FFF9EA">
+      <div style="font:800 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#9A6A00">KIITOKSEKSI SINULLE</div>
+      <div style="font:900 44px/1.1 Arial,Helvetica,sans-serif;color:#B3121B;margin:6px 0">−${ce}</div>
+      <div style="font:700 15px/1.4 Arial,Helvetica,sans-serif;color:#2B2118">seuraavasta nettitilauksestasi</div>
+      <div style="font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660;margin-top:6px">Voimassa ${until} asti. Kuponki on jo omalla tililläsi – kirjaudu tai luo tili sähköpostilla <b>${E.esc(em)}</b> ja valitse kuponki ostoskorissa.</div></div>` + E.btn(`${SITE}/tilaa.html`, "Tilaa uudelleen") : "";
+  await mail(o.email, (test ? "[TESTI] " : "") + `Miten onnistuimme, ${fn}? ⭐` + (exp ? ` + ${ce} kuponki` : ""),
+    `Hei ${fn}!\n\nKiitos, että tilasit Malakaista! Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui.\n\n` +
+    `Olemme pieni paikallinen ravintola Sääksjärvellä, ja jokainen arvio auttaa meitä todella paljon. Kertoisitko kokemuksestasi Googlessa? Se vie alle minuutin:\n\n` +
+    `👉 Anna arvio: ${REVIEW}` + cpTxt + `\n\n` +
+    `Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin. Luemme jokaisen palautteen itse ja korjaamme asian.\n\n` +
+    `Tervetuloa uudelleen – nähdään pian!\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000\n${SITE}\n\n` +
+    `(Tilaus #${o.no}. Et halua palautepyyntöjä jatkossa? Vastaa tähän viestiin sanalla "ei kiitos".)`, undefined,
+    E.shell({ pre: exp ? `Kertoisitko kokemuksestasi? Ja kiitokseksi ${ce} kuponki seuraavaan tilaukseen.` : "Kertoisitko kokemuksestasi? Se vie alle minuutin.", tag: "Kiitos tilauksesta", title: `Miten onnistuimme, ${E.esc(fn)}?`,
+      body: E.p(`Kiitos, että tilasit Malakaista! Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui.`) +
+        E.p("Olemme pieni paikallinen ravintola Sääksjärvellä, ja jokainen arvio auttaa meitä todella paljon. Kertoisitko kokemuksestasi Googlessa? Se vie alle minuutin.") +
+        `<div style="font-size:30px;letter-spacing:6px;color:#E3A51C;padding:4px 0 14px">★★★★★</div>` + E.btn(REVIEW, "Anna arvio Googlessa") + cpHtml +
+        `<p style="margin:18px 0 0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.</p>`,
+      foot: `<p style="margin:0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Tilaus #${o.no}. Et halua palautepyyntöjä? Vastaa tähän viestiin sanalla "ei kiitos".</p>` }));
+}
 async function sendReviews() {
   const since = new Date(Date.now() - 30 * 60e3).toISOString(), old = new Date(Date.now() - 24 * 3600e3).toISOString();
   const { data } = await db.from("orders").select("id,no,name,email,kind").eq("status", "luovutettu").is("review_sent_at", null).lte("done_at", since).gte("done_at", old).limit(20);
@@ -431,21 +454,11 @@ async function sendReviews() {
     await db.from("orders").update({ review_sent_at: new Date().toISOString() }).eq("id", o.id);
     const { data: c } = await db.from("customers").select("review_mail").eq("email", o.email).maybeSingle();
     if (c && c.review_mail === false) continue;
-    const fn = String(o.name || "").split(" ")[0];
     try {
-      await mail(o.email, `Miten onnistuimme, ${fn}? ⭐`,
-        `Hei ${fn}!\n\nKiitos, että tilasit Malakaista! Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui.\n\n` +
-        `Olemme pieni paikallinen ravintola Sääksjärvellä, ja jokainen arvio auttaa meitä todella paljon. Kertoisitko kokemuksestasi Googlessa? Se vie alle minuutin:\n\n` +
-        `👉 Anna arvio: ${REVIEW}\n\n` +
-        `Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin. Luemme jokaisen palautteen itse ja korjaamme asian.\n\n` +
-        `Tervetuloa uudelleen – nähdään pian!\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000\n${SITE}\n\n` +
-        `(Tilaus #${o.no}. Et halua palautepyyntöjä jatkossa? Vastaa tähän viestiin sanalla "ei kiitos".)`, undefined,
-        E.shell({ pre: "Kertoisitko kokemuksestasi? Se vie alle minuutin.", tag: "Kiitos tilauksesta", title: `Miten onnistuimme, ${E.esc(fn)}?`,
-          body: E.p(`Kiitos, että tilasit Malakaista! Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui.`) +
-            E.p("Olemme pieni paikallinen ravintola Sääksjärvellä, ja jokainen arvio auttaa meitä todella paljon. Kertoisitko kokemuksestasi Googlessa? Se vie alle minuutin.") +
-            `<div style="font-size:30px;letter-spacing:6px;color:#E3A51C;padding:4px 0 14px">★★★★★</div>` + E.btn(REVIEW, "Anna arvio Googlessa") +
-            `<p style="margin:18px 0 0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.</p>`,
-          foot: `<p style="margin:0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Tilaus #${o.no}. Et halua palautepyyntöjä? Vastaa tähän viestiin sanalla "ei kiitos".</p>` }));
+      // Kiitoskuponki: −2 € seuraavaan nettitilaukseen, voimassa 7 päivää
+      const exp = new Date(Date.now() + KIITOS.days * 864e5);
+      const { error: ce } = await db.from("bonus_coupons").insert({ email: String(o.email).toLowerCase(), round: -1, tier: (Math.floor(Date.now() / 1000) + n * 7 + 3) % 2000000000, eur: KIITOS.eur, kind: "kiitos", note: `Kiitos tilauksesta #${o.no}`, expires_at: exp.toISOString(), mailed_at: new Date().toISOString() });
+      await reviewMail(o, ce ? null : exp);
       n++;
     } catch (_e) { /* yritetään seuraavaa */ }
   }
@@ -591,6 +604,7 @@ async function placeOrder(b: any) {
       if (k.kind === "kaveri") lbl = `Kaverikuponki −${ce} €`;
       if (k.kind === "palaa") lbl = `Paluukuponki −${ce} €`;
       if (k.kind === "lahja") lbl = `Lahjakorttibonus −${ce} €`;
+      if (k.kind === "kiitos") lbl = `Kiitoskuponki −${ce} €`;
     }
     CP = { id: k.id, eur: ce };
     o.discount = r2(o.discount + ce); o.discount_note = [o.discount_note, lbl].filter(Boolean).join(" + ");
@@ -763,6 +777,12 @@ Deno.serve(async (req) => {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
       if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
       return j({ sent: await couponMails() });
+    }
+    if (b.action === "review_test") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      await reviewMail({ no: 1234, name: "Zahra", email: OWNER_EMAIL, kind: "nouto" }, new Date(Date.now() + KIITOS.days * 864e5), true);
+      return j({ ok: true, to: OWNER_EMAIL });
     }
     if (b.action === "reviews") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();

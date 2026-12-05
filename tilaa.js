@@ -203,7 +203,7 @@ const formEmail=()=>{const f=$("#odForm");return f?f.elements.e.value.trim().toL
 const hasDrink=()=>cart.some(x=>/^Juoma 0,33/.test(x.n));
 const cpVal=(c,t0)=>c.kind==="juoma"?Math.min(c.eur,Math.max(0,t0)):c.eur;
 const cpOk=(c,t0)=>c.kind==="juoma"?hasDrink():t0>=c.eur*(bRules().minMul||2);
-const cpName=c=>c.kind==="juoma"?"Synttärijuoma 0,33 l":c.kind==="kaveri"?"Kaverikuponki":c.kind==="palaa"?"Paluukuponki":c.kind==="lahja"?"Lahjakorttibonus":"Bonuskuponki";
+const cpName=c=>c.kind==="juoma"?"Synttärijuoma 0,33 l":c.kind==="kaveri"?"Kaverikuponki":c.kind==="palaa"?"Paluukuponki":c.kind==="lahja"?"Lahjakorttibonus":c.kind==="kiitos"?"Kiitoskuponki":"Bonuskuponki";
 function rwOk(r,t0){return !!r&&BON.cps.some(c=>c.id===r.id)&&formEmail()===BON.email&&cpOk(r,t0)}
 // ---------- Kaverikutsu (?ref=KOODI)
 (async()=>{try{const q=new URLSearchParams(location.search).get("ref");if(q)ls.set("mk_ref",{c:q.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12),t:Date.now()});
