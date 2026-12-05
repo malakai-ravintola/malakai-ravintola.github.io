@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Malakai Ravintola – uusi etusivu (demo)</title>
+<meta name="theme-color" content="#0b0907">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css?v=3">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="tb" id="tb">
+  <a class="logo" href="demo.html" aria-label="Malakai Ravintola"><b>Malakai</b><i>RAVINTOLA</i></a>
+  <nav class="tn" aria-label="Päävalikko">
+    <a href="#lounas">Lounas</a><a href="#suosikit">Ruokalista</a><a href="#paivan">Päivän pizza</a><a href="#meista">Meistä</a><a href="#yhteys">Yhteystiedot</a>
+  </nav>
+  <div class="tr">
+    <a class="ico" href="tili.html" aria-label="Oma tili"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="4.2"/><path d="M4 20.5c1.4-3.6 4.4-5.4 8-5.4s6.6 1.8 8 5.4"/></svg></a>
+    <a class="pill" href="tilaa.html">Tilaa</a>
+  </div>
+</header>
+
+<main>
+<!-- 1. HERO -->
+<section class="hero">
+  <video class="hv" src="media/uuni.mp4" poster="media/kuvat/hero-levea.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+  <div class="hshade"></div>
+  <div class="hin">
+    <p class="live" id="live"><span class="dot"></span><span id="liveT">Auki tänään</span></p>
+    <p class="kick">Sääksjärvi · Lempäälä</p>
+    <h1><span class="a">Pizzaa uunista</span><em>suoraan pöytään</em></h1>
+    <p class="lead">Pizzabuffet joka päivä, kebabit, burgerit ja siivet – syö paikan päällä, nouda tai tilaa kotiin.</p>
+    <div class="hb"><a class="btn gold" href="tilaa.html">Tilaa netistä</a><a class="btn ghost" href="index.html#varaa">Varaa pöytä</a></div>
+    <a class="rate" href="https://www.google.com/search?q=Malakai+Ravintola+Lemp%C3%A4%C3%A4l%C3%A4" target="_blank" rel="noopener"><span class="st">★★★★★</span><b>4,7</b> Google · 230 arvostelua</a>
+  </div>
+  <a class="scroll" href="#lounas" aria-label="Vieritä alas"><span></span></a>
+</section>
+
+<!-- 2. MARQUEE -->
+<div class="mq" aria-hidden="true"><div class="mqt" id="mqt"></div></div>
+
+<!-- 3. LOUNAS -->
+<section class="sec lounas" id="lounas">
+  <div class="w">
+    <p class="k">Lounas & buffet</p>
+    <h2 class="h2"><span class="a">Pizzabuffet</span><em>joka päivä</em></h2>
+    <div class="tix">
+      <article class="tk">
+        <div class="tkimg" style="background-image:url(media/kuvat/buffet-pizzarivi.jpg)"></div>
+        <div class="tkb"><p class="tkd">Maanantai–perjantai</p><p class="tkt" data-t="arki">10.30–15.00</p><p class="tkp" data-p="arki">13,70 €</p><p class="tks">Salaattibuffet <span data-s="arki">9,90 €</span></p></div>
+      </article>
+      <article class="tk">
+        <div class="tkimg" style="background-image:url(media/kuvat/buffet-pizzat-kebab.jpg)"></div>
+        <div class="tkb"><p class="tkd">Lauantai–sunnuntai</p><p class="tkt" data-t="vkl">13.00–18.00</p><p class="tkp" data-p="vkl">14,90 €</p><p class="tks">Salaattibuffet <span data-s="vkl">10,90 €</span></p></div>
+      </article>
+    </div>
+    <p class="kids" id="kids">Lapset 3–6 v 7,90 € · 7–10 v 9,90 € · alle 3 v maksutta</p>
+    <p class="pay">Käy lounassetelinä <span>ePassi</span><span>Edenred</span></p>
+  </div>
+</section>
+
+<!-- 4. PUNAINEN SUOSIKIT -->
+<section class="red" id="suosikit">
+  <div class="w">
+    <p class="k lt">Talon suosikit</p>
+    <h2 class="h2 lt"><span class="a">Uunista tänään</span><em>valitse omasi</em></h2>
+  </div>
+  <div class="rail" id="rail"></div>
+  <div class="w rfoot"><a class="btn dark" href="tilaa.html">Koko ruokalista</a><span>Pizzat alk. 11,50 € · perhepizza 24 €</span></div>
+</section>
+
+<!-- 5. PÄIVÄN PIZZA -->
+<section class="sec day" id="paivan">
+  <div class="w dw">
+    <div class="dtx">
+      <p class="k">Päivän pizza · <span id="dName">tänään</span></p>
+      <h2 class="h2"><span class="a" id="dPizza">Julia</span><em id="dDesc">Katkarapu, kinkku, ananas, aurajuusto</em></h2>
+      <div class="dprice"><b id="dPrice">9,90 €</b><span>joka päivä eri pizza,<br>aina sama hinta</span></div>
+      <div class="days" id="days"></div>
+    </div>
+    <div class="dimg"><div class="spin"><img id="dImg" src="media/pizza-la.webp" alt="" loading="lazy"></div></div>
+  </div>
+</section>
+
+<!-- 6. EDUT -->
+<section class="sec perks">
+  <div class="w">
+    <p class="k">Oma nettitilaus</p>
+    <h2 class="h2"><span class="a">Tilaa suoraan meiltä</span><em>edut vain täällä</em></h2>
+    <div class="pg">
+      <div><b>−20 %</b><span>ensimmäisestä tilauksesta</span></div>
+      <div><b>0 €</b><span>palvelumaksu</span></div>
+      <div><b>1 € = 1 p</b><span>bonuspisteitä joka tilauksesta</span></div>
+      <div><b>0 €</b><span>kuljetus yli 60 € tilauksiin</span></div>
+    </div>
+    <div class="pfoot"><a class="btn gold" href="tilaa.html">Tilaa netistä</a><a class="tl" href="lahjakortti.html">Lahjakortit 20–500 € →</a></div>
+  </div>
+</section>
+
+<!-- 7. ARVOSTELU -->
+<section class="sec quote" id="arvostelut">
+  <div class="w">
+    <p class="qs">★★★★★</p>
+    <blockquote id="qt">”Pitsoissa ohut pohja ja hyvä maku! Erityismaininta herkullisista siivistä ja kebabista!”</blockquote>
+    <p class="qc" id="qc">Salla L. · Google</p>
+    <p class="qn"><b>4,7</b> / 5 · 230 arvostelua Googlessa · <a href="https://search.google.com/local/writereview?placeid=ChIJ-5aOe3_fjkYRQ_Anq7PATkc" target="_blank" rel="noopener">Jätä arvostelu →</a></p>
+  </div>
+</section>
+
+<!-- 8. MEISTÄ -->
+<section class="about" id="meista">
+  <div class="aimg" style="background-image:url(media/kuvat/ravintola-sali.jpg)"></div>
+  <div class="atx">
+    <p class="k">Meistä</p>
+    <h2 class="h2"><span class="a">Avattiin 2025</span><em>Sääksjärvelle</em></h2>
+    <p>Teemme pizzat, kebabit, burgerit ja siivet tuoreista raaka-aineista – syötäväksi paikan päällä, noudettavaksi tai kotiin tilattavaksi. Pikkujoulut ja isommat porukat järjestyvät, kun soitat.</p>
+    <div class="nums"><div><b>70+</b><span>annosta</span></div><div><b>4,7★</b><span>Google</span></div><div><b>7</b><span>päivää viikossa</span></div></div>
+  </div>
+</section>
+
+<!-- 9. YHTEYS -->
+<section class="sec contact" id="yhteys">
+  <div class="w cw">
+    <div>
+      <p class="k">Tervetuloa</p>
+      <h2 class="h2"><span class="a">Tampereentie 414</span><em>33880 Lempäälä</em></h2>
+      <div class="cb"><a class="btn gold" href="tel:+358453537000">Soita 045 353 7000</a><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Malakai+Ravintola+Tampereentie+414+Lemp%C3%A4%C3%A4l%C3%A4" target="_blank" rel="noopener">Reittiohjeet</a></div>
+    </div>
+    <div class="hrs" id="hrs"></div>
+  </div>
+</section>
+</main>
+
+<footer class="ft">
+  <div class="logo big"><b>Malakai</b><i>RAVINTOLA</i><s>— EST. 2025 —</s></div>
+  <p>malakairavintola.fi · 045 353 7000 · Tampereentie 414, Lempäälä</p>
+  <p class="fl"><a href="tietosuoja.html">Tietosuoja</a> · <a href="kayttoehdot.html">Ehdot</a> · <a href="index.html">Nykyinen etusivu</a></p>
+</footer>
+
+<nav class="mb" aria-label="Pikavalinnat"><a class="btn gold" href="tilaa.html">Tilaa netistä</a><a class="btn ghost" href="index.html#varaa">Varaa pöytä</a></nav>
+
+<script src="data.js"></script>
+<script src="demo.js?v=1"></script>
+</body></html>
