@@ -67,6 +67,26 @@ try{
     return '<a class="nx-it" href="tilaa.html"><div class="pi"><img src="media/tilaa/t/'+IMG[f[0]]+'.webp?v=18" alt="'+f[0]+'" loading="lazy" width="150" height="150"></div><small>'+f[1]+'</small><h3>'+f[0].replace("Hotwings-ateria","Hot wings -ateria")+'</h3><b>'+eur(it[2])+'</b></a>'}).join("");
 }catch(e){}
 
+/* 4b. Suosikit liikkuvat itsestään (sormella voi silti pyyhkäistä) */
+try{
+  var R=$("#nxRail");
+  if(R&&R.children.length&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    R.innerHTML+=R.innerHTML;R.classList.add("auto");
+    [].forEach.call(R.querySelectorAll(".nx-it"),function(x,i){if(i>=R.children.length/2)x.setAttribute("aria-hidden","true")});
+    var nH=R.children.length/2,halfW=function(){return R.children[nH].offsetLeft-R.children[0].offsetLeft};
+    var paused=false,resumeT,pos=R.scrollLeft,last=0,vis=true;
+    var hold=function(){paused=true;clearTimeout(resumeT)},rel=function(){clearTimeout(resumeT);resumeT=setTimeout(function(){pos=R.scrollLeft;paused=false},2500)};
+    R.addEventListener("touchstart",hold,{passive:true});R.addEventListener("touchend",rel,{passive:true});
+    R.addEventListener("mouseenter",hold);R.addEventListener("mouseleave",rel);
+    if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(R);
+    var step=function(t){var dt=last?Math.min(50,t-last):16;last=t;
+      if(!paused&&vis){pos+=dt*0.045;var half=halfW();if(pos>=half)pos-=half;R.scrollLeft=pos}
+      else if(paused){pos=R.scrollLeft;var h2=halfW();if(pos>=h2){pos-=h2;R.scrollLeft=pos}}
+      requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }
+}catch(e){}
+
 /* 5. Arvostelut vaihtuvat */
 try{
   var Q=[["”Pitsoissa ohut pohja ja hyvä maku! Erityismaininta herkullisista siivistä ja kebabista!”","Salla L. · Google"],["”Hyvä oli pizza ja siisti paikka kaikinpuolin.”","Jarkko L. · Google"]],qi=0,bq=$("#nxQ");

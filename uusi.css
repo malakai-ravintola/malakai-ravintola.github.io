@@ -93,3 +93,24 @@ html,body{overflow-x:clip}
 .hx .hx-btns .nx-live{grid-column:1/-1;justify-self:center;max-width:none;margin:14px 0 0}
 @media(max-width:420px){.hx .hx-kick{font-size:10px;letter-spacing:.16em;gap:8px}.hx .hx-kick:before,.hx .hx-kick:after{width:14px}}
 @media(max-width:420px){.hx .hx-kick{white-space:nowrap;font-size:clamp(9px,2.7vw,11px);letter-spacing:.14em}.hx .hx-kick:before,.hx .hx-kick:after{display:none}}
+
+/* Yhteystiedot yhdessä kortissa */
+.h-cgrid{grid-template-columns:1.25fr 1fr!important}
+@media(max-width:760px){.h-cgrid{grid-template-columns:1fr!important}}
+.nx-cc{padding:8px 10px!important;background:linear-gradient(135deg,#17120c,#0e0c0a);border-color:rgba(214,166,64,.28)!important}
+.nx-ci{display:flex;align-items:center;gap:16px;padding:16px 12px;color:#fff!important;text-decoration:none!important;border-radius:14px;transition:background .2s}
+.nx-ci+.nx-ci{border-top:1px solid rgba(255,255,255,.07)}
+.nx-ci:hover{background:rgba(214,166,64,.08)}
+.nx-cic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(214,166,64,.14);border:1px solid rgba(214,166,64,.35)}
+.nx-cic svg{width:21px;height:21px;fill:none;stroke:#d6a640;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nx-ci>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
+.nx-ci small{font:700 10.5px Inter,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase;color:#a39b90!important;margin:0 0 3px!important}
+.nx-ci b{font-size:1.05rem;font-weight:700;overflow-wrap:anywhere;line-height:1.3}
+.nx-ci em{font-style:normal;color:#cfc7bb;font-size:.92rem}
+.nx-ci i{font-style:normal;color:#d6a640;font-size:1.1rem}
+.h-cbox-hrs .hrs td{border-bottom:0!important;padding:8px 0!important}
+.h-cbox-hrs .hrs tr+tr td{border-top:1px solid rgba(255,255,255,.06)}
+
+/* Talon suosikit liikkuvat */
+.nx-rail.auto{scroll-snap-type:none}
+.nx-ci b.nx-em{font-size:clamp(.86rem,3.8vw,1.05rem);overflow-wrap:normal;white-space:nowrap}
