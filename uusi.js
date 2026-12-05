@@ -28,16 +28,26 @@ try{
   var hb=$(".hx-btns"),hl=$(".hx-btns .hx-link"),hin=$(".hx-in");if(hl)hb.insertBefore(box,hl);else if(hb&&hb.parentNode)hb.parentNode.insertBefore(box,hb.nextSibling);else if(hin)hin.insertBefore(box,hin.firstChild);
 }catch(e){}
 
-/* 1b. Pyöreä tarjousmerkki yläosaan */
+/* 1b. Pyöreä tarjousmerkki yläosaan: vuorottelee −20 %, −10 % (joulukuu) ja lahjakortit (24.12. asti) */
 try{
   var hero=$(".hx");
   if(hero){
-    var dec=now.date>="2026-12-01"&&now.date<="2026-12-31";
-    var bd=document.createElement("a");bd.className="nx-badge";bd.href="tilaa.html";bd.setAttribute("aria-label","Tilaa netistä: −20 % ensimmäisestä tilauksesta"+(dec?", joulukuussa pääruuat −10 %":""));
+    var dec=now.date>="2026-12-01"&&now.date<="2026-12-31",xm=now.date<="2026-12-24";
+    var F=[{b:"−20 %",s:"ensi-<br>tilauksesta",h:"tilaa.html",l:"−20 % ensimmäisestä nettitilauksesta"}];
+    if(dec)F.push({b:"−10 %",s:"joulukuun<br>etu",h:"tilaa.html",l:"Joulukuussa pääruuat −10 % nettitilauksissa"});
+    if(xm)F.push({b:'<span class="gc">Lahja-<br>kortti</span>',s:"joulu-<br>lahjaksi",h:"lahjakortti.html",l:"Lahjakortit joululahjaksi 20–500 €"});
+    var face=function(f){return '<b>'+f.b+'</b><small>'+f.s+'</small>'};
+    var bd=document.createElement("a");bd.className="nx-badge";bd.href=F[0].h;bd.setAttribute("aria-label",F[0].l);
     bd.innerHTML='<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="nxC" d="M50,50 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"/></defs><text><textPath href="#nxC" textLength="268" lengthAdjust="spacing">Tilaa netistä ✦ Tilaa netistä ✦ </textPath></text></svg>'
-      +'<span class="core"><span class="face a"><b>−20 %</b><small>ensi-<br>tilauksesta</small></span>'+(dec?'<span class="face b"><b>−10 %</b><small>joulukuun<br>etu</small></span>':'')+'</span>';
+      +'<span class="core"><span class="face a">'+face(F[0])+'</span><span class="face b">'+(F[1]?face(F[1]):"")+'</span></span>';
     var hb2=$(".hx-btns"),hin2=$(".hx-in");if(hb2){var ref=hb2.querySelector(".btn.r");hb2.insertBefore(bd,ref?ref.nextSibling:null);hb2.classList.add("nx-hb")}else if(hin2)hin2.insertBefore(bd,hin2.firstChild);else hero.appendChild(bd);
-    if(dec&&!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(function(){bd.classList.toggle("flip")},3200);
+    if(F.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      var fi=0,fa=bd.querySelector(".face.a"),fb=bd.querySelector(".face.b"),txt=bd.querySelector("textPath");
+      setInterval(function(){fi=(fi+1)%F.length;var f=F[fi],back=!bd.classList.contains("flip");
+        (back?fb:fa).innerHTML=face(f);bd.classList.toggle("flip");bd.href=f.h;bd.setAttribute("aria-label",f.l);
+        if(txt)txt.textContent=f.h==="lahjakortti.html"?"Lahjakortit ✦ Lahjakortit ✦ ":"Tilaa netistä ✦ Tilaa netistä ✦ ";
+      },3200);
+    }
   }
 }catch(e){}
 
@@ -51,6 +61,7 @@ try{
   if(ITP)items.push(["Su 6.12.","Itsenäisyyspäivän pizzabuffet 13,90 €","index.html#varaa"]);
   var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza",dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);
   if(now.date>="2026-12-01"&&now.date<="2026-12-31")items.push(["Joulukuun etu","Pääruuat −10 % nettitilauksissa","tilaa.html"]);
+  if(now.date<="2026-12-24")items.push(["Joululahjaksi","Lahjakortit 20–500 € · heti sähköpostiin","lahjakortti.html"]);
   items.push(["Ensitilaus","−20 % netistä","tilaa.html"]);
   items.push(["Kotiinkuljetus","0 € yli 60 € tilauksiin","tilaa.html"]);
   var cl=function(t){return String(t).replace(/[<>&"]/g,"")};
