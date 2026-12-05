@@ -8,7 +8,7 @@ const today=new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date());
 const dk=["su","ma","ti","ke","to","pe","la"][new Date(today+"T12:00:00").getDay()];
 const DN={ma:"Ma",ti:"Ti",ke:"Ke",to:"To",pe:"Pe",la:"La",su:"Su"};
 const pd=d=>d?(+d.slice(8))+"."+(+d.slice(5,7))+".":"";
-const IMG={"Tropicana":"tropicana-uusi","Kebab Pizza":"kebab","Mexicana":"mexicana","Americano":"americano","Mamma Mia":"mammamia","Julia":"julia-uusi","Pekoniburgeri":"pekoniburgeri","Kana-pesto":"kana-pesto-uusi","Chicken Hawai":"chicken-hawai","Pekoni kebabrulla":"rulla-pekoni-aura","Aurarulla":"rulla-pekoni-aura","Kanarulla":"rulla-pekoni-aura","Opera Special":"opera","Barbeque":"bbq","Margarita Mozzarella":"margarita-uusi","Finlandia":"finlandia","Tonnikala Pizza":"tonnikala"};
+const IMG={"Tropicana":"tropicana-uusi","Kebab Pizza":"kebab","Mexicana":"mexicana","Americano":"americano","Mamma Mia":"mammamia","Julia":"julia-uusi","Pekoniburgeri":"pekoniburgeri","Kana-pesto":"kana-pesto-uusi","Chicken Hawai":"chicken-hawai","Mio Special":"mio-special","Rolex":"rolex","Pekoni kebabrulla":"rulla-pekoni-aura","Aurarulla":"rulla-pekoni-aura","Kanarulla":"rulla-pekoni-aura","Opera Special":"opera","Barbeque":"bbq","Margarita Mozzarella":"margarita-uusi","Finlandia":"finlandia","Tonnikala Pizza":"tonnikala"};
 const card=o=>`<a class="tf-c${o.cls?" "+o.cls:""}" href="${o.href}"><div class="tf-im">${o.img?`<img src="${o.img}" alt="" loading="lazy">`:o.art||""}${o.badge?`<span class="tf-b">${o.badge}</span>`:""}</div>
   <div class="tf-tx"><h3>${esc(o.t)}</h3>${o.was?`<s>${esc(o.was)}</s>`:""}<div class="tf-tag"><span>${esc(o.tag)}</span><i>M</i></div><b class="tf-p">${o.p}</b>${o.d?`<p>${esc(o.d)}</p>`:""}<span class="tf-dt">${esc(o.dt)}</span></div></a>`;
 const L=[];
