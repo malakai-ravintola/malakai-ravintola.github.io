@@ -64,7 +64,7 @@ try{
   var FAV=[["Mio Special","Pizza"],["Kebab ranskalaisilla","Kebab"],["Rullakebab","Rulla"],["Pekoniburgeri","Burgeri"],["Hotwings-ateria","Hot Wings"],["Iskender","Kebab"],["Rolex","Pizza"]];
   var rail=$("#nxRail");
   if(rail)rail.innerHTML=FAV.map(function(f){var it=find(f[0]);if(!it||!IMG[f[0]])return "";
-    return '<a class="nx-it" href="tilaa.html"><div class="pi"><img src="media/tilaa/t/'+IMG[f[0]]+'.webp?v=18" alt="'+f[0]+'" loading="lazy" width="150" height="150"></div><small>'+f[1]+'</small><h3>'+f[0].replace("Hotwings-ateria","Hot wings -ateria")+'</h3><b>'+eur(it[2])+'</b></a>'}).join("");
+    return '<a class="nx-it" href="tilaa.html?ruoka='+encodeURIComponent(f[0])+'"><div class="pi"><img src="media/tilaa/t/'+IMG[f[0]]+'.webp?v=18" alt="'+f[0]+'" loading="lazy" width="150" height="150"></div><small>'+f[1]+'</small><h3>'+f[0].replace("Hotwings-ateria","Hot wings -ateria")+'</h3><b>'+eur(it[2])+'</b></a>'}).join("");
 }catch(e){}
 
 /* 4b. Suosikit liikkuvat itsestään (sormella voi silti pyyhkäistä) */

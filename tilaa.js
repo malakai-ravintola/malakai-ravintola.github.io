@@ -108,6 +108,11 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
   const go=e=>{const r=e.target.closest(".od-it");if(!r)return;const b=r.querySelector(".od-plus");if(b&&b.disabled)return;open(r.dataset.c,r.dataset.n)};
   m.addEventListener("click",go);m.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("od-it")){e.preventDefault();go(e)}});
   tiles.addEventListener("click",e=>{const t=e.target.closest("[data-open]");if(t){e.preventDefault();open("Pizza",t.dataset.open)}});
+  // Etusivun suosikeista: tilaa.html?ruoka=Nimi → vierittää ruoan kohdalle, korostaa ja avaa sen
+  {const qn=new URLSearchParams(location.search).get("ruoka");if(qn){const r=[...document.querySelectorAll(".od-it")].find(x=>!x.hidden&&(x.dataset.n===qn||x.getAttribute("aria-label")===qn));
+    try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+    if(r)setTimeout(()=>{const o=(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--odTop"))||170);scrollTo({top:r.getBoundingClientRect().top+scrollY-o-20,behavior:"auto"});r.classList.add("od-flash");setTimeout(()=>r.classList.remove("od-flash"),2600);
+      const b=r.querySelector(".od-plus");if(!(b&&b.disabled))setTimeout(()=>open(r.dataset.c,r.dataset.n),650)},250)}}
   if(location.hash.length>1){const t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)setTimeout(()=>{const o=(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--odTop"))||170);scrollTo({top:t.getBoundingClientRect().top+scrollY-o,behavior:"auto"})},150)}
   // Aktiivinen välilehti seuraa vieritystä
   const links=[...cats.querySelectorAll("a")],secs=links.map(a=>document.getElementById(a.hash.slice(1)));
