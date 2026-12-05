@@ -194,3 +194,11 @@ html,body{overflow-x:clip}
 @keyframes nxFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(4deg)}}
 @media(min-width:900px){.nx-badge{right:6vw;top:170px;width:150px;height:150px}.nx-badge .core{inset:20px}.nx-badge .face b{font-size:38px}.nx-badge .face small{font-size:10.5px}.nx-badge .ring text{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.nx-badge,.nx-badge .ring{animation:none}}
+
+/* Merkki tekstien yläpuolelle, ei päällekkäin */
+.nx-badge{position:relative;right:auto;top:auto;align-self:flex-end;flex:none;width:96px;height:96px;margin:-6px -6px 6px 0}
+.nx-badge .core{inset:13px}
+.nx-badge .face b{font-size:24px}
+.nx-badge .face small{font-size:7.6px}
+@media(min-width:900px){.hx .hx-in{position:relative}.nx-badge{position:absolute;right:0;top:110px;margin:0;width:150px;height:150px}.nx-badge .core{inset:20px}.nx-badge .face b{font-size:38px}.nx-badge .face small{font-size:10.5px}}
+@media(min-width:900px){.hx .hx-in{position:static}.hx{position:relative}.nx-badge{position:absolute;right:5vw;top:150px;left:auto}}
