@@ -62,6 +62,7 @@ try{
   var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza",dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);
   if(now.date>="2026-12-01"&&now.date<="2026-12-31")items.push(["Joulukuun etu","Pääruuat −10 % nettitilauksissa","tilaa.html"]);
   if(now.date<="2026-12-24")items.push(["Joululahjaksi","Lahjakortit 20–500 € · heti sähköpostiin","lahjakortti.html"]);
+  items.push(["Uutuus","Lounaspassi 5 buffetia 60 € · 10 buffetia 120 €","tili.html#buffet"]);
   items.push(["Ensitilaus","−20 % netistä","tilaa.html"]);
   items.push(["Kotiinkuljetus","0 € yli 60 € tilauksiin","tilaa.html"]);
   var cl=function(t){return String(t).replace(/[<>&"]/g,"")};
