@@ -49,6 +49,7 @@ const IC={
  koti:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  tilaukset:'<path d="M6 3h12l1 4H5zM5 7h14v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM9 11h6M9 15h6"/>',
  myynti:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ buffet:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M7 10h4M7 14h3"/>',
  tilastot:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  tuotteet:'<path d="M4 6h16M4 12h16M4 18h10"/>',
  lahjakortit:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3.5-5-1s3 1 5 1c2 0 5 .5 5-1s-3.5-2-5 1"/>',
@@ -57,8 +58,8 @@ const IC={
  yritys:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
 const svg=k=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.innerHTML=IC[k];return s};
-const NAV=[["koti","Koti"],["tilaukset","Tilaukset"],["myynti","Myyntiraportit"],["tuotteet","Tuotteet"],["kampanjat","Kampanjat"],["lahjakortit","Lahjakortit"],["asiakkaat","Asiakkaat"],["tilastot","Kävijätilastot"],["yritys","Yritystiedot"]];
-const TITLE={koti:"Hei Hardi!",tilaukset:"Tilaukset",myynti:"Myyntiraportit",tuotteet:"Tuotteet",kampanjat:"Kampanjat",lahjakortit:"Lahjakortit",asiakkaat:"Asiakkaat",tilastot:"Kävijätilastot",yritys:"Yritystiedot"};
+const NAV=[["koti","Koti"],["tilaukset","Tilaukset"],["myynti","Myyntiraportit"],["tuotteet","Tuotteet"],["kampanjat","Kampanjat"],["lahjakortit","Lahjakortit"],["asiakkaat","Asiakkaat"],["buffet","Buffetliput"],["tilastot","Kävijätilastot"],["yritys","Yritystiedot"]];
+const TITLE={koti:"Hei Hardi!",tilaukset:"Tilaukset",myynti:"Myyntiraportit",tuotteet:"Tuotteet",kampanjat:"Kampanjat",lahjakortit:"Lahjakortit",asiakkaat:"Asiakkaat",buffet:"Buffetliput ja lounaspassit",tilastot:"Kävijätilastot",yritys:"Yritystiedot"};
 
 function boot(){document.body.classList.add("in");
   $("#mn").onclick=()=>$("#dr").classList.add("open");$("#drx").onclick=()=>$("#dr").classList.remove("open");
@@ -103,7 +104,7 @@ async function saveFile(blob,name){const iOS=/iPad|iPhone|iPod/.test(navigator.u
 // ---------- Näkymät
 function render(){nav();newbar();const m=$("#m");m.textContent="";$("#ttl").textContent=TITLE[view]||(view="koti",TITLE.koti);
   if(ORD===null){m.append(mk("div",{class:"card"},mk("p",{class:"mut",text:"Ladataan…"})));return}
-  ({koti:vKoti,tilaukset:vTil,myynti:vRep,tuotteet:vProd,kampanjat:vCamp,lahjakortit:vGift,asiakkaat:vCust,tilastot:vStats,yritys:vYri})[view](m)}
+  ({koti:vKoti,tilaukset:vTil,myynti:vRep,tuotteet:vProd,kampanjat:vCamp,lahjakortit:vGift,asiakkaat:vCust,buffet:vBuf,tilastot:vStats,yritys:vYri})[view](m)}
 
 const dl1=(a,b,lbl)=>{const p=pct(a,b);return mk("div",{class:"dl"},mk("i",{class:p>=0?"up":"dn",text:(p>=0?"↑ ":"↓ ")+Math.abs(p)+" %"})," "+lbl)};
 function todayHours(){const k=wd(hToday()),h=(SITE.hours||{})[k];return h&&h[0]?h[0].replace(":",".")+"–"+h[1].replace(":","."):"suljettu"}
@@ -345,7 +346,7 @@ function vCamp(m){const c=OCFG,inp=mk("input",{type:"number",min:"0",max:"50",va
       mk("div",{class:"store"},mk("div",null,mk("b",{text:"Kupongit kierroksella (300 p)"}),mk("p",{class:"mut",text:"50 p −1 € · 90 p −2 € · 120 p −3 € · 150 p −5 € · 200 p −7 € · 250 p −9 € · 300 p −12 €. Sen jälkeen uusi kierros. Yksi kuponki / tilaus, tilauksen oltava väh. 2× kupongin arvo. Perutusta tilauksesta kuponki palautuu."})))),
 
     mk("section",{class:"card"},mk("h2",{text:"Markkinointimateriaalit"}),mk("p",{class:"mut",text:"Tulostettavat QR-tarrat ja flyerit ohjaavat suoraan tilaussivulle."}),
-      mk("div",{class:"row"},mk("a",{class:"btn o",href:"media/Malakai-QR-tarra-tulostus.pdf",target:"_blank",rel:"noopener",text:"QR-tarra (PDF)"}),mk("a",{class:"btn o",href:"media/Malakai-QR-flyer-tulostus.pdf",target:"_blank",rel:"noopener",text:"A5-flyer (PDF)"}),mk("a",{class:"btn o",href:"tilaa.html",target:"_blank",rel:"noopener",text:"Tilaussivu"}))))}
+      mk("div",{class:"row"},mk("a",{class:"btn o",href:"media/Malakai-QR-tarra-tulostus.pdf",target:"_blank",rel:"noopener",text:"QR-tarra (PDF)"}),mk("a",{class:"btn o",href:"media/Malakai-QR-flyer-tulostus.pdf",target:"_blank",rel:"noopener",text:"A5-flyer (PDF)"}),mk("a",{class:"btn o",href:"media/Malakai-lounaspassi-juliste-A4.pdf",target:"_blank",rel:"noopener",text:"Lounaspassi-juliste A4 (PDF)"}),mk("a",{class:"btn o",href:"tilaa.html",target:"_blank",rel:"noopener",text:"Tilaussivu"}))))}
 
 async function cusLoad(){const [a,b]=await Promise.all([SB.from("customers").select("*").order("last_order",{ascending:false}),SB.rpc("owner_accounts")]);if(a.error)throw new Error(a.error.message);CUS=a.data||[];ACC=b.error?[]:(b.data||[])}
 let ACC=null;
@@ -448,5 +449,33 @@ function vStats(m){
   SB.rpc("visit_stats2").then(({data,error})=>{if(view!=="tilastot")return;
     if(error||!data){box.textContent="";box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Tilastojen lataus epäonnistui. Kirjaudu uudelleen ja yritä hetken päästä."})));return}
     STATS=data;statsAt=Date.now();draw(data)});
+}
+
+// ---------- Buffetliput ja lounaspassit
+let BST=null,bstAt=0;
+function vBuf(m){
+  const box=mk("div");m.append(box);
+  const n=x=>Number(x||0).toLocaleString("fi-FI"),E=x=>Number(x||0).toLocaleString("fi-FI",{style:"currency",currency:"EUR"});
+  const draw=V=>{box.textContent="";const S=V.sales||{},U=V.uses||{},A=V.active||{},g=(o,k)=>o[k]||{};
+    const kpi=(lbl,k)=>mk("div",{class:"kpi"},mk("small",{text:lbl}),mk("b",{text:E(g(S,k).eur)}),mk("span",{class:"dl",text:n(g(S,k).passes)+" passia · "+n(g(S,k).tickets)+" lippua"}));
+    box.append(mk("section",{class:"card"},mk("h2",{text:"Myynti netissä"}),mk("div",{class:"kpis st-k"},kpi("Tänään","d1"),kpi("7 päivää","d7"),kpi("30 päivää","d30"),kpi("Yhteensä","all"))));
+    const uk=(lbl,k)=>mk("div",{class:"kpi"},mk("small",{text:lbl}),mk("b",{text:n(g(U,k).n)}),mk("span",{class:"dl",text:n(g(U,k).pass)+" passista · "+n(g(U,k).reward)+" × −30 %"}));
+    box.append(mk("section",{class:"card"},mk("h2",{text:"Käytetyt buffetit kassalla"}),mk("div",{class:"kpis st-k"},uk("Tänään","d1"),uk("7 päivää","d7"),uk("30 päivää","d30"),
+      mk("div",{class:"kpi"},mk("small",{text:"Voimassa olevat"}),mk("b",{text:n(A.passes)+" passia"}),mk("span",{class:"dl",text:n(A.left)+" lounasta käyttämättä · "+n(A.tickets)+" lippua"})))));
+    const bt=V.byType||[],c1=mk("section",{class:"card"},mk("h2",{text:"Myydyt tuotteet"}));
+    if(!bt.length)c1.append(mk("p",{class:"mut",text:"Ei vielä myyntiä. Ensimmäinen myynti näkyy tässä heti."}));
+    const tot=bt.reduce((a,r)=>a+r.n,0)||1;bt.forEach(r=>c1.append(mk("div",{class:"st-r"},mk("span",{text:r.k}),mk("i",null,mk("em",{style:"width:"+Math.round(r.n/tot*100)+"%"})),mk("b",{text:n(r.n)+" kpl"}),mk("small",{text:E(r.eur)}))));
+    box.append(c1);
+    const rc=V.recent||[],c2=mk("section",{class:"card"},mk("h2",{text:"Viimeisimmät ostot"}));
+    if(!rc.length)c2.append(mk("p",{class:"mut",text:"Ei vielä ostoja."}));
+    rc.forEach(r=>{const nm=r.kind==="passi"?"Lounaspassi "+r.variant:"Lippu "+(r.variant==="vkl"?"vkl":"arki")+(r.reward?" −30 %":"");
+      const st=r.status==="palautettu"?"Palautettu":r.kind==="passi"?r.uses_left+"/"+r.uses_total+" jäljellä":(r.uses_left>0&&r.status==="aktiivinen"?"Käyttämättä":"Käytetty");
+      c2.append(mk("div",{class:"st-r bf-r"},mk("span",null,mk("b",{text:nm})," ",mk("small",{text:(r.name||r.email||"")+" · "+new Date(r.paid_at).toLocaleString("fi-FI",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})})),mk("small",{text:st}),mk("b",{text:E(r.price)}),mk("small",{text:r.code})))});
+    box.append(c2,mk("section",{class:"card"},mk("h3",{text:"Hyvä tietää"}),mk("p",{class:"mut",text:"Asiakkaat ostavat liput ja passit Oma tili -sivulta, ja rahat tulevat Stripen kautta samalle tilille kuin nettitilaukset. Kassalla koodi skannataan tabletilla: valikko → Buffetliput ja passit."})))};
+  if(BST&&Date.now()-bstAt<30000){draw(BST);return}
+  box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Ladataan…"})));
+  SB.rpc("buffet_stats").then(({data,error})=>{if(view!=="buffet")return;
+    if(error||!data){box.textContent="";box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Lataus epäonnistui. Kirjaudu uudelleen ja yritä hetken päästä."})));return}
+    BST=data;bstAt=Date.now();draw(data)});
 }
 })();

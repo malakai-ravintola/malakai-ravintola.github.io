@@ -382,3 +382,11 @@
 
 /* Tuotekortin ollessa auki puhelimella: ruokalista taustalla piiloon, jotta iPhone ei piirrä kymmeniä kuvia kortin taakse */
 @media(max-width:760px){html.od-open #odMenu,html.od-open .od-cats,html.od-open .od-tiles{visibility:hidden}html.od-open .od-modal{background:#0b0b0b}}
+/* Lounaspassi-nosto */
+.od-lp{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:14px 16px;border-radius:18px;border:1.5px solid #E3A51C;background:radial-gradient(120% 140% at 100% 0%,rgba(227,165,28,.16),transparent 55%),#120e0a;color:#fff;text-decoration:none}
+.od-lpk{flex:none;width:78px;height:54px;border-radius:10px;border:1.5px solid #E3A51C;background:#0a0806;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-4deg)}
+.od-lpk small{font:800 6.5px Inter,sans-serif;letter-spacing:.22em;color:#E3A51C}.od-lpk b{font:400 22px/1 Anton,Impact,sans-serif}
+.od-lpt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.od-lpt em{font-style:normal;font:800 10px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#E3A51C}
+.od-lpt b{font-size:1.08rem}.od-lpt small{color:#cfc6b8;font-size:.84rem;line-height:1.35}
+.od-lp i{font-style:normal;font-size:1.8rem;color:#E3A51C;line-height:1}

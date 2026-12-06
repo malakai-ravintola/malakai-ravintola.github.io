@@ -204,6 +204,25 @@ async function bufMails(it: any, test = false) {
       test ? Promise.resolve() : mail(OWNER_EMAIL, `${passi ? "LOUNASPASSI" : "BUFFETLIPPU"} MYYTY: ${nm} ${eur(+it.price)} (${it.code})`, `${nm} myyty ja maksettu netissä.\n\nHinta: ${eur(+it.price)}\nKoodi: ${it.code}\nOstaja: ${it.name || ""} <${it.email}>\nVoimassa: ${until} asti`),
     ]);
 }
+const LP_PROMO = `<div style="margin:18px 0 0;padding:14px 16px;border:1.5px solid #E3A51C;border-radius:12px;background:#15110c;font:14px/1.5 Arial,Helvetica,sans-serif;color:#efe7da"><b style="color:#E3A51C;letter-spacing:1px">UUTUUS: LOUNASPASSI</b><br>Pizzabuffet arkisin edullisemmin: 5 buffetia 60 € tai 10 buffetia 120 €. Joka 8. buffet −30 %. <a href="${SITE}/tili.html#buffet" style="color:#E3A51C;font-weight:bold">Osta netistä →</a></div>`;
+async function bufRemind(test = false) {
+  const now = Date.now(), lo = new Date(now + 864e5).toISOString(), hi = new Date(now + 14 * 864e5).toISOString();
+  const { data } = test ? { data: [{ id: null, kind: "passi", variant: "10", email: OWNER_EMAIL, name: "Zahra", code: "P9X1D4M", uses_left: 4, uses_total: 10, expires_at: new Date(now + 13 * 864e5).toISOString() }] }
+    : await db.from("buffet_items").select("id,kind,variant,email,name,code,uses_left,uses_total,expires_at").eq("status", "aktiivinen").eq("kind", "passi").gt("uses_left", 0).is("reminded_at", null).gt("expires_at", lo).lt("expires_at", hi).limit(50);
+  let n = 0;
+  for (const it of data ?? []) {
+    const fn = String(it.name || "").split(" ")[0] || "Hei", until = fdt(it.expires_at), nm = bufName(it), left = it.uses_left;
+    const r = await mail(it.email, `${test ? "[TESTI] " : ""}Lounaspassissasi on vielä ${left} lounasta – voimassa ${until} asti`,
+      `${fn}!\n\nMuistutus: ${nm} (koodi ${it.code}) on voimassa ${until} asti, ja siinä on vielä ${left} lounasta jäljellä.\n\nPassi käy arkisin ma–pe buffetaikana. Näytä QR-koodi kassalla: Oma tili → Pizzabuffet.\n\n${SITE}/tili.html#buffet\n\nTervetuloa syömään!\nMalakai Ravintola, Tampereentie 414, Lempäälä`, undefined,
+      E.shell({ pre: `Lounaspassissasi on vielä ${left} lounasta – voimassa ${until} asti.`, tag: "Muistutus", title: `${E.esc(fn)}, lounaat odottavat!`,
+        body: E.p(`Lounaspassissasi on vielä <b>${left} lounasta</b> jäljellä. Passi on voimassa <b>${until}</b> asti, joten käy syömässä ennen sitä.`) + E.big(`${left} / ${it.uses_total}`, "lounasta jäljellä") +
+          E.infoBox([["Passi", nm], ["Koodi", it.code], ["Voimassa", until + " asti"], ["Käy", "Arkisin ma–pe buffetaikana"]]) +
+          E.p("Näytä QR-koodi kassalla: <b>Oma tili → Pizzabuffet</b>. Jokaisesta buffetista saat leiman – joka 8. buffet on −30 %."),
+        foot: E.btn(`${SITE}/tili.html#buffet`, "Näytä passi") })).then((x) => !!x).catch(() => false);
+    if (r && it.id) { await db.from("buffet_items").update({ reminded_at: new Date().toISOString() }).eq("id", it.id); n++; }
+  }
+  return n;
+}
 async function bufState(em: string) {
   const { data: pend } = await db.from("buffet_items").select("id,stripe_session").eq("status", "maksu").ilike("email", em.replace(/[%_]/g, "")).gte("created_at", new Date(Date.now() - 45 * 60e3).toISOString());
   for (const r of pend ?? []) if (r.stripe_session && SK()) { const ses = await stripe("checkout/sessions/" + r.stripe_session).catch(() => null); if (ses?.payment_status === "paid") await markBufPaid(r.id, ses.payment_intent); }
@@ -628,7 +647,7 @@ async function afterPlaced(o: any) {
           E.infoBox([["Tilausnumero", "#" + row.no], ["Tapa", kind === "kuljetus" ? "Kotiinkuljetus" : "Nouto ravintolasta"], ...(kind === "kuljetus" ? addrRows : [["Nouto", "Tampereentie 414, Lempäälä"]] as [string, string][]), ["Toivottu aika", when]].concat(o.note ? [["Lisätiedot", o.note]] : []) as [string, string][]) +
           E.orderSummary({ ...o, no: row.no }),
         foot: E.btn(`${SITE}/tili.html`, "Seuraa tilausta") + E.btn("tel:+358453537000", "Soita 045 353 7000", true) +
-          `<p style="margin:14px 0 0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Luo <a href="${SITE}/tili.html" style="color:#B3121F">oma tili</a> samalla sähköpostilla, niin näet tilauksesi, bonuspisteesi ja kuponkisi. Saat ${Math.floor(o.total)} pistettä tästä tilauksesta, kun se on luovutettu – jo 50 pisteellä saat −1 € kupongin ja 300 pisteellä −25 €.</p>` })),
+          `<p style="margin:14px 0 0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Luo <a href="${SITE}/tili.html" style="color:#B3121F">oma tili</a> samalla sähköpostilla, niin näet tilauksesi, bonuspisteesi ja kuponkisi. Saat ${Math.floor(o.total)} pistettä tästä tilauksesta, kun se on luovutettu – jo 50 pisteellä saat −1 € kupongin ja 300 pisteellä −25 €.</p>` + LP_PROMO })),
   ]);
 }
 async function placeOrder(b: any) {
@@ -900,6 +919,11 @@ Deno.serve(async (req) => {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
       if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
       return j({ sent: await couponMails() });
+    }
+    if (b.action === "buf_remind" || b.action === "buf_remind_test") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      return j({ sent: await bufRemind(b.action === "buf_remind_test") });
     }
     if (b.action === "buf_test") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
