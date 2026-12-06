@@ -288,7 +288,7 @@ async function bufSub(){const body=mk("div",{class:"bf-page"},mk("p",{class:"ac-
   // Leimakortti
   body.append(mk("div",{class:"bf-card"},mk("small",{class:"bf-k",text:"Buffetkortti"}),mk("h3",{text:av>0?"Seuraava buffet −30 %!":`${n%7} / 8 leimaa`}),
     mk("p",{class:"ac-mut",text:av>0?"Osta buffetlippu netistä – alennus tulee automaattisesti.":`Vielä ${7-n%7} buffetia, niin seuraava netistä ostettu buffet on −30 %.`}),bfStamps(),
-    mk("p",{class:"bf-sm",text:"Leiman saat jokaisesta netistä ostetusta buffetista ja lounaspassin lounaasta, kun koodi skannataan kassalla."})));
+    mk("p",{class:"bf-sm",text:"Leiman saat jokaisesta netistä ostetusta buffetista – arkena ja viikonloppuna – sekä lounaspassin lounaasta, kun koodi skannataan kassalla."})));
   // Omat liput ja passit
   for(const i of A){const qr=mk("div",{class:"bf-qrw"},mk("p",{class:"ac-mut",text:"Ladataan QR…"}));
     body.append(mk("div",{class:"bf-tk"},mk("small",{class:"bf-k",text:i.kind==="passi"?"Lounaspassi":"Buffetlippu"}),mk("h3",{text:bfName(i)}),
