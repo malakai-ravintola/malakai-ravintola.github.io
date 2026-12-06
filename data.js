@@ -555,6 +555,47 @@ window.SITE=/*BEGIN*/{
    "text": "2 pizzaa listalta + 2 × 0,5 l juoma + 2 dippiä valintasi mukaan.",
    "image": "kaveripaketti",
    "pickup": true
+  },
+  {
+   "on": true,
+   "name": "Ateria 1 · Oma pizza",
+   "price": 17.9,
+   "pizzas": 0,
+   "oma": 4,
+   "drink": "Juoma 0,5 l",
+   "drinks": 1,
+   "dips": 1,
+   "text": "Oma valinta -pizza 4 täytteellä + 0,5 l juoma + dippi. Lisätäytteet +1,50 € / kpl.",
+   "image": "oma",
+   "pickup": false
+  },
+  {
+   "on": true,
+   "name": "Ateria 2 · Kebab",
+   "price": 15.9,
+   "pizzas": 0,
+   "item": "Kebab ranskalaisilla",
+   "hot": true,
+   "drink": "Juoma 0,5 l",
+   "drinks": 1,
+   "dips": 0,
+   "text": "Kebab ranskalaisilla + 0,5 l juoma.",
+   "image": "kebab-ranskalaiset",
+   "pickup": false
+  },
+  {
+   "on": true,
+   "name": "Ateria 3 · Hot wings",
+   "price": 15.9,
+   "pizzas": 0,
+   "item": "Hotwings-ateria",
+   "sauce": true,
+   "drink": "Juoma 0,5 l",
+   "drinks": 1,
+   "dips": 1,
+   "text": "Hot wings -ateria (10 kpl hot wings, ranskalaiset, porkkana ja dippi) + 0,5 l juoma.",
+   "image": "wings-ateria",
+   "pickup": false
   }
  ],
  "offers": [

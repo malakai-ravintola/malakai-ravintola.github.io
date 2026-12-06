@@ -264,11 +264,17 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
     const arr = (v: unknown) => (Array.isArray(v) ? v : []).map((y: unknown) => s(y, 80));
     const t = arr(x.t), pd = arr(x.pd), pp = arr(x.pp), np = +pk.pizzas || 0, nd = DRS.length ? +pk.drinks || 0 : 0, nk = DPS.length ? +pk.dips || 0 : 0;
     if (t.length !== np || t.some((v: string) => !P.includes(v))) throw new Error(`Valitse pakettiin ${np} pizzaa`);
+    const ot = pk.oma ? pick(x.ot) : [];
+    if (pk.oma && !ot.length) throw new Error("Valitse pakettiin vähintään 1 täyte");
+    const so = pk.sauce ? s(x.o, 10) : "";
+    if (pk.sauce && !["Med", "Hot"].includes(so)) throw new Error("Valitse kastike (Med tai Hot)");
+    const hot = !!(pk.hot && x.hot);
     if (pd.length !== nd || pd.some((v: string) => !DRS.includes(v))) throw new Error(`Valitse pakettiin ${nd} juomaa`);
     if (pp.length !== nk || pp.some((v: string) => !DPS.includes(v))) throw new Error(`Valitse pakettiin ${nk} dippiä`);
     const tx = t.map((_: string, i: number) => pick(Array.isArray(x.tx) ? x.tx[i] : []));
     const nx = tx.reduce((a: number, l: string[]) => a + l.length, 0);
-    return { c, n, q, unit: Math.round((+pk.price + nx * XT.n) * 100) / 100, opt: ["Pizzat: " + t.map((p: string, i: number) => p + (tx[i].length ? " (+ " + tx[i].join(", ") + ")" : "")).join(", "), nd ? "Juomat 0,5 l: " + pd.join(", ") : "", nk ? "Dipit: " + pp.join(", ") : "", pk.pickup ? "vain nouto" : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
+    const ox = pk.oma ? Math.max(0, ot.length - (+pk.oma || 0)) : 0;
+    return { c, n, q, unit: Math.round((+pk.price + (nx + ox) * XT.n) * 100) / 100, opt: [np ? "Pizzat: " + t.map((p: string, i: number) => p + (tx[i].length ? " (+ " + tx[i].join(", ") + ")" : "")).join(", ") : "", pk.item ? String(pk.item) : "", pk.oma ? "Oma pizza: " + ot.join(", ") : "", so ? "Kastike: " + so : "", hot ? "Tulinen" : "", nd ? "Juomat 0,5 l: " + pd.join(", ") : "", nk ? "Dipit: " + pp.join(", ") : "", pk.pickup ? "vain nouto" : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
   }
   if (c === "Tarjous") {
     const t0 = today(), of = (S.offers || []).find((o: any) => o.on && o.title === n && (!o.from || o.from <= t0) && (!o.until || o.until >= t0));
