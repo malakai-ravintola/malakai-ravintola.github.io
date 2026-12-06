@@ -347,12 +347,19 @@ function discountFor(n: number, firstPct: number, L: { every: number; pct: numbe
 // Kaverikutsu: kaveri saa ensimmäisestä tilauksesta −5 €, kutsuja 5 € kupongin kun tilaus on luovutettu (tietokannan trigger)
 const REF_EUR = 5, REF_MIN = 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
+// Onko asiakkaalla vähintään yksi noudettu / toimitettu tilaus
+async function hasDone(email: string) {
+  const em = String(email || "").toLowerCase().trim(); if (!em) return false;
+  const { count } = await db.from("orders").select("id", { count: "exact", head: true }).eq("status", "luovutettu").ilike("email", em.replace(/[%_]/g, ""));
+  return (count ?? 0) > 0;
+}
 async function refOwner(code: string, email: string, phone: string) {
   const c0 = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (c0.length < 4) return null;
   const { data: c } = await db.from("customers").select("email,name,phone,ref_code").eq("ref_code", c0).maybeSingle();
   if (!c) return null;
   if (email && String(c.email).toLowerCase() === email.toLowerCase()) return null;
+  if (!(await hasDone(String(c.email)))) return null; // kutsua voi vasta, kun on itse tilannut kerran
   if (phone && c.phone && norm(String(c.phone)) === norm(phone)) return null;
   return { code: c0, name: String(c.name || "").split(" ")[0] || "Kaverisi" };
 }
@@ -781,7 +788,8 @@ Deno.serve(async (req) => {
         await db.from("customers").insert({ email: em, name: s(md.name, 80) || null, phone: md.phone ? norm(s(md.phone, 30)) : null, points: 0 });
         ({ data: c } = await db.from("customers").select("ref_code,ref_count,bday").eq("email", em).maybeSingle());
       }
-      return j({ ref: c?.ref_code || "", refN: c?.ref_count || 0, bday: c?.bday || null, eur: REF_EUR, min: REF_MIN });
+      const refOk = await hasDone(em);
+      return j({ ref: refOk ? (c?.ref_code || "") : "", refOk, refN: c?.ref_count || 0, bday: c?.bday || null, eur: REF_EUR, min: REF_MIN });
     }
     if (b.action === "bday_set") {
       const u = await authUser(b.at); if (!u) return j({ error: "Kirjaudu sisään." }, 401);

@@ -234,16 +234,18 @@ const SUBS={
 };
 // ---------- Kaverikutsu ja synttärijuoma
 let ME=null;
-const refUrl=()=>ME&&ME.ref?"https://malakairavintola.fi/tilaa.html?ref="+ME.ref:"https://malakairavintola.fi/tilaa.html";
+const refUrl=()=>ME&&ME.ref&&ME.refOk!==false?"https://malakairavintola.fi/tilaa.html?ref="+ME.ref:"https://malakairavintola.fi/tilaa.html";
 async function meLoad(){try{const{data:{session}}=await SB.auth.getSession();if(!session)return null;const r=await pub({action:"me",at:session.access_token});ME=r&&!r.error?r:null}catch(e){ME=null}return ME}
 const MON=["tammikuu","helmikuu","maaliskuu","huhtikuu","toukokuu","kesäkuu","heinäkuu","elokuu","syyskuu","lokakuu","marraskuu","joulukuu"];
 function vInvite(){const c=mk("div",{class:"ac-card ac-inv",id:"kutsu"});
   const fill=()=>{c.textContent="";const e=ME?ME.eur||5:5,mn=ME?ME.min||10:10;
     c.append(mk("h2",{html:"Kutsu kaveri – <em>saatte molemmat "+e+" €</em>"}),
       mk("p",{class:"ac-mut",text:`Kun kaverisi tekee ensimmäisen nettitilauksensa linkilläsi, hän saa −${e} € (tilaus väh. ${mn} €) ja sinä ${e} € kupongin omalle tilillesi, kun tilaus on noudettu tai toimitettu.`}),
-      ME&&ME.ref?mk("div",{class:"inv-box"},mk("small",{text:"Oma kutsulinkkisi"}),mk("b",{text:"malakairavintola.fi/tilaa.html?ref="+ME.ref}),mk("span",{class:"inv-code",text:"Koodi "+ME.ref})):mk("p",{class:"ac-mut",text:"Ladataan kutsulinkkiä…"}),
-      mk("div",{class:"inv-btns"},mk("button",{type:"button",class:"ac-btn y",text:"Jaa kutsulinkki",onclick:shareApp}),mk("button",{type:"button",class:"ac-btn",text:"Kopioi",onclick:async()=>{try{await navigator.clipboard.writeText(refUrl());toast("Kutsulinkki kopioitu")}catch(x){}}})),
-      mk("p",{class:"inv-n",text:"Onnistuneet kutsut: "+(ME?ME.refN||0:0)}))};
+      !ME?mk("p",{class:"ac-mut",text:"Ladataan kutsulinkkiä…"}):
+      ME.refOk===false?mk("div",{class:"inv-box"},mk("small",{text:"Kutsulinkki aukeaa ensimmäisen tilauksesi jälkeen"}),mk("b",{text:"Tilaa kerran, niin saat oman kutsulinkin"}),mk("a",{class:"ac-btn y",href:"tilaa.html",text:"Tilaa netistä",style:"margin-top:10px;display:inline-flex"})):
+      ME.ref?mk("div",{class:"inv-box"},mk("small",{text:"Oma kutsulinkkisi"}),mk("b",{text:"malakairavintola.fi/tilaa.html?ref="+ME.ref}),mk("span",{class:"inv-code",text:"Koodi "+ME.ref})):mk("p",{class:"ac-mut",text:"Ladataan kutsulinkkiä…"}),
+      ME&&ME.ref&&ME.refOk!==false?mk("div",{class:"inv-btns"},mk("button",{type:"button",class:"ac-btn y",text:"Jaa kutsulinkki",onclick:shareApp}),mk("button",{type:"button",class:"ac-btn",text:"Kopioi",onclick:async()=>{try{await navigator.clipboard.writeText(refUrl());toast("Kutsulinkki kopioitu")}catch(x){}}})):null,
+      ME&&ME.refOk!==false?mk("p",{class:"inv-n",text:"Onnistuneet kutsut: "+(ME.refN||0)}):null)};
   fill();if(!ME)meLoad().then(fill);return c}
 function vBday(){const c=mk("div",{class:"ac-card ac-bd",id:"synttarit"});
   const fill=()=>{c.textContent="";c.append(mk("h2",{html:"Synttäri<em>juoma</em> 🎂"}));
