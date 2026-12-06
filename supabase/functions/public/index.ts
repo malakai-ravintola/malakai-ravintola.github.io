@@ -166,7 +166,7 @@ async function giftBuy(b: any) {
   } catch (_e) { await dropGift(row.id); return j({ error: "Maksun avaaminen epäonnistui. Yritä hetken päästä uudelleen." }, 502); }
 }
 // ---------- Pizzabuffet netistä: buffetliput ja lounaspassit (leimat ja bonukset vain netistä ostetuista)
-const BUF: any = { pass: { "5": { price: 61.5, uses: 5, months: 3 }, "10": { price: 120, uses: 10, months: 6 } }, ticketDays: 30, reward: 0.3 };
+const BUF: any = { pass: { "5": { price: 60, uses: 5, months: 3 }, "10": { price: 120, uses: 10, months: 6 } }, ticketDays: 30, reward: 0.3 };
 const bufCode = (k: string) => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6)); return (k === "passi" ? "P" : "B") + Array.from(r, (x) => A[x % A.length]).join(""); };
 const bufName = (it: any) => it.kind === "passi" ? `Lounaspassi ${it.variant} buffetia` : `Pizzabuffet ${it.variant === "vkl" ? "(viikonloppu)" : "(arki)"}${it.reward ? " −30 %" : ""}`;
 async function dropBuf(id: string) { await db.from("buffet_items").delete().eq("id", id).eq("status", "maksu"); }
@@ -193,12 +193,12 @@ async function markBufPaid(id: string, pi: string) {
 async function bufMails(it: any, test = false) {
   const pts = +it.points || Math.floor(+it.price);
     const fn = String(it.name || "").split(" ")[0] || "Hei", until = fdt(it.expires_at), nm = bufName(it), passi = it.kind === "passi";
-    const how = passi ? `Näytä passin QR-koodi kassalla (Oma tili → Pizzabuffet). Passi käy arkisin ma–pe buffetaikana, ${it.uses_total} kertaa, ${until} asti.` : `Näytä lipun QR-koodi kassalla (Oma tili → Pizzabuffet). ${it.variant === "arki" ? "Arkilippu käy ma–pe" : "Lippu käy kaikkina päivinä"} buffetaikana, ${until} asti.`;
+    const how = passi ? `Näytä passin QR-koodi kassalla (Oma tili → Pizzabuffet). Passi käy kaikkina päivinä buffetaikana, ${it.uses_total} kertaa, ${until} asti.` : `Näytä lipun QR-koodi kassalla (Oma tili → Pizzabuffet). ${it.variant === "arki" ? "Arkilippu käy ma–pe" : "Lippu käy kaikkina päivinä"} buffetaikana, ${until} asti.`;
     await Promise.allSettled([
       mail(it.email, `${test ? "[TESTI] " : ""}${nm} – koodi ${it.code}`, `${fn}!\n\nKiitos ostoksesta! ${nm}, ${eur(+it.price)}.\n\nKoodi: ${it.code}\n${how}\n\nSait ${pts} bonuspistettä. Jokaisesta käytetystä buffetista saat leiman – joka 8. buffet on −30 %.\n\n${SITE}/tili.html#buffet\n\nMalakai Ravintola · Y-tunnus 3305891-1\nTampereentie 414, 33880 Lempäälä`, undefined,
         E.shell({ pre: `${nm} – koodi ${it.code}`, tag: passi ? "Lounaspassi" : "Buffetlippu", title: `Kiitos, ${E.esc(fn)}!`,
           body: E.p(`Kiitos ostoksesta! Tässä ${passi ? "lounaspassisi" : "buffetlippusi"}.`) + E.big(it.code, nm) +
-            E.infoBox([["Hinta", eur(+it.price)], [passi ? "Käyttökerrat" : "Käy", passi ? `${it.uses_total} × arkibuffet ma–pe` : (it.variant === "arki" ? "Arkibuffet ma–pe" : "Buffet kaikkina päivinä")], ["Voimassa", until + " asti"], ["Bonuspisteet", `+${pts} p`]]) +
+            E.infoBox([["Hinta", eur(+it.price)], [passi ? "Käyttökerrat" : "Käy", passi ? `${it.uses_total} × pizzabuffet, kaikkina päivinä` : (it.variant === "arki" ? "Arkibuffet ma–pe" : "Buffet kaikkina päivinä")], ["Voimassa", until + " asti"], ["Bonuspisteet", `+${pts} p`]]) +
             E.p("Näytä QR-koodi kassalla: <b>Oma tili → Pizzabuffet</b>. Jokaisesta käytetystä buffetista saat leiman – <b>joka 8. buffet on −30 %</b>."),
           foot: E.btn(`${SITE}/tili.html#buffet`, "Avaa Oma tili") })),
       test ? Promise.resolve() : mail(OWNER_EMAIL, `${passi ? "LOUNASPASSI" : "BUFFETLIPPU"} MYYTY: ${nm} ${eur(+it.price)} (${it.code})`, `${nm} myyty ja maksettu netissä.\n\nHinta: ${eur(+it.price)}\nKoodi: ${it.code}\nOstaja: ${it.name || ""} <${it.email}>\nVoimassa: ${until} asti`),
@@ -233,7 +233,7 @@ async function bufBuy(b: any) {
     const ses = await stripe("checkout/sessions", { mode: "payment", locale: "fi", customer_email: em, client_reference_id: ins.id,
       "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(Math.round(price * 100)),
       "line_items[0][price_data][product_data][name]": `Malakai Ravintola – ${nm}`,
-      "line_items[0][price_data][product_data][description]": kind === "passi" ? `${uses} × arkibuffet ma–pe, voimassa ${BUF.pass[variant].months} kk. Näytä QR kassalla (Oma tili).` : `Voimassa ${BUF.ticketDays} päivää. Näytä QR kassalla (Oma tili).`,
+      "line_items[0][price_data][product_data][description]": kind === "passi" ? `${uses} × pizzabuffet kaikkina päivinä, voimassa ${BUF.pass[variant].months} kk. Näytä QR kassalla (Oma tili).` : `Voimassa ${BUF.ticketDays} päivää. Näytä QR kassalla (Oma tili).`,
       "metadata[kind]": "buffet", "metadata[buf_id]": ins.id, "payment_intent_data[metadata][kind]": "buffet", "payment_intent_data[metadata][buf_id]": ins.id, "payment_intent_data[description]": `Malakai ${nm}`,
       expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60), success_url: ret + "ok#buffet", cancel_url: ret + "peruttu#buffet" }, "buf-" + ins.id);
     await db.from("buffet_items").update({ stripe_session: ses.id }).eq("id", ins.id);

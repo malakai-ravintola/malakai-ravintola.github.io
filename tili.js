@@ -295,7 +295,7 @@ async function bufSub(){const body=mk("div",{class:"bf-page"},mk("p",{class:"ac-
       i.kind==="passi"?mk("div",{class:"bf-left"},mk("b",{text:String(i.left)}),mk("span",{text:` / ${i.total} lounasta jäljellä`})):null,
       i.kind==="passi"?mk("div",{class:"bf-bar"},mk("i",{style:`width:${Math.round(i.left/i.total*100)}%`})):null,
       qr,mk("div",{class:"bf-code",text:i.code.slice(0,4)+"-"+i.code.slice(4)}),
-      mk("p",{class:"bf-sm",text:`Näytä kassalla. ${i.kind==="passi"||i.variant==="arki"?"Käy arkisin ma–pe buffetaikana":"Käy kaikkina päivinä buffetaikana"} · voimassa ${new Date(i.expires).toLocaleDateString("fi-FI")} asti.`})));
+      mk("p",{class:"bf-sm",text:`Näytä kassalla. ${i.variant==="arki"?"Käy arkisin ma–pe buffetaikana":"Käy kaikkina päivinä buffetaikana"} · voimassa ${new Date(i.expires).toLocaleDateString("fi-FI")} asti.`})));
     qrImg(i.code).then(im=>{qr.textContent="";qr.append(im)}).catch(()=>{qr.textContent="";qr.append(mk("p",{class:"ac-mut",text:"Näytä koodi kassalla."}))})}
   // Osto
   const rp=x=>Math.round(x*(1-(P.reward||.3))*100)/100;
@@ -304,8 +304,8 @@ async function bufSub(){const body=mk("div",{class:"bf-page"},mk("p",{class:"ac-
     opt("Buffetlippu arki",`Ma–pe buffetaikana · voimassa ${P.days||30} pv`,av>0?rp(P.arki):P.arki,av>0?P.arki:0,"lippu","arki",av>0),
     opt("Buffetlippu viikonloppu",`Käy kaikkina päivinä · voimassa ${P.days||30} pv`,av>0?rp(P.vkl):P.vkl,av>0?P.vkl:0,"lippu","vkl",false),
     mk("h3",{class:"bf-h",text:"Lounaspassit"}),
-    opt(`Lounaspassi ${P.n5} buffetia`,`Arkisin ma–pe · voimassa ${P.m5} kk · säästä ${eur(P.arki*P.n5-P.p5)}`,P.p5,P.arki*P.n5,"passi","5",false),
-    opt(`Lounaspassi ${P.n10} buffetia`,`Arkisin ma–pe · voimassa ${P.m10} kk · säästä ${eur(P.arki*P.n10-P.p10)}`,P.p10,P.arki*P.n10,"passi","10",true),
+    opt(`Lounaspassi ${P.n5} buffetia`,`Kaikkina päivinä · voimassa ${P.m5} kk · säästä ${eur(P.arki*P.n5-P.p5)}`,P.p5,P.arki*P.n5,"passi","5",false),
+    opt(`Lounaspassi ${P.n10} buffetia`,`Kaikkina päivinä · voimassa ${P.m10} kk · säästä ${eur(P.arki*P.n10-P.p10)}`,P.p10,P.arki*P.n10,"passi","10",true),
     mk("p",{class:"bf-sm",text:"Saat bonuspisteet heti ostosta (1 € = 1 p). Maksu Stripellä. Lippu ja passi tulevat tähän Oma tiliin ja sähköpostiisi."}));
 }
 // Paluu maksusta
