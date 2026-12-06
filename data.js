@@ -544,7 +544,7 @@ window.SITE=/*BEGIN*/{
   }
  },
  "buffetPass": {
-  "on": false
+  "on": true
  },
  "packs": [
   {
