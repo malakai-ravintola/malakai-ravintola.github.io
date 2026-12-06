@@ -84,7 +84,7 @@ const CIMG={"Pizza":"opera","Kebab":"kebab-ranskalaiset","Kana":"kana-ranskalais
 const CNAME={"Pizza":"Pizzat","Kebab":"Kebabit","Kana":"Kana-annokset","Wings":"Hot Wings","Dipit ja juomat":"Dipit ja juomat"};
 const pic=(f,alt,cls,full)=>{if(!f)return`<span class="od-ph ${cls||""}" aria-hidden="true"><img src="media/logo-malakai.svg" alt=""></span>`;
   if(f.includes("/"))return`<img src="${esc(f)}" alt="${esc(alt)}" loading="lazy" class="pho ${cls||""}">`;
-  const cut=!f.includes(".");return`<img src="${T}${cut?(full?"m/":"s/"):""}${cut?f+".webp":f}?v=19" alt="${esc(alt)}" loading="lazy" decoding="async" class="${cut?"cut":"pho"} ${cls||""}">`};
+  const cut=!f.includes(".");return`<img src="${T}${cut?(full?"m/":"s/"):""}${cut?f+".webp":f}?v=20" alt="${esc(alt)}" loading="lazy" decoding="async" class="${cut?"cut":"pho"} ${cls||""}">`};
 function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h="",ch="",th="";
   if(dp&&dp.name&&S.dailyPrice){
     th+=`<a class="od-tile" href="#paivan-pizza">${pic(IMG[dp.name]||dp.img,dp.name)}<b>Päivän pizza</b></a>`;
@@ -123,7 +123,7 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
   addEventListener("scroll",()=>{cancelAnimationFrame(spy.r);spy.r=requestAnimationFrame(()=>{pin();spy()})},{passive:true});addEventListener("resize",pin);pin();spy()}
 
 // ---------- Tuotekortti
-const row=(name,type,v,sel)=>`<label class="od-row${v[3]?" od-drow":""}"><input type="${type}" name="${name}" value="${esc(v[0])}"${sel?" checked":""}${v[3]?` data-img="${v[3]}"`:""}><i></i>${v[3]?`<img src="${T}s/${v[3]}.webp?v=19" alt="" loading="lazy" decoding="async" width="44" height="44">`:(v.length>3?`<b class="od-rph" aria-hidden="true"></b>`:"")}<span>${esc(v[1])}</span><em>${v[2]||""}</em></label>`;
+const row=(name,type,v,sel)=>`<label class="od-row${v[3]?" od-drow":""}"><input type="${type}" name="${name}" value="${esc(v[0])}"${sel?" checked":""}${v[3]?` data-img="${v[3]}"`:""}><i></i>${v[3]?`<img src="${T}s/${v[3]}.webp?v=20" alt="" loading="lazy" decoding="async" width="44" height="44">`:(v.length>3?`<b class="od-rph" aria-hidden="true"></b>`:"")}<span>${esc(v[1])}</span><em>${v[2]||""}</em></label>`;
 function grp(title,sub,name,type,list,sel){return`<div class="od-opt" data-g="${name}"><div class="od-gh"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>${list.map((v,i)=>row(name,type,v,sel(v[0],i))).join("")}</div>`}
 // Kaatumisvahti: jos iPhone sulkee sivun tuotekortin ollessa auki, seuraavalla avauksella kerrotaan mitä oli auki ja mitä painettiin
 const CW={k:"mk_cw",open(t){try{localStorage.setItem(this.k,JSON.stringify({p:t,t:Date.now(),s:[]}))}catch(e){}},
@@ -169,7 +169,7 @@ function open(c,n){
   if(!day&&hasDip(cat,it)){const fd=freeDips(it);o+=`<div data-free="${fd}">`+grp("Dippi?",`${fd===1?"1 dippi":fd+" dippiä"} sisältyy · lisädipit +${eur(DIP)} / kpl · enintään 8`,"d","checkbox",DIPS.map(v=>[v,v,"",dImgOf(v)]),()=>false)+`</div>`}
   if(c==="Burgerit")o+=grp("Ateria","Valinnainen","meal","checkbox",[["1","Ranskalaiset ja 0,33 l juoma","+"+eur(MEAL)]],()=>false);
   const L=litres(n),DR=day?[]:drinks(c,it);if(/juoma/i.test(n)){if(L)pr=`${eur(+it[2])} <i>${eur(+it[2]/L)}/l</i>`;desc=(L?Math.round(L*1000)+" ml":"")+(DR.length?"":" · Kirjoita lisätoiveeseen, minkä juoman haluat.")}
-  if(DR.length)o=`<div class="od-opt" data-g="dr"><div class="od-gh"><b>Valitse juoma</b><small>Valitse yksi</small></div>${DR.map((b,i)=>`<label class="od-row od-drow"><input type="radio" name="dr" value="${esc(b)}"${i?"":" checked"} data-img="${dImg(b,n)}"><i></i><img src="${T}s/${dImg(b,n)}.webp?v=19" alt="" loading="lazy" decoding="async" width="44" height="44"><span>${esc(b)}</span><em></em></label>`).join("")}</div>`+o;
+  if(DR.length)o=`<div class="od-opt" data-g="dr"><div class="od-gh"><b>Valitse juoma</b><small>Valitse yksi</small></div>${DR.map((b,i)=>`<label class="od-row od-drow"><input type="radio" name="dr" value="${esc(b)}"${i?"":" checked"} data-img="${dImg(b,n)}"><i></i><img src="${T}s/${dImg(b,n)}.webp?v=20" alt="" loading="lazy" decoding="async" width="44" height="44"><span>${esc(b)}</span><em></em></label>`).join("")}</div>`+o;
   sheet(x,{title,nonote:!!DR.length,img:DR.length?dImg(DR[0],n):n==="Dippi"?(dImgOf(String(it[1]).split(",")[0].trim())||"dipit"):IMG[c==="Sticky Fingers"?"Sticky Fingers 6 kpl":n]||(c==="Wings"?"wings":""),pr,desc,o})}
 function read(){const f=$("#odMO"),x=cur,v=k=>{const e=f.querySelector(`input[name="${k}"]:checked`);return e?e.value:""},vs=k=>[...f.querySelectorAll(`input[name="${k}"]:checked`)].map(i=>i.value);
   x.m=$("#odMN").value.trim();x.q=+$("#odMq").textContent;
@@ -183,7 +183,7 @@ function valid(x){if(x.c==="Paketti")return(packOf(x.n)||{}).oma&&!(x.ot||[]).le
   if((x.n==="Dippi"||sauce(cat,it))&&!x.o)return x.n==="Dippi"?"Valitse maku":"Valitse kastike";
   if(hasDip(cat,it)&&!WN(it)&&dipTxt(cat,it)&&!(x.d||[]).length)return"Valitse dippi";if(drinks(x.c,it).length&&!x.dr)return"Valitse juoma";return""}
 function upd(){const x=read(),btn=$("#odMA"),v=valid(x),f=$("#odMO");
-  const di=f.querySelector('input[name="dr"]:checked,input[name="o"][data-img]:checked');if(di){const im=$("#odMI img");if(im)im.src=T+"m/"+di.dataset.img+".webp?v=19"}
+  const di=f.querySelector('input[name="dr"]:checked,input[name="o"][data-img]:checked');if(di){const im=$("#odMI img");if(im)im.src=T+"m/"+di.dataset.img+".webp?v=20"}
   const D=[...f.querySelectorAll('input[name="d"]')];if(D.length){const fr=+(f.querySelector("[data-free]")||{dataset:{free:1}}).dataset.free||1,on=D.filter(i=>i.checked);D.forEach(i=>{i.disabled=!i.checked&&on.length>=8;i.parentNode.querySelector("em").textContent=i.checked?(on.indexOf(i)<fr?"sisältyy":"+"+eur(DIP)):(on.length>=fr?"+"+eur(DIP):"")})}
   {const g=f.querySelector('input[name="gf"]');if(g){const fam=x.s==="p";if(fam)g.checked=false;g.disabled=fam;g.closest("label").style.opacity=fam?.45:1}}
   f.querySelectorAll('input[name="x"]').forEach(i=>i.parentNode.querySelector("em").textContent="+"+eur(x.c==="Päivän pizza"?XT.n:(XT[x.s]||XT.n)));
@@ -247,7 +247,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!
 function draw(){
   cart=cart.filter(x=>price(x)>0&&!valid(x)&&!isOut(x.c,x.n)&&(x.c!=="Päivän pizza"||(dp&&x.n===dp.name)));save();
   const L=$("#odLines");
-  const cimg=x=>{const f=x.c==="Paketti"?((packOf(x.n)||{}).image||"tarjous-3-pizzaa"):x.c==="Tarjous"?"tarjous-3-pizzaa":IMG[x.n]||(x.c==="Wings"?"wings":/pizza/i.test(x.c)?"pizza-uusi":"");return f?"media/tilaa/"+(f.includes(".")?f:"s/"+f+".webp")+"?v=19":""};
+  const cimg=x=>{const f=x.c==="Paketti"?((packOf(x.n)||{}).image||"tarjous-3-pizzaa"):x.c==="Tarjous"?"tarjous-3-pizzaa":IMG[x.n]||(x.c==="Wings"?"wings":/pizza/i.test(x.c)?"pizza-uusi":"");return f?"media/tilaa/"+(f.includes(".")?f:"s/"+f+".webp")+"?v=20":""};
   const TR='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
   const nq=cart.reduce((a,x)=>a+x.q,0),ch=$("#odCH");if(ch)ch.textContent=nq?nq+" tuote"+(nq>1?"tta":""):"";
   L.innerHTML=cart.length?cart.map((x,i)=>{const im=cimg(x);return`<div class="od-line"><span class="od-li">${im?`<img src="${im}" alt="" loading="lazy">`:"<i>M</i>"}</span><div class="od-lt"><b>${esc(x.n)}</b>${optTxt(x)?`<small>${esc(optTxt(x))}</small>`:""}${x.m?`<small class="od-lm">Toive: ${esc(x.m)}</small>`:""}</div><div class="od-lr"><em>${eur(price(x)*x.q)}</em><div class="od-q"><button type="button" data-i="${i}" data-d="-1" aria-label="${x.q>1?"Vähemmän":"Poista"}">${x.q>1?"−":TR}</button><b>${x.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Enemmän">+</button></div></div></div>`}).join(""):'<div class="od-empty"><span>🛒</span><b>Ostoskori on tyhjä</b><small>Lisää tuotteita listalta.</small></div>';
@@ -294,7 +294,7 @@ const UPS=[["Dipit ja juomat","Dippi","Dippi","dipit","Valitse maku"],["Dipit ja
 function upsell(){const el=$("#odUps");if(!el)return;const have=new Set(cart.map(x=>x.n));
   const l=UPS.filter(([c,n])=>{const it=(M[c]||{}).items&&M[c].items.find(i=>i[0]===n);return it&&+it[2]>0&&!have.has(n)&&!isOut(c,n)}).slice(0,4);
   if(!cart.length||!l.length){el.hidden=true;return}el.hidden=false;
-  el.innerHTML=`<div class="od-ups-h"><b>Täydennä tilaustasi</b><span>Suosituimmat lisät</span></div><div class="od-ups-r">${l.map(([c,n,t,img,sub])=>{const it=M[c].items.find(i=>i[0]===n);return`<button type="button" class="od-uc" data-c="${esc(c)}" data-n="${esc(n)}" aria-label="Lisää ${esc(t)}"><span class="od-uc-i"><img src="media/tilaa/s/${img}.webp?v=19" alt="" loading="lazy" decoding="async"></span><span class="od-uc-t"><b>${esc(t)}</b><small>${esc(sub)}</small><em>${eur(+it[2])}</em></span><i class="od-uc-p" aria-hidden="true">+</i></button>`}).join("")}</div>`}
+  el.innerHTML=`<div class="od-ups-h"><b>Täydennä tilaustasi</b><span>Suosituimmat lisät</span></div><div class="od-ups-r">${l.map(([c,n,t,img,sub])=>{const it=M[c].items.find(i=>i[0]===n);return`<button type="button" class="od-uc" data-c="${esc(c)}" data-n="${esc(n)}" aria-label="Lisää ${esc(t)}"><span class="od-uc-i"><img src="media/tilaa/s/${img}.webp?v=20" alt="" loading="lazy" decoding="async"></span><span class="od-uc-t"><b>${esc(t)}</b><small>${esc(sub)}</small><em>${eur(+it[2])}</em></span><i class="od-uc-p" aria-hidden="true">+</i></button>`}).join("")}</div>`}
 $("#odUps")&&$("#odUps").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b)open(b.dataset.c,b.dataset.n)});
 ["e","p","a","apt","z"].forEach(k=>{const el=$("#odForm").elements[k];if(el)el.addEventListener("input",()=>{clearTimeout(fT);fT=setTimeout(checkFirst,600)})});
 $$('input[name="kind"]').forEach(i=>i.addEventListener("change",()=>{clearTimeout(fT);fT=setTimeout(checkFirst,300)}));
