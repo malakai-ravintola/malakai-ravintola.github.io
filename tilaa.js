@@ -124,10 +124,16 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
 // ---------- Tuotekortti
 const row=(name,type,v,sel)=>`<label class="od-row${v[3]?" od-drow":""}"><input type="${type}" name="${name}" value="${esc(v[0])}"${sel?" checked":""}${v[3]?` data-img="${v[3]}"`:""}><i></i>${v[3]?`<img src="${T}${v[3]}.webp?v=18" alt="" loading="lazy">`:(v.length>3?`<b class="od-rph" aria-hidden="true"></b>`:"")}<span>${esc(v[1])}</span><em>${v[2]||""}</em></label>`;
 function grp(title,sub,name,type,list,sel){return`<div class="od-opt" data-g="${name}"><div class="od-gh"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>${list.map((v,i)=>row(name,type,v,sel(v[0],i))).join("")}</div>`}
+// Kaatumisvahti: jos iPhone sulkee sivun tuotekortin ollessa auki, seuraavalla avauksella kerrotaan mitä oli auki ja mitä painettiin
+const CW={k:"mk_cw",open(t){try{localStorage.setItem(this.k,JSON.stringify({p:t,t:Date.now(),s:[]}))}catch(e){}},
+  step(a){try{const o=JSON.parse(localStorage.getItem(this.k)||"null");if(!o)return;o.s.push(a);o.s=o.s.slice(-6);o.t=Date.now();localStorage.setItem(this.k,JSON.stringify(o))}catch(e){}},
+  done(){try{localStorage.removeItem(this.k)}catch(e){}}};
+addEventListener("pagehide",()=>CW.done());
+try{const o=JSON.parse(localStorage.getItem(CW.k)||"null");CW.done();if(o&&Date.now()-o.t<15*60000)setTimeout(()=>call({action:"jserr",page:"/tilaa.html",msg:("Sivu sulkeutui kesken (iPhone?) – tuote: "+o.p+" – viimeiset valinnat: "+(o.s.join(" › ")||"ei valintoja")).slice(0,480)}).catch(()=>{}),1500)}catch(e){}
 function sheet(x,{title,img,pr,desc,o,nonote}){$("#odMN").closest("label").hidden=!!nonote;cur=x;$("#odMT").textContent=title;$("#odMT2").textContent=title;$("#odMP").innerHTML=pr||"";$("#odMD").textContent=desc||"";
   const I=$("#odMI");I.hidden=!img;I.innerHTML=img?pic(img,title,"",1).replace(' loading="lazy"',""):"";
   $("#odMO").innerHTML=o;$("#odMN").value="";$("#odMq").textContent="1";$("#odMTop").classList.toggle("on",!img);
-  $("#odModal").hidden=false;$("#odMS").scrollTop=0;document.documentElement.style.overflow="hidden";upd();setTimeout(()=>$("#odMX").focus(),30)}
+  $("#odModal").hidden=false;$("#odMS").scrollTop=0;document.documentElement.style.overflow="hidden";document.documentElement.classList.add("od-open");CW.open(title);upd();setTimeout(()=>$("#odMX").focus(),30)}
 $("#odMS").addEventListener("scroll",()=>{const s=$("#odMS"),I=$("#odMI");$("#odMTop").classList.toggle("on",I.hidden||s.scrollTop>I.offsetHeight-40)},{passive:true});
 function open(c,n){
   if(c==="Paketti"){const pk=packOf(n);if(!pk)return;const P=PIZZAS(),DRS=packDrinks(pk),DPS=packDips(),x={c,n,q:1,t:[]};
@@ -179,11 +185,11 @@ function upd(){const x=read(),btn=$("#odMA"),v=valid(x),f=$("#odMO");
   f.querySelectorAll('input[name="x"]').forEach(i=>i.parentNode.querySelector("em").textContent="+"+eur(x.c==="Päivän pizza"?XT.n:(XT[x.s]||XT.n)));
   btn.innerHTML=v?esc(v):`<span>Lisää tilaukseen</span><b>${eur(price(x)*x.q)}</b>`;btn.disabled=!!v}
 const $$=s=>[...document.querySelectorAll(s)];
-$("#odMO").addEventListener("change",upd);
+$("#odMO").addEventListener("change",e=>{try{const l=e.target.closest("label");CW.step((l?l.textContent.trim().slice(0,40):e.target.name)+(e.target.checked===false?" (pois)":""))}catch(x){}upd()});
 $("#odMm").onclick=()=>{const q=$("#odMq");q.textContent=Math.max(1,+q.textContent-1);upd()};
 $("#odMp").onclick=()=>{const q=$("#odMq");q.textContent=Math.min(20,+q.textContent+1);upd()};
 $("#odMA").onclick=()=>{const x=read();if(valid(x))return;add({...x});close()};
-const close=()=>{$("#odModal").hidden=true;cur=null;document.documentElement.style.overflow=""};
+const close=()=>{$("#odModal").hidden=true;cur=null;document.documentElement.style.overflow="";document.documentElement.classList.remove("od-open");CW.done()};
 $("#odMX").onclick=close;$("#odModal").addEventListener("click",e=>{if(e.target.id==="odModal")close()});
 addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("#odCart").classList.remove("open")}});
 
