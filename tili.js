@@ -202,6 +202,7 @@ function receipt(o){const vat=Math.round(+o.total*13.5/113.5*100)/100,d=new Date
     mk("p",{class:"rc-f",text:"Kiitos tilauksestasi! Tervetuloa uudelleen."}));
   const ov=sub("Digikuitti #"+o.no,mk("div",null,w,mk("button",{class:"ac-btn o",style:"margin-top:16px;width:100%",type:"button",text:"Tulosta tai tallenna PDF",onclick:()=>{document.body.classList.add("rc-print");window.print();setTimeout(()=>document.body.classList.remove("rc-print"),500)}})));ov.classList.add("rc-ov")}
 const SUBS={
+  buffet:()=>bufSub(),
   lahjakortit:()=>{const box=mk("div",null,mk("p",{class:"ac-mut",text:"Ladataan…"})),inp=mk("input",{class:"gb-in",placeholder:"MALA-XXXX-XXXX",maxlength:"16",autocomplete:"off",autocapitalize:"characters"}),res=mk("p",{class:"gb-res",hidden:true});
     const fdt=d=>d?new Date(d).toLocaleDateString("fi-FI"):"–";
     const chk=async()=>{const c=inp.value.trim().toUpperCase().replace(/\s+/g,"");if(!c)return;res.hidden=false;res.className="gb-res";res.textContent="Tarkistetaan…";
@@ -262,6 +263,57 @@ function vBday(){const c=mk("div",{class:"ac-card ac-bd",id:"synttarit"});
   fill();if(!ME)meLoad().then(fill);return c}
 async function shareApp(){if(!ME)await meLoad();const e=ME?ME.eur||5:5;const d={title:"Malakai Ravintola",text:ME&&ME.ref?`Tilaa Malakaista tällä linkillä, niin saat ensimmäisestä nettitilauksesta −${e} € (uuden asiakkaan −20 % lisäksi)!`:"Tilaa suoraan Malakaista – ensimmäinen nettitilaus −20 % ja bonuskupongit!",url:refUrl()};
   try{if(navigator.share)return await navigator.share(d);await navigator.clipboard.writeText(d.text+" "+d.url);toast("Linkki kopioitu – liitä se viestiin")}catch(e){}}
+// ---------- Pizzabuffet: liput, lounaspassit ja leimakortti
+let BUFS=null,bufBusy=false;
+const atok=async()=>{const{data:{session}}=await SB.auth.getSession();return session?session.access_token:""};
+async function bufLoad(extra){try{const r=await pub({action:"buf_me",at:await atok(),...(extra||{})});BUFS=r&&!r.error?r:null}catch(e){BUFS=null}return BUFS}
+let QRL=null;const qrLib=()=>QRL||(QRL=new Promise((ok,no)=>{if(window.qrcode)return ok();const sc=document.createElement("script");sc.src="vendor/qrcode-generator-1.4.4.js";sc.onload=ok;sc.onerror=no;document.head.append(sc)}));
+async function qrImg(code){await qrLib();const q=qrcode(0,"M");q.addData("MALAKAI:"+code);q.make();return mk("img",{class:"bf-qr",src:q.createDataURL(8,2),alt:"QR "+code,width:"220",height:"220"})}
+const bfAct=()=>(BUFS&&BUFS.items||[]).filter(i=>i.status==="aktiivinen"&&i.left>0&&(!i.expires||Date.parse(i.expires)>Date.now()));
+const bfName=i=>i.kind==="passi"?"Lounaspassi "+i.variant+" buffetia":"Buffetlippu"+(i.variant==="vkl"?" · kaikki päivät":" · arki ma–pe")+(i.reward?" · −30 %":"");
+function bfStamps(){const n=BUFS?+BUFS.stamps||0:0,av=BUFS?+BUFS.avail||0:0,cur=av>0?7:n%7;
+  return mk("div",{class:"bf-st"},Array.from({length:8},(_,k)=>k<7?mk("i",{class:k<cur?"on":"",text:k<cur?"✓":String(k+1)}):mk("i",{class:"rw"+(av>0?" ok":""),text:"−30 %"})))}
+function vBufBox(){const box=mk("div",{class:"bf-box",hidden:true});
+  const fill=()=>{box.textContent="";if(!BUFS||!BUFS.on){box.hidden=true;return}box.hidden=false;const A=bfAct(),av=+BUFS.avail||0,n=+BUFS.stamps||0;
+    box.append(mk("div",{class:"bf-hd"},mk("div",null,mk("small",{class:"bf-k",text:"Pizzabuffet"}),mk("b",{text:av>0?"Seuraava buffet −30 %!":`${n%7} / 8 leimaa`})),mk("button",{type:"button",class:"bf-more",text:A.length?"Näytä QR":"Osta",onclick:()=>bufSub()})),
+      bfStamps(),mk("p",{class:"bf-sm",text:A.length?A.map(i=>i.kind==="passi"?`Lounaspassi: ${i.left}/${i.total} jäljellä`:bfName(i)).join(" · "):"Osta buffet tai lounaspassi netistä – saat bonuspisteet ja leiman. Joka 8. buffet −30 %."}))};
+  if(BUFS)fill();bufLoad().then(fill);return box}
+async function bufBuy(kind,v,btn){if(bufBusy)return;bufBusy=true;const t=btn.textContent;btn.disabled=true;btn.textContent="Avataan maksua…";
+  try{const r=await pub({action:"buf_buy",at:await atok(),kind,v});if(r.error)throw new Error(r.error);location.href=r.pay_url}
+  catch(x){toast(x.message||"Maksun avaaminen epäonnistui",true);btn.disabled=false;btn.textContent=t;bufBusy=false}}
+async function bufSub(){const body=mk("div",{class:"bf-page"},mk("p",{class:"ac-mut",text:"Ladataan…"}));sub("Pizzabuffet",body,"buffet");
+  if(!BUFS)await bufLoad();body.textContent="";
+  if(!BUFS||!BUFS.on){body.append(mk("p",{class:"ac-mut",text:"Buffetliput ja lounaspassit tulevat pian."}));return}
+  const P=BUFS.prices||{},av=+BUFS.avail||0,n=+BUFS.stamps||0,A=bfAct();
+  // Leimakortti
+  body.append(mk("div",{class:"bf-card"},mk("small",{class:"bf-k",text:"Buffetkortti"}),mk("h3",{text:av>0?"Seuraava buffet −30 %!":`${n%7} / 8 leimaa`}),
+    mk("p",{class:"ac-mut",text:av>0?"Osta buffetlippu netistä – alennus tulee automaattisesti.":`Vielä ${7-n%7} buffetia, niin seuraava netistä ostettu buffet on −30 %.`}),bfStamps(),
+    mk("p",{class:"bf-sm",text:"Leiman saat jokaisesta netistä ostetusta buffetista ja lounaspassin lounaasta, kun koodi skannataan kassalla."})));
+  // Omat liput ja passit
+  for(const i of A){const qr=mk("div",{class:"bf-qrw"},mk("p",{class:"ac-mut",text:"Ladataan QR…"}));
+    body.append(mk("div",{class:"bf-tk"},mk("small",{class:"bf-k",text:i.kind==="passi"?"Lounaspassi":"Buffetlippu"}),mk("h3",{text:bfName(i)}),
+      i.kind==="passi"?mk("div",{class:"bf-left"},mk("b",{text:String(i.left)}),mk("span",{text:` / ${i.total} lounasta jäljellä`})):null,
+      i.kind==="passi"?mk("div",{class:"bf-bar"},mk("i",{style:`width:${Math.round(i.left/i.total*100)}%`})):null,
+      qr,mk("div",{class:"bf-code",text:i.code.slice(0,4)+"-"+i.code.slice(4)}),
+      mk("p",{class:"bf-sm",text:`Näytä kassalla. ${i.kind==="passi"||i.variant==="arki"?"Käy arkisin ma–pe buffetaikana":"Käy kaikkina päivinä buffetaikana"} · voimassa ${new Date(i.expires).toLocaleDateString("fi-FI")} asti.`})));
+    qrImg(i.code).then(im=>{qr.textContent="";qr.append(im)}).catch(()=>{qr.textContent="";qr.append(mk("p",{class:"ac-mut",text:"Näytä koodi kassalla."}))})}
+  // Osto
+  const rp=x=>Math.round(x*(1-(P.reward||.3))*100)/100;
+  const opt=(t,d,pr,old,kind,v,hl)=>{const b=mk("button",{type:"button",class:"bf-buy"+(hl?" hl":""),onclick:()=>bufBuy(kind,v,b)},mk("span",null,mk("b",{text:t}),mk("small",{text:d})),mk("em",null,old?mk("s",{text:eur(old)}):null,eur(pr)));return b};
+  body.append(mk("h3",{class:"bf-h",text:"Osta buffet netistä"}),
+    opt("Buffetlippu arki",`Ma–pe buffetaikana · voimassa ${P.days||30} pv`,av>0?rp(P.arki):P.arki,av>0?P.arki:0,"lippu","arki",av>0),
+    opt("Buffetlippu viikonloppu",`Käy kaikkina päivinä · voimassa ${P.days||30} pv`,av>0?rp(P.vkl):P.vkl,av>0?P.vkl:0,"lippu","vkl",false),
+    mk("h3",{class:"bf-h",text:"Lounaspassit"}),
+    opt(`Lounaspassi ${P.n5} buffetia`,`Arkisin ma–pe · voimassa ${P.m5} kk · säästä ${eur(P.arki*P.n5-P.p5)}`,P.p5,P.arki*P.n5,"passi","5",false),
+    opt(`Lounaspassi ${P.n10} buffetia`,`Arkisin ma–pe · voimassa ${P.m10} kk · säästä ${eur(P.arki*P.n10-P.p10)}`,P.p10,P.arki*P.n10,"passi","10",true),
+    mk("p",{class:"bf-sm",text:"Saat bonuspisteet heti ostosta (1 € = 1 p). Maksu Stripellä. Lippu ja passi tulevat tähän Oma tiliin ja sähköpostiisi."}));
+}
+// Paluu maksusta
+(()=>{try{const u=new URLSearchParams(location.search),id=u.get("buf"),m=u.get("maksu");if(!id)return;history.replaceState(null,"",location.pathname+"#buffet");
+  const go=async()=>{if(m==="peruttu"){await bufLoad({cancel:id});toast("Maksu peruttiin – mitään ei veloitettu.")}
+    else{for(let k=0;k<6;k++){await bufLoad();if((BUFS&&BUFS.items||[]).some(i=>i.id===id))break;await new Promise(r=>setTimeout(r,1500))}toast("Maksu onnistui – lippu on nyt Oma tilissä!")}
+    document.querySelector(".bd-ov")?.remove();bufSub()};
+  const w=setInterval(()=>{if(typeof USER!=="undefined"&&USER&&ORD!==null){clearInterval(w);go()}},400);setTimeout(()=>clearInterval(w),20000)}catch(e){}})();
 function vHub(){const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).split(" ")[0];document.body.classList.add("nh-on");
   const S=bState(),lbl={juoma:"0,33 l juoma",kaveri:"Kaverikutsu",palaa:"Paluukuponki",lahja:"Lahjakortti"};
   // 1) Pisteet
@@ -275,6 +327,7 @@ function vHub(){const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).sp
   requestAnimationFrame(()=>setTimeout(()=>{hero.querySelector(".nh-fill").style.width=pct+"%"},80));
   {const el=hero.querySelector(".nh-pts"),tot=S.q;let n=0;const st=()=>{n=Math.min(tot,n+Math.max(1,Math.ceil(tot/35)));el.textContent=n+" p";if(n<tot)requestAnimationFrame(st)};st()}
   vLive();
+  M.append(vBufBox());
   // 2) Tarjouskaruselli
   const P=[],pr=CFG&&CFG.promo,td=new Date().toLocaleDateString("sv-SE");
   if(pr&&pr.pct&&(!pr.from||td>=pr.from)&&(!pr.to||td<=pr.to))P.push({t:`${pr.note||"Etu"}: pääruuat <span>−${pr.pct}&nbsp;%</span>`,img:"malakai-special"});

@@ -126,6 +126,21 @@ Deno.serve(async (req) => {
       return j(res);
     }
     // Lahjakortti kassalla: haku ja veloitus
+    // Pizzabuffet: lipun / lounaspassin haku ja käyttö kassalla (tabletti)
+    if (b.action === "buf_look" || b.action === "buf_use") {
+      const raw = String(b.code ?? "").toUpperCase().replace(/^MALAKAI:/, "").replace(/[^A-Z0-9]/g, "").slice(0, 12);
+      if (!/^[BP][A-Z0-9]{6}$/.test(raw)) return j({ error: "Virheellinen koodi" }, 400);
+      if (b.action === "buf_use") { const { data, error } = await db.rpc("buffet_use", { p_code: raw }); if (error) throw error; return j({ code: raw, ...(data as any) }); }
+      const { data: it } = await db.from("buffet_items").select("id,kind,variant,name,email,code,uses_left,uses_total,status,reward,expires_at,price").eq("code", raw).maybeSingle();
+      if (!it || it.status === "maksu") return j({ error: "Koodia ei löydy. Tarkista koodi." }, 404);
+      const { data: last } = await db.from("buffet_uses").select("used_at").eq("item_id", it.id).order("used_at", { ascending: false }).limit(1);
+      return j({ ok: true, item: it, last: last?.[0]?.used_at || null });
+    }
+    if (b.action === "buf_today") {
+      const hd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }).format(d), t = hd(new Date());
+      const { data } = await db.from("buffet_uses").select("used_at,stamp,buffet_items(kind,variant,name,code,uses_left,uses_total,reward,price)").gte("used_at", new Date(Date.now() - 26 * 3600e3).toISOString()).order("used_at", { ascending: false }).limit(200);
+      return j({ uses: (data ?? []).filter((x: any) => hd(new Date(x.used_at)) === t) });
+    }
     if (b.action === "gift_use") {
       const code = String(b.code ?? "").trim().toUpperCase(), amt = Math.round(+b.amount * 100) / 100;
       if (!(amt > 0)) return j({ error: "Kirjoita summa" }, 400);

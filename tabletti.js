@@ -124,7 +124,36 @@ function head(){const n=NEW().length,k=RUN().length,oi=openInfo(),pa=paused();
   document.title=(n?"("+n+") UUSI TILAUS – ":"")+"Malakai Tilaukset";snd()}
 const seg=(opts,cur,fn)=>mk("div",{class:"seg"},opts.map(([v,t])=>mk("button",{class:v===cur?"on":"",text:t,onclick:()=>fn(v)})));
 
+// ---------- Buffetliput ja lounaspassit: skannaus kassalla
+let BF={res:null,list:null,stream:null,raf:0,busy:false};
+let JQ=null;const jsqr=()=>JQ||(JQ=new Promise((ok,no)=>{if(window.jsQR)return ok();const sc=document.createElement("script");sc.src="vendor/jsqr-1.4.0.js";sc.onload=ok;sc.onerror=no;document.head.append(sc)}));
+function bfStop(){cancelAnimationFrame(BF.raf);if(BF.stream){BF.stream.getTracks().forEach(t=>t.stop());BF.stream=null}}
+async function bfLook(code){if(BF.busy)return;BF.busy=true;try{const r=await api("buf_look",{code});BF.res=r.error?{error:r.error}:r}catch(e){BF.res={error:e.message||"Haku epäonnistui"}}finally{BF.busy=false}bfStop();render()}
+async function bfList(){try{const r=await api("buf_today",{});BF.list=r.uses||[]}catch(e){BF.list=[]}if(view==="liput")render()}
+async function bfScan(box){bfStop();box.textContent="";const v=mk("video",{playsinline:true,muted:true,autoplay:true});v.setAttribute("playsinline","");box.append(v,mk("i"));
+  try{BF.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){box.textContent="";box.append(mk("p",{text:"Kameraa ei saatu käyttöön. Salli kamera selaimen asetuksista tai kirjoita koodi alle."}));return}
+  v.srcObject=BF.stream;await v.play().catch(()=>{});const BD="BarcodeDetector"in window?new BarcodeDetector({formats:["qr_code"]}):null;if(!BD)await jsqr();
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});let n=0;
+  const loop=async()=>{if(!BF.stream)return;if(v.readyState>=2&&(n++%3===0)){let t="";try{if(BD){const r=await BD.detect(v);t=r[0]&&r[0].rawValue||""}else{const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);const r=window.jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});t=r?r.data:""}}catch(e){}
+    if(/^MALAKAI:[BP][A-Z0-9]{6}$/.test(t)){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}return bfLook(t)}}BF.raf=requestAnimationFrame(loop)};loop()}
+function vBuf(m){if(BF.list===null)bfList();
+  const cam=mk("div",{class:"bfv"},mk("div",null,mk("p",{style:"margin:0 0 14px",text:"Skannaa asiakkaan QR-koodi (Oma tili → Pizzabuffet)"}),btn("📷 Skannaa QR",async()=>bfScan(cam),"y")));
+  const inp=mk("input",{placeholder:"esim. P9X1-D4M",maxlength:"10",autocomplete:"off",autocapitalize:"characters"});inp.addEventListener("keydown",e=>{if(e.key==="Enter")bfLook(inp.value)});
+  const left=mk("div",null,cam,mk("div",{class:"bfm"},inp,btn("Hae koodi",async()=>bfLook(inp.value),"y")));
+  const R=BF.res,right=mk("div",{class:"bfr"});
+  if(!R)right.append(mk("h3",{style:"margin-top:0",text:"Buffetliput ja lounaspassit"}),mk("p",{text:"Skannaa koodi tai kirjoita se, niin näet onko lippu voimassa. Paina sitten Käytä – asiakas saa leiman."}));
+  else if(R.error)right.append(mk("span",{class:"bfno",text:"✕ "+R.error}),R.code?mk("p",{text:"Koodi "+R.code}):null,mk("div",{class:"bfb"},btn("Skannaa seuraava",async()=>{BF.res=null;render()},"")));
+  else if(R.done)right.append(mk("span",{class:"bfok",text:"✓ Käytetty – leima annettu"}),mk("h3",{text:R.done.kind==="passi"?"Lounaspassi":"Buffetlippu"}),mk("p",{text:(R.done.name||"")}),R.done.kind==="passi"?mk("p",null,mk("span",{class:"big",text:String(R.done.left)}),` / ${R.done.total} lounasta jäljellä`):null,mk("div",{class:"bfb"},btn("Skannaa seuraava",async()=>{BF.res=null;render()},"y")));
+  else{const it=R.item,ok=it.status==="aktiivinen"&&it.uses_left>0&&(!it.expires_at||Date.parse(it.expires_at)>Date.now()),dow=new Date(hToday()+"T12:00:00").getDay(),wk=dow>=1&&dow<=5,dayOk=wk||(it.kind==="lippu"&&it.variant==="vkl");
+    const nm=it.kind==="passi"?"Lounaspassi "+it.variant+" buffetia":"Buffetlippu "+(it.variant==="vkl"?"(kaikki päivät)":"(arki ma–pe)")+(it.reward?" · −30 %":"");
+    right.append(ok&&dayOk?mk("span",{class:"bfok",text:"✓ Voimassa"}):mk("span",{class:"bfno",text:"✕ "+(!ok?(it.uses_left<=0||it.status==="kaytetty"?"Jo käytetty"+(R.last?" "+new Date(R.last).toLocaleString("fi-FI",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):""):"Ei voimassa"):"Käy vain arkisin ma–pe")}),
+      mk("h3",{text:nm}),mk("p",{text:(it.name||it.email)+" · koodi "+it.code}),it.kind==="passi"?mk("p",null,mk("span",{class:"big",text:String(it.uses_left)}),` / ${it.uses_total} lounasta jäljellä`):null,
+      mk("p",{text:"Voimassa "+new Date(it.expires_at).toLocaleDateString("fi-FI")+" asti"}),
+      mk("div",{class:"bfb"},ok&&dayOk?btn(it.kind==="passi"?"Käytä 1 lounas":"Merkitse käytetyksi",async()=>{const r=await api("buf_use",{code:it.code});if(r.error){BF.res={error:r.error,code:it.code}}else{BF.res={done:r};BF.list=null}render()},"y"):null,btn("Peru",async()=>{BF.res=null;render()},"")))}
+  const L=BF.list||[];right.append(mk("div",{class:"bfl"},mk("b",{text:"Tänään käytetty: "+L.length}),...L.slice(0,12).map(u=>{const b=u.buffet_items||{};return mk("div",null,mk("span",{text:new Date(u.used_at).toLocaleTimeString("fi-FI",{hour:"2-digit",minute:"2-digit"})+" · "+(b.kind==="passi"?"Lounaspassi":"Buffetlippu")+" · "+(b.name||"")}),mk("b",{text:b.kind==="passi"?(b.uses_left+"/"+b.uses_total):(b.reward?"−30 %":"✓")}))})));
+  m.append(mk("div",{class:"bfw"},left,right))}
 function render(){if(!ORD){$("#m").textContent="";return}head();const m=$("#m");m.textContent="";m.scrollTop=0;
+  if(view!=="liput")bfStop();if(view==="liput")return vBuf(m);
   if(view==="aiemmat")return vPast(m);if(view==="tuotteet")return vProd(m);if(view==="asetukset")return vSet(m);
   const L=tab==="uudet"?NEW():tab==="kaynnissa"?RUN():READY(sub);
   if(!L.length){const oi=openInfo();

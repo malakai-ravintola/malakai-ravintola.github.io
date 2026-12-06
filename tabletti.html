@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fi"><head>
-<script>if(location.protocol==="http:"&&/malakairavintola\.fi$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta name="build" content="1796584624"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
+<script>if(location.protocol==="http:"&&/malakairavintola\.fi$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta name="build" content="1796586231"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Malakai Tilaukset">
 <title>Malakai Tilaukset</title>
 <link rel="icon" href="media/logo-malakai.svg"><link rel="apple-touch-icon" href="media/email/logo.png">
@@ -107,6 +107,19 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .cd.soon{background:#FFF4D9;color:#7A5400}.cd.soon .cd-b i{background:#E3A51C}
 .cd.late{background:#FDE7E3;color:#A3261A;animation:cdP 1.2s infinite}.cd.late .cd-b i{background:#E8432F}
 @keyframes cdP{50%{background:#FBD3CC}}
+.bfw{padding:16px;display:grid;gap:16px;grid-template-columns:1fr;max-width:1100px;margin:0 auto}
+@media(min-width:820px){.bfw{grid-template-columns:1fr 1fr}}
+.bfv{background:#111;border-radius:20px;aspect-ratio:4/3;position:relative;overflow:hidden;display:grid;place-items:center;color:#bbb;text-align:center}
+.bfv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bfv i{position:absolute;inset:14%;border:3px solid var(--y);border-radius:18px;pointer-events:none}
+.bfm{display:flex;gap:8px;margin-top:10px}.bfm input{flex:1;font:700 1.2rem ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:14px;border:1px solid var(--line);border-radius:12px}
+.bfr{background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.bfok{display:inline-flex;gap:8px;align-items:center;border-radius:999px;padding:7px 14px;font-weight:800;background:#E6F5EC;color:#1F7A43}
+.bfno{display:inline-flex;gap:8px;align-items:center;border-radius:999px;padding:7px 14px;font-weight:800;background:#FDE8E6;color:#B3121F;font-size:1.05rem}
+.bfr h3{font-size:1.6rem;margin:12px 0 4px}.bfr p{color:var(--mut);margin:4px 0}
+.bfr .big{font-size:3rem;font-weight:900;color:var(--ink)}
+.bfb{display:flex;gap:10px;margin-top:18px}.bfb .btn{flex:1;min-height:62px;font-size:1.15rem}
+.bfl{margin-top:16px;font-size:.95rem}.bfl div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
 </style></head><body>
 <div id="app">
 <div class="snd" id="snd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><b id="sndT">Napauta näyttöä – äänet käyttöön</b><button class="sb2" id="sndOn">Ota äänet käyttöön</button><button class="sx" id="sndX" aria-label="Sulje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -123,11 +136,12 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 <h2>Malakai Ravintola</h2><p class="sub">Nettitilaukset</p>
 <button class="mi" data-v="aktiiviset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 13a3 3 0 0 0 6 0"/></svg>Aktiiviset tilaukset</button>
 <button class="mi" data-v="aiemmat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Aiemmat tilaukset</button>
+<button class="mi" data-v="liput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2M19 15v2M15 19h2v2M21 19v2"/></svg>Buffetliput ja passit</button>
 <button class="mi" data-v="tuotteet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9zM7 5H5v16h8M17 11l3 3-6 6h-3v-3z"/></svg>Tuotelistan muokkaus</button>
 <hr><button class="mi" data-v="asetukset"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7 7 0 0 0-1.7-1L15 3.3h-4L10.6 6a7 7 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7 7 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Asetukset</button>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<script src="config.js?v=1796584624"></script><script src="data.js?v=1796584624"></script>
+<script src="config.js?v=1796586231"></script><script src="data.js?v=1796586231"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="tabletti.js?v=1796584624"></script>
+<script src="tabletti.js?v=1796586231"></script>
 </body></html>
