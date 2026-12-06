@@ -256,7 +256,7 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
     return { c, n, q, unit: Math.round((+S.dailyPrice + ex.length * XT.n + (x.gf ? GF : 0)) * 100) / 100, opt: ["Päivän pizza", x.gf ? "Gluteeniton pohja" : "", sp.length ? "Mausteet: " + sp.join(", ") : "", ex.length ? "Lisätäytteet: " + ex.join(", ") : ""].filter(Boolean).join(" · "), m: s(x.m, 120) };
   }
   if (c === "Paketti") {
-    const pk = (S.packs || []).find((p: any) => p.on && p.name === n);
+    const pk = (S.packs || []).find((p: any) => p.on && p.name === n && (!p.from || p.from <= today()) && (!p.until || p.until >= today()));
     if (!pk || !(+pk.price > 0)) throw new Error("Paketti ei ole enää saatavilla. Poista se ostoskorista.");
     const P = (S.menu?.Pizza?.items || []).filter((i: any[]) => +i[2] > 0 && i[0] !== "Oma valinta").map((i: any[]) => i[0]);
     const desc = (nm: string) => String(((S.menu?.["Dipit ja juomat"]?.items || []).find((i: any[]) => i[0] === nm) || [])[1] || "").split(",").map((v: string) => v.trim()).filter(Boolean);

@@ -557,8 +557,9 @@ window.SITE=/*BEGIN*/{
    "pickup": true
   },
   {
-   "on": true,
+   "on": false,
    "name": "Ateria 1 · Oma pizza",
+   "from": "2027-01-01",
    "price": 17,
    "pizzas": 0,
    "oma": 4,
@@ -570,8 +571,9 @@ window.SITE=/*BEGIN*/{
    "pickup": false
   },
   {
-   "on": true,
+   "on": false,
    "name": "Ateria 2 · Kebab",
+   "from": "2027-01-01",
    "price": 15.5,
    "pizzas": 0,
    "item": "Kebab ranskalaisilla",
@@ -584,8 +586,9 @@ window.SITE=/*BEGIN*/{
    "pickup": false
   },
   {
-   "on": true,
+   "on": false,
    "name": "Ateria 3 · Hot wings",
+   "from": "2027-01-01",
    "price": 15.9,
    "pizzas": 0,
    "item": "Hotwings-ateria",

@@ -38,7 +38,7 @@ const TODAY=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Helsinki"}).format
 const OFF=(S.offers||[]).filter(o=>o.on&&o.title&&o.price&&(!o.from||o.from<=TODAY)&&(!o.until||o.until>=TODAY));
 const offOf=n=>OFF.find(o=>o.title===n),offN=o=>{const m=String(o.title+" "+(o.text||"")).match(/(\d+)\s*pizza/i);return m?Math.min(+m[1],6):0};
 // ---------- Paketit (data.js: packs)
-const PACKS=(S.packs||[]).filter(p=>p.on&&p.name&&+p.price>0);
+const PACKS=(S.packs||[]).filter(p=>p.on&&p.name&&+p.price>0&&(!p.from||p.from<=TODAY)&&(!p.until||p.until>=TODAY));
 const packOf=n=>PACKS.find(p=>p.name===n);
 const itemOf=n=>{for(const k in M){const i=((M[k]||{}).items||[]).find(i=>i[0]===n);if(i)return i}return null};
 const itemDesc=(c,n)=>{const it=((M[c]||{}).items||[]).find(i=>i[0]===n);return it?String(it[1]||"").split(",").map(v=>v.trim()).filter(Boolean):[]};
