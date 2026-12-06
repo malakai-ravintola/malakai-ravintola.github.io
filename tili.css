@@ -292,3 +292,6 @@
 .bf-buy b{display:block;font-weight:800}.bf-buy small{display:block;color:#a39b90;font-size:.8rem;margin-top:2px}
 .bf-buy em{font:400 1.45rem Anton,sans-serif;font-style:normal;color:#f0c55e;white-space:nowrap;text-align:right}.bf-buy em s{display:block;font:500 .78rem Inter,sans-serif;color:#7d756b}
 .bf-buy:disabled{opacity:.6}
+.ac-spam{margin:0 0 14px;padding:14px 16px;border-radius:14px;border:1.5px dashed #E3A51C;background:rgba(227,165,28,.08)}
+.ac-spam b{display:block;font-size:1rem;color:#E3A51C;margin-bottom:4px}
+.ac-spam p{margin:0;font-size:.9rem;line-height:1.5;color:#e9e2d6}.ac-spam strong{color:#fff}
