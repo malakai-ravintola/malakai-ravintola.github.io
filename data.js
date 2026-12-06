@@ -559,7 +559,7 @@ window.SITE=/*BEGIN*/{
   {
    "on": true,
    "name": "Ateria 1 · Oma pizza",
-   "price": 17.9,
+   "price": 17,
    "pizzas": 0,
    "oma": 4,
    "drink": "Juoma 0,5 l",
@@ -572,7 +572,7 @@ window.SITE=/*BEGIN*/{
   {
    "on": true,
    "name": "Ateria 2 · Kebab",
-   "price": 15.9,
+   "price": 15.5,
    "pizzas": 0,
    "item": "Kebab ranskalaisilla",
    "hot": true,
