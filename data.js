@@ -520,7 +520,7 @@ window.SITE=/*BEGIN*/{
    "items": [
     [
      "Dippi",
-     "Paprikamajoneesi, valkosipulimajoneesi, remoulade, kurkkumajoneesi, aurajuusto, BBQ-kastike, sour cream, ranchmajoneesi, currymajoneesi",
+     "Paprikamajoneesi, valkosipulimajoneesi, remoulade, kurkkumajoneesi, aurajuusto, BBQ-kastike, sour cream, ranchmajoneesi, bearnaisemajoneesi",
      1.5,
      0,
      "1,50 € / kpl"
