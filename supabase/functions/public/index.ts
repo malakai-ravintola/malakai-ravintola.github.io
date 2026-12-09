@@ -920,6 +920,14 @@ Deno.serve(async (req) => {
       if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
       return j({ sent: await couponMails() });
     }
+    if (b.action === "stripe_pm") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      const d = await stripe("payment_method_configurations?limit=10");
+      const keys = ["card", "mobilepay", "apple_pay", "google_pay", "link", "klarna", "paypal", "revolut_pay", "sepa_debit", "amazon_pay"];
+      return j({ live: SK().startsWith("sk_live") || SK().startsWith("rk_live"), configs: (d.data ?? []).map((c: Record<string, any>) => ({ name: c.name, default: c.is_default, active: c.active,
+        methods: Object.fromEntries(keys.filter((k) => c[k]).map((k) => [k, { on: c[k].display_preference?.value, available: c[k].available }])) })) });
+    }
     if (b.action === "buf_remind" || b.action === "buf_remind_test") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
       if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
