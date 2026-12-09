@@ -49,6 +49,7 @@ const IC={
  koti:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  tilaukset:'<path d="M6 3h12l1 4H5zM5 7h14v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM9 11h6M9 15h6"/>',
  myynti:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ varaukset:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  buffet:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M7 10h4M7 14h3"/>',
  tilastot:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  tuotteet:'<path d="M4 6h16M4 12h16M4 18h10"/>',
@@ -58,8 +59,8 @@ const IC={
  yritys:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
 const svg=k=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.innerHTML=IC[k];return s};
-const NAV=[["koti","Koti"],["tilaukset","Tilaukset"],["myynti","Myyntiraportit"],["tuotteet","Tuotteet"],["kampanjat","Kampanjat"],["lahjakortit","Lahjakortit"],["asiakkaat","Asiakkaat"],["buffet","Buffetliput"],["tilastot","Kävijätilastot"],["yritys","Yritystiedot"]];
-const TITLE={koti:"Hei Hardi!",tilaukset:"Tilaukset",myynti:"Myyntiraportit",tuotteet:"Tuotteet",kampanjat:"Kampanjat",lahjakortit:"Lahjakortit",asiakkaat:"Asiakkaat",buffet:"Buffetliput ja lounaspassit",tilastot:"Kävijätilastot",yritys:"Yritystiedot"};
+const NAV=[["koti","Koti"],["tilaukset","Tilaukset"],["varaukset","Pöytävaraukset"],["myynti","Myyntiraportit"],["tuotteet","Tuotteet"],["kampanjat","Kampanjat"],["lahjakortit","Lahjakortit"],["asiakkaat","Asiakkaat"],["buffet","Buffetliput"],["tilastot","Kävijätilastot"],["yritys","Yritystiedot"]];
+const TITLE={koti:"Hei Hardi!",tilaukset:"Tilaukset",myynti:"Myyntiraportit",tuotteet:"Tuotteet",kampanjat:"Kampanjat",lahjakortit:"Lahjakortit",asiakkaat:"Asiakkaat",buffet:"Buffetliput ja lounaspassit",varaukset:"Pöytävaraukset",tilastot:"Kävijätilastot",yritys:"Yritystiedot"};
 
 function boot(){document.body.classList.add("in");
   $("#mn").onclick=()=>$("#dr").classList.add("open");$("#drx").onclick=()=>$("#dr").classList.remove("open");
@@ -104,7 +105,7 @@ async function saveFile(blob,name){const iOS=/iPad|iPhone|iPod/.test(navigator.u
 // ---------- Näkymät
 function render(){nav();newbar();const m=$("#m");m.textContent="";$("#ttl").textContent=TITLE[view]||(view="koti",TITLE.koti);
   if(ORD===null){m.append(mk("div",{class:"card"},mk("p",{class:"mut",text:"Ladataan…"})));return}
-  ({koti:vKoti,tilaukset:vTil,myynti:vRep,tuotteet:vProd,kampanjat:vCamp,lahjakortit:vGift,asiakkaat:vCust,buffet:vBuf,tilastot:vStats,yritys:vYri})[view](m)}
+  ({koti:vKoti,tilaukset:vTil,myynti:vRep,tuotteet:vProd,kampanjat:vCamp,lahjakortit:vGift,asiakkaat:vCust,buffet:vBuf,varaukset:vRes,tilastot:vStats,yritys:vYri})[view](m)}
 
 const dl1=(a,b,lbl)=>{const p=pct(a,b);return mk("div",{class:"dl"},mk("i",{class:p>=0?"up":"dn",text:(p>=0?"↑ ":"↓ ")+Math.abs(p)+" %"})," "+lbl)};
 function todayHours(){const k=wd(hToday()),h=(SITE.hours||{})[k];return h&&h[0]?h[0].replace(":",".")+"–"+h[1].replace(":","."):"suljettu"}
@@ -477,5 +478,44 @@ function vBuf(m){
   SB.rpc("buffet_stats").then(({data,error})=>{if(view!=="buffet")return;
     if(error||!data){box.textContent="";box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Lataus epäonnistui. Kirjaudu uudelleen ja yritä hetken päästä."})));return}
     BST=data;bstAt=Date.now();draw(data)});
+}
+
+// ---------- Pöytävaraukset
+const RTPL=[["Vahvistus","confirm","Pöytävarauksesi on vahvistettu","Hei {nimi}!\n\nPöytävarauksesi Malakai Ravintolaan on vahvistettu:\n{pvm} klo {klo}, {hlo} hlö.\n\nTervetuloa! Jos suunnitelmat muuttuvat, ilmoitathan meille numeroon 045 353 7000.\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä"],
+ ["Täynnä","cancel","Pöytävarauksestasi","Hei {nimi}!\n\nKiitos varauspyynnöstäsi. Valitettavasti meillä on {pvm} klo {klo} jo täyttä, emmekä voi vahvistaa varausta.\n\nSoita meille 045 353 7000, niin etsitään sinulle toinen sopiva aika.\n\nMalakai Ravintola"],
+ ["Ehdota toista aikaa","cancel","Pöytävarauksestasi","Hei {nimi}!\n\nKiitos varauspyynnöstäsi. Toivomasi aika {pvm} klo {klo} on valitettavasti täynnä, mutta meillä olisi tilaa samana päivänä klo [kirjoita aika].\n\nSopiiko se? Tee uusi varaus sivuillamme tai soita 045 353 7000.\n\nMalakai Ravintola"],
+ ["Ravintola peruu","cancel","Varauksesi on jouduttu perumaan","Hei {nimi}!\n\nJoudumme valitettavasti perumaan pöytävarauksesi {pvm} klo {klo} ({hlo} hlö). Pahoittelemme tilannetta.\n\nSoita meille 045 353 7000, niin sovitaan uusi aika.\n\nMalakai Ravintola"]];
+let RES=null,resAt=0,rFilt="tulevat";
+const rToday=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Helsinki"});
+const rWd=d=>["su","ma","ti","ke","to","pe","la"][new Date(d+"T12:00").getDay()],rFd=d=>{const[y,m,dd]=d.split("-");return +dd+"."+ +m+"."},rTm=t=>String(t||"").slice(0,5).replace(":",".");
+const rFill=(t,r)=>t.replace(/\{nimi\}/g,(r.name||"").split(" ")[0]).replace(/\{pvm\}/g,rWd(r.date)+" "+rFd(r.date)).replace(/\{klo\}/g,rTm(r.time)).replace(/\{hlo\}/g,r.guests);
+async function resLoad(){const{data,error}=await SB.from("reservations").select("*").order("date").order("time");if(error)throw error;RES=data||[];resAt=Date.now()}
+function vRes(m){const box=mk("div");m.append(box);
+  const draw=()=>{box.textContent="";const t=rToday(),L=RES||[];
+    const up=L.filter(r=>r.date>=t&&r.status!=="peruttu"),wait=L.filter(r=>r.status==="uusi"&&r.date>=t),td=L.filter(r=>r.date===t&&r.status!=="peruttu");
+    const g=(lbl,v,sub)=>mk("div",{class:"kpi"},mk("small",{text:lbl}),mk("b",{text:String(v)}),mk("span",{class:"dl",text:sub}));
+    box.append(mk("section",{class:"card"},mk("div",{class:"kpis st-k"},g("Odottaa vastausta",wait.length,"hyväksy tai peru"),g("Tänään",td.length,td.reduce((a,r)=>a+(+r.guests||0),0)+" hlö"),g("Tulevat",up.length,up.reduce((a,r)=>a+(+r.guests||0),0)+" hlö yhteensä"),g("Kaikki varaukset",L.length,"koko historia"))));
+    const F=[["tulevat","Tulevat"],["odottaa","Odottaa"],["tanaan","Tänään"],["menneet","Menneet"],["perutut","Perutut"]],ch=mk("div",{class:"chips",style:"margin:4px 0 12px"});
+    F.forEach(([k,l])=>{const b=mk("button",{class:"chip"+(rFilt===k?" on":""),text:l});b.onclick=()=>{rFilt=k;draw()};ch.append(b)});
+    let rows={tulevat:up,odottaa:wait,tanaan:td,menneet:L.filter(r=>r.date<t).reverse(),perutut:L.filter(r=>r.status==="peruttu").reverse()}[rFilt];
+    const card=mk("section",{class:"card"},mk("h2",{text:"Pöytävaraukset"}),ch);
+    if(!rows.length)card.append(mk("p",{class:"mut",text:"Ei varauksia tässä näkymässä."}));
+    let last="";rows.forEach(r=>{if(r.date!==last){last=r.date;card.append(mk("h3",{class:"rv-d",text:(r.date===t?"Tänään · ":"")+rWd(r.date)+" "+rFd(r.date)}))}card.append(resRow(r))});
+    box.append(card)};
+  const resRow=r=>{const st={uusi:["Odottaa","w"],vahvistettu:["Vahvistettu","ok"],peruttu:["Peruttu","x"]}[r.status]||[r.status,""];
+    const row=mk("div",{class:"rv-r "+r.status}),act=mk("div",{class:"rv-a"});
+    const open=kind=>{const old=row.querySelector(".rv-f");if(old)old.remove();const tl=RTPL.filter(x=>x[1]===kind),sel=mk("select"),sub=mk("input"),bd=mk("textarea",{rows:8});
+      tl.forEach((x,i)=>sel.add(new Option(x[0],i)));const ld=()=>{const x=tl[+sel.value];sub.value=x[2];bd.value=rFill(x[3],r)};sel.onchange=ld;ld();
+      const send=mk("button",{class:"btn",text:kind==="confirm"?"Vahvista ja lähetä viesti":"Peru ja lähetä viesti"}),cn=mk("button",{class:"btn o",text:"Sulje"});
+      cn.onclick=()=>f.remove();send.onclick=async()=>{send.disabled=true;try{const j=await api("reply",{id:r.id,status:kind==="confirm"?"vahvistettu":"peruttu",subject:sub.value,body:bd.value,email:true,sms:false});
+        toast(kind==="confirm"?(j.mail?"Vahvistettu – viesti lähetetty":"Vahvistettu (sähköpostia ei lähetetty)"):(j.mail?"Peruttu – viesti lähetetty":"Peruttu"));await resLoad();draw()}catch(e){toast(e.message,true);send.disabled=false}};
+      const f=mk("div",{class:"rv-f"},r.email?null:mk("p",{class:"mut",text:"Asiakas ei antanut sähköpostia – soita hänelle: "+r.phone}),mk("label",{text:"Viestipohja"}),sel,mk("label",{text:"Otsikko"}),sub,mk("label",{text:"Viesti"}),bd,mk("div",{class:"rv-a"},send,cn));row.append(f)};
+    if(r.status==="uusi"){const a=mk("button",{class:"btn",text:"Hyväksy"}),p=mk("button",{class:"btn o",text:"Peru"});a.onclick=()=>open("confirm");p.onclick=()=>open("cancel");act.append(a,p)}
+    else if(r.status==="vahvistettu"&&r.date>=rToday()){const p=mk("button",{class:"btn o",text:"Peru"});p.onclick=()=>open("cancel");act.append(p)}
+    row.append(mk("div",{class:"rv-m"},mk("div",{class:"rv-t"},mk("b",{text:rTm(r.time)})),mk("div",{class:"rv-i"},mk("b",{text:r.name+" · "+r.guests+" hlö"})," ",mk("span",{class:"rv-s "+st[1],text:st[0]}),
+      mk("small",null,mk("a",{href:"tel:"+r.phone,text:r.phone}),r.email?" · ":"",r.email?mk("a",{href:"mailto:"+r.email,text:r.email}):""),r.note?mk("small",{class:"rv-n",text:"“"+r.note+"”"}):null),act));return row};
+  if(RES&&Date.now()-resAt<20000){draw();return}
+  box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Ladataan…"})));
+  resLoad().then(()=>{if(view==="varaukset")draw()}).catch(()=>{box.textContent="";box.append(mk("section",{class:"card"},mk("p",{class:"mut",text:"Varauksia ei voitu ladata. Yritä hetken päästä uudelleen."})))});
 }
 })();
