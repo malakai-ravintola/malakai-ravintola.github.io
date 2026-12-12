@@ -35,7 +35,7 @@ var B=S.buffet||{};
 if(B.lapset&&B.lapset.length){$("#kids").textContent="Lapset "+B.lapset.map(function(l){return l[0].replace("-vuotiaat"," v")+" "+eur(l[1])}).join(" · ")+" · alle 3 v maksutta";}
 
 /* Punainen kisko */
-var RAIL=[["Mio Special","mio-special"],["Rolex","rolex"],["Chicken Hawai","chicken-hawai"],["Romeo","romeo"],["Pepperoni Pizza","pepperoni"],["Kebab Pizza","kebab"],["Americano","americano"],["Opera Special","opera"],["Margarita Mozzarella","margarita-uusi"],["Barbeque","bbq"]];
+var RAIL=[["Mio Special","mio-special"],["Rolex","rolex"],["Chicken Hawai","chicken-hawai"],["Romeo","romeo"],["Pepperoni Pizza","pepperoni"],["Kebab Pizza","kebab"],["Americano","americano-v2"],["Opera Special","opera"],["Margarita Mozzarella","margarita-uusi"],["Barbeque","bbq"]];
 $("#rail").innerHTML=RAIL.map(function(r){var it=find(r[0]);if(!it)return "";
   return '<a class="pz" href="tilaa.html"><div class="pi"><img src="media/tilaa/t/'+r[1]+'.webp?v=18" alt="'+r[0]+'" loading="lazy"></div><h3>'+r[0].replace(" Pizza","")+'</h3><p>'+it[1]+'</p><b>'+eur(it[2])+'</b></a>'}).join("");
 

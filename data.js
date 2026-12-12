@@ -16,7 +16,7 @@ window.SITE=/*BEGIN*/{
   },
   "to": {
    "name": "Americano",
-   "img": "media/pizza-to.webp?v=2"
+   "img": "media/pizza-to-v3.webp?v=3"
   },
   "pe": {
    "name": "Mamma Mia",
