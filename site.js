@@ -1,4 +1,6 @@
 (function(){
+// Jos jokin tyylitiedosto ei latautunut (heikko yhteys, rikki välimuisti), ladataan se uudelleen
+try{const fixCss=()=>{document.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{if(!/^https?:\/\/(malakairavintola\.fi|localhost|[^/]*github\.io)/.test(l.href)&&!/^\//.test(l.getAttribute("href")||"")&&/^https?:/.test(l.getAttribute("href")||""))return;let ok=false;try{ok=!!(l.sheet&&l.sheet.cssRules&&l.sheet.cssRules.length)}catch(e){ok=false}if(!ok&&!l.dataset.rt){const n=l.cloneNode();n.dataset.rt="1";n.href=l.href.split("?")[0]+"?r="+Date.now();n.onload=()=>l.remove();l.parentNode.insertBefore(n,l.nextSibling)}})};if(document.readyState==="complete")fixCss();else addEventListener("load",fixCss);setTimeout(fixCss,4000)}catch(e){}
 // Uusin versio: jos sivu on vanha, ladataan uudelleen kerran
 try{const b=document.querySelector('meta[name="build"]');if(b)fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!==b.content&&sessionStorage.getItem("rl")!==v){sessionStorage.setItem("rl",v);location.reload()}}).catch(()=>{})}catch(e){}
 
