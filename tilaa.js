@@ -243,7 +243,7 @@ function kpCart(i){const parts=String(i.opt||"").split(" · "),x={c:i.c,n:i.n,q:
   history.replaceState(null,"",location.pathname+location.hash);kpBanner();draw()}catch(e){}})();
 function kpBanner(){const old=document.getElementById("odKpB");if(old)old.remove();if(!KP)return;const d=document.createElement("div");d.id="odKpB";d.className="od-refb od-kpb";
   const dt=KP.exp?new Date(KP.exp).toLocaleDateString("fi-FI"):"";
-  d.innerHTML=`<b>🎁 Kiitoskuponki −${eur(KP.eur)} käytössä</b><span>Alennus vähennetään automaattisesti${KP.min?" (tilaus väh. "+eur(KP.min)+")":""}${dt?" · voimassa "+dt+" asti":""}.</span>`;
+  d.innerHTML=`<b>Kiitoskuponki −${eur(KP.eur)} käytössä</b><span>Alennus vähennetään automaattisesti${KP.min?" (tilaus väh. "+eur(KP.min)+")":""}${dt?" · voimassa "+dt+" asti":""}.</span>`;
   const m=document.getElementById("top");if(m)m.prepend(d)}
 async function bonusLoad(){if(!SBC)return;try{const{data:{session}}=await SBC.auth.getSession();if(!session){BON={pts:null,email:"",at:"",cps:[]};return bonus()}
   BON.email=String(session.user.email||"").toLowerCase();BON.at=session.access_token;

@@ -559,15 +559,15 @@ async function reviewMail(o: any, exp: Date | null, test = false, code = "") {
   const fn = String(o.name || "").split(" ")[0] || "Hei", ce = eur(KIITOS.eur), until = exp ? fdt(exp) : "";
   const again = code ? `${SITE}/tilaa.html?kp=${code}&uusi=1` : `${SITE}/tilaa.html`, other = code ? `${SITE}/tilaa.html?kp=${code}` : `${SITE}/tilaa.html`;
   const min = eur(KIITOS.eur * BONUS.minMul);
-  const cpTxt = exp ? `🎁 KIITOKSEKSI −${ce} SEURAAVASTA TILAUKSESTA\nVoimassa ${until} asti (tilaus väh. ${min}). Ei tarvitse kirjautua – kuponki on jo valmiina linkissä:\n\n👉 Tilaa sama uudelleen −${ce}: ${again}\n👉 Valitse jotain muuta −${ce}: ${other}\n\n` : "";
+  const cpTxt = exp ? `KIITOKSEKSI −${ce} SEURAAVASTA TILAUKSESTA\nVoimassa ${until} asti (tilaus väh. ${min}). Ei tarvitse kirjautua – kuponki on jo valmiina linkissä:\n\n👉 Tilaa sama uudelleen −${ce}: ${again}\n👉 Valitse jotain muuta −${ce}: ${other}\n\n` : "";
   const cpHtml = exp ? `<div style="margin:4px 0 18px;border:2px dashed #E3A51C;border-radius:16px;padding:22px 16px 20px;text-align:center;background:#FFF9EA">
-      <div style="font:800 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#9A6A00">🎁 KIITOKSEKSI SINULLE</div>
+      <div style="font:800 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#9A6A00">KIITOKSEKSI SINULLE</div>
       <div style="font:900 56px/1.05 Arial,Helvetica,sans-serif;color:#B3121B;margin:8px 0 4px">−${ce}</div>
       <div style="font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#2B2118">seuraavasta nettitilauksestasi</div>
       <div style="margin:16px 0 4px">` + E.btn(again, `Tilaa sama uudelleen −${ce}`) + `</div>
       <div style="margin:2px 0 10px"><a href="${other}" style="font:bold 14px Arial,Helvetica,sans-serif;color:#2B2118;text-decoration:underline">tai valitse jotain muuta →</a></div>
       <div style="font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Ei kirjautumista – kuponki on jo valmiina linkissä.<br>Voimassa <b>${until}</b> asti · tilaus väh. ${min}</div></div>` : "";
-  await mail(o.email, (test ? "[TESTI] " : "") + (exp ? `🎁 Sinulle −${ce} kiitokseksi, ${fn}!` : `Miten onnistuimme, ${fn}? ⭐`),
+  await mail(o.email, (test ? "[TESTI] " : "") + (exp ? `Sinulle −${ce} kiitokseksi, ${fn}!` : `Miten onnistuimme, ${fn}? ⭐`),
     `Hei ${fn}!\n\nKiitos, että tilasit Malakaista! Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui.\n\n` + cpTxt +
     `⭐ Miten onnistuimme? Kerro kokemuksesi Googlessa – se vie alle minuutin:\n👉 ${REVIEW}\n\n` +
     `Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin. Luemme jokaisen palautteen itse.\n\n` +
