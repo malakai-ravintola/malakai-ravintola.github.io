@@ -180,7 +180,7 @@ function vProfile(part){const me=USER.user_metadata||{},I=(k,a={})=>mk("input",{
   if(part==="f")return M.append(f);if(part==="g")return M.append(g);M.append(mk("div",{class:"ac-grid"},f,g))}
 // ---------- Tili-keskus (sovellustyylinen)
 const IC={gift:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3.5-5-1s3 1 5 1c2 0 5 .5 5-1s-3.5-2-5 1"/>',rc:'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',hist:'<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',res:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>',me:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c0-3.7 2.9-6 6.5-6 1.5 0 2.9.4 4 1.1"/><path d="M18 21s-3.2-2-3.2-4.1a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8C21.2 19 18 21 18 21z"/>',
-  per:'<circle cx="12" cy="7.5" r="3.5"/><path d="M7 21v-4.5a5 5 0 0 1 10 0V21"/>',addr:'<path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10M12 14v3"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',
+  per:'<circle cx="12" cy="7.5" r="3.5"/><path d="M7 21v-4.5a5 5 0 0 1 10 0V21"/>',addr:'<path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/>',card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10M12 14v3"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',
   cp:'<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',off:'<path d="M12 2.5l2.6 1.9 3.2-.2.9 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-.9 3.1-3.2-.2L12 21.5l-2.6-1.9-3.2.2-.9-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9.9-3.1 3.2.2z"/><path d="M9 15l6-6"/><circle cx="9.3" cy="9.3" r=".9"/><circle cx="14.7" cy="14.7" r=".9"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',chev:'<path d="M9 5l7 7-7 7"/>'};
 const ico=(k,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.7}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 function capture(fn){const keep=M;M=document.createElement("div");try{fn()}finally{}const out=M;M=keep;return out}
@@ -233,7 +233,18 @@ const SUBS={
     box.append(mk("a",{class:"ac-btn y",href:"index.html#varaa",style:"margin-top:16px",text:"Varaa pöytä"}))},
   henkilotiedot:()=>sub("Henkilö- ja osoitetiedot",capture(()=>vProfile("f")),"henkilotiedot"),
   kirjautuminen:()=>sub("Kirjautumistiedot",capture(()=>vProfile("g")),"kirjautuminen"),
+  kortit:()=>{const box=mk("div",null,mk("p",{class:"ac-mut",text:"Ladataan…"}));sub("Tallennetut kortit",box,"kortit");cardsLoad(box)},
 };
+async function cardsLoad(box,act,id){
+  let r=null;try{const{data:{session}}=await SB.auth.getSession();r=await pub({action:act||"cards",at:session&&session.access_token,id})}catch(e){}
+  box.textContent="";
+  if(!r||r.error){box.append(mk("p",{class:"ac-mut",text:(r&&r.error)||"Kortteja ei voitu ladata. Yritä hetken päästä uudelleen."}));return}
+  const B={visa:"Visa",mastercard:"Mastercard",amex:"American Express",cartes_bancaires:"Cartes Bancaires"};
+  if(!r.cards.length)box.append(mk("p",{class:"ac-mut",text:"Sinulla ei ole tallennettuja kortteja. Kun maksat nettitilauksen kortilla, voit rastittaa maksusivulla ”Tallenna kortti”, niin kortti on seuraavalla kerralla valmiina."}));
+  r.cards.forEach(c=>{const del=mk("button",{type:"button",class:"hb-del",text:"Poista",onclick:async()=>{if(!confirm("Poistetaanko kortti •••• "+c.last4+"?"))return;del.disabled=true;del.textContent="Poistetaan…";await cardsLoad(box,"card_del",c.id);toast("Kortti poistettu")}});
+    box.append(mk("div",{class:"hb-row"},mk("span",{class:"hb-i",html:ico("card")}),mk("span",{class:"hb-t"},mk("b",{text:(B[String(c.brand).toLowerCase()]||String(c.brand).replace(/^./,x=>x.toUpperCase()))+" •••• "+c.last4}),mk("small",{text:"Voimassa "+String(c.m).padStart(2,"0")+"/"+String(c.y).slice(-2)})),del))});
+  box.append(mk("p",{class:"ac-mut",style:"margin-top:16px;font-size:13px",text:"🔒 Korttitiedot säilyttää maksunvälittäjä Stripe. Malakai Ravintola ei näe eikä tallenna kortin numeroa."}));
+}
 // ---------- Kaverikutsu ja synttärijuoma
 let ME=null;
 const refUrl=()=>ME&&ME.ref&&ME.refOk!==false?"https://malakairavintola.fi/tilaa.html?ref="+ME.ref:"https://malakairavintola.fi/tilaa.html";
@@ -360,7 +371,7 @@ function vHub(){const nm=(USER.user_metadata?.name||USER.email.split("@")[0]).sp
   M.append(H("Oma tili"),mk("div",{class:"nh-tiles"},gift,
     T("rc","Digikuitit","Kuitit nettitilauksista",SUBS.digikuitit),T("hist","Tilaushistoria","Tilaa uudelleen ja arvioi",SUBS.historia),
     T("res","Pöytävaraukset","Omat varaukset",SUBS.varaukset),T("share","Kutsu kaveri","Saatte molemmat 5 €",shareApp),
-    T("per","Omat tiedot","Nimi, puhelin, osoite",SUBS.henkilotiedot),T("lock","Kirjautuminen","Sähköposti ja salasana",SUBS.kirjautuminen)));
+    T("per","Omat tiedot","Nimi, puhelin, osoite",SUBS.henkilotiedot),T("card","Tallennetut kortit","Maksa nopeammin",SUBS.kortit),T("lock","Kirjautuminen","Sähköposti ja salasana",SUBS.kirjautuminen)));
   M.append(mk("div",{class:"ac-grid"},vInvite(),vBday()));
   M.append(mk("button",{type:"button",class:"nh-out",text:"Kirjaudu ulos",onclick:async()=>{clearInterval(poll);try{localStorage.removeItem("mk_last")}catch(e){}await SB.auth.signOut({scope:"local"});document.body.classList.remove("nh-on");toast("Kirjauduit ulos")}}));
   // 6) Tilausnappi

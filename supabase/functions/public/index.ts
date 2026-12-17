@@ -468,6 +468,16 @@ async function refOwner(code: string, email: string, phone: string) {
   if (phone && c.phone && norm(String(c.phone)) === norm(phone)) return null;
   return { code: c0, name: String(c.name || "").split(" ")[0] || "Kaverisi" };
 }
+// ---------- Tallennetut kortit (kortin tiedot säilyvät Stripessä, täällä vain Stripe-asiakkaan tunnus)
+async function stripeCust(email: string, create: boolean): Promise<string | null> {
+  const { data } = await db.from("stripe_customers").select("customer_id").eq("email", email).maybeSingle();
+  if (data?.customer_id) return data.customer_id;
+  if (!create || !SK()) return null;
+  const c = await stripe("customers", { email, "metadata[site]": "malakairavintola.fi" }, "cus-" + email);
+  const { error } = await db.from("stripe_customers").insert({ email, customer_id: c.id });
+  if (error) { const { data: d2 } = await db.from("stripe_customers").select("customer_id").eq("email", email).maybeSingle(); return d2?.customer_id ?? c.id; }
+  return c.id;
+}
 async function authUser(at: unknown) {
   if (!at) return null;
   const { data: u } = await db.auth.getUser(s(at, 4000));
@@ -761,12 +771,20 @@ async function placeOrder(b: any) {
   if (online) {
     const cents = Math.round(payable * 100), ret = `${SITE}/tilaa.html?t=${row.id}&maksu=`;
     try {
-      const ses = await stripe("checkout/sessions", { mode: "payment", locale: "fi", customer_email: o.email, client_reference_id: row.id,
+      let CU: Record<string, string> = { customer_email: o.email };
+      try {
+        const au = await authUser(b.at);
+        if (au && String(au.email).toLowerCase() === o.email) { const cid = await stripeCust(o.email, true); if (cid) CU = { customer: cid, "saved_payment_method_options[payment_method_save]": "enabled" }; }
+      } catch (_) { /* kortin tallennus ei saa estää tilausta */ }
+      const mkSes = (cu: Record<string, string>, k: string) => stripe("checkout/sessions", { mode: "payment", locale: "fi", ...cu, client_reference_id: row.id,
         "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(cents),
         "line_items[0][price_data][product_data][name]": `Malakai Ravintola – tilaus #${row.no}`,
         "line_items[0][price_data][product_data][description]": items.map((i: any) => `${i.q} × ${i.n}`).join(", ").slice(0, 300) + (kind === "kuljetus" ? " · kotiinkuljetus" : " · nouto"),
         "metadata[order_id]": row.id, "metadata[no]": String(row.no), "payment_intent_data[metadata][order_id]": row.id, "payment_intent_data[description]": `Malakai tilaus #${row.no}`,
-        expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60), success_url: ret + "ok", cancel_url: ret + "peruttu" }, "ord-" + row.id);
+        expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60), success_url: ret + "ok", cancel_url: ret + "peruttu" }, k);
+      let ses: any;
+      try { ses = await mkSes(CU, "ord-" + row.id + (CU.customer ? "-c" : "")); }
+      catch (e) { if (!CU.customer) throw e; ses = await mkSes({ customer_email: o.email }, "ord-" + row.id); }
       await db.from("orders").update({ stripe_session: ses.id }).eq("id", row.id);
       return j({ ok: true, pay_url: ses.url, t: row.id, no: row.no, total: o.total, gift: o.gift_amt || 0, discount: o.discount, earn: Math.floor(o.total) });
     } catch (e) {
@@ -892,6 +910,18 @@ Deno.serve(async (req) => {
       const R = await refOwner(s(b.code, 12), s(b.e, 120).toLowerCase(), s(b.p, 30));
       return j(R ? { ok: true, name: R.name, eur: REF_EUR, min: REF_MIN } : { ok: false });
     }
+    if (b.action === "cards" || b.action === "card_del") {
+      const u = await authUser(b.at); if (!u) return j({ error: "Kirjaudu sisään." }, 401);
+      const cid = await stripeCust(String(u.email).toLowerCase(), false);
+      if (!cid) return j({ ok: true, cards: [] });
+      if (b.action === "card_del") {
+        const pm = await stripe("payment_methods/" + encodeURIComponent(s(b.id, 80))).catch(() => null);
+        if (!pm || pm.customer !== cid) return j({ error: "Korttia ei löydy." }, 404);
+        await stripe(`payment_methods/${pm.id}/detach`, {});
+      }
+      const L = await stripe(`customers/${cid}/payment_methods?type=card&limit=10`);
+      return j({ ok: true, cards: (L.data || []).map((p: any) => ({ id: p.id, brand: p.card?.display_brand || p.card?.brand || "kortti", last4: p.card?.last4, m: p.card?.exp_month, y: p.card?.exp_year })) });
+    }
     if (b.action === "me") {
       const u = await authUser(b.at); if (!u) return j({ error: "Kirjaudu sisään." }, 401);
       const em = String(u.email).toLowerCase();
@@ -919,6 +949,16 @@ Deno.serve(async (req) => {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
       if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
       return j({ sent: await couponMails() });
+    }
+    if (b.action === "card_save_test") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      const cid = await stripeCust("korttitesti@malakairavintola.fi", true);
+      const ses = await stripe("checkout/sessions", { mode: "payment", locale: "fi", customer: cid!, "saved_payment_method_options[payment_method_save]": "enabled",
+        "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": "100",
+        "line_items[0][price_data][product_data][name]": "Korttitallennuksen testi", success_url: SITE + "/tili.html", cancel_url: SITE + "/tili.html" });
+      await stripe(`checkout/sessions/${ses.id}/expire`, {}).catch(() => {});
+      return j({ ok: true, customer: cid, session: ses.id, save: ses.saved_payment_method_options });
     }
     if (b.action === "stripe_pm") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
