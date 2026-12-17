@@ -569,14 +569,14 @@ async function reviewMail(o: any, exp: Date | null, test = false, code = "") {
       <div style="font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Ei kirjautumista – kuponki on jo valmiina linkissä.<br>Voimassa <b>${until}</b> asti · tilaus väh. ${min}</div></div>` : "";
   await mail(o.email, (test ? "[TESTI] " : "") + (exp ? `🎁 Sinulle −${ce} kiitokseksi, ${fn}!` : `Miten onnistuimme, ${fn}? ⭐`),
     `Hei ${fn}!\n\nKiitos, että tilasit Malakaista! Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui.\n\n` + cpTxt +
-    `⭐ Kertoisitko kokemuksestasi Googlessa? Se vie alle minuutin ja auttaa pientä paikallista ravintolaa todella paljon:\n👉 ${REVIEW}\n\n` +
+    `⭐ Miten onnistuimme? Kerro kokemuksesi Googlessa – se vie alle minuutin:\n👉 ${REVIEW}\n\n` +
     `Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin. Luemme jokaisen palautteen itse.\n\n` +
     `Tervetuloa uudelleen!\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000\n${SITE}\n\n` +
     `(Tilaus #${o.no}. Et halua palautepyyntöjä jatkossa? Vastaa tähän viestiin sanalla "ei kiitos".)`, undefined,
     E.shell({ pre: exp ? `Kiitos tilauksesta! Seuraavasta tilauksestasi −${ce} – tilaa sama uudelleen yhdellä napilla.` : "Kertoisitko kokemuksestasi? Se vie alle minuutin.", tag: "Kiitos tilauksesta", title: exp ? `Kiitos, ${E.esc(fn)}! Tässä sinulle −${ce}` : `Miten onnistuimme, ${E.esc(fn)}?`,
       body: E.p(`Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui! Kiitokseksi saat alennuksen seuraavasta tilauksesta.`) + cpHtml +
         `<div style="border-top:1px solid #EAE5DC;margin:22px 0 0;padding-top:20px"><div style="font:bold 17px/1.4 Arial,Helvetica,sans-serif;color:#2B2118">Miten onnistuimme?</div>` +
-        E.p("Olemme pieni paikallinen ravintola Sääksjärvellä, ja jokainen Google-arvio auttaa meitä todella paljon. Se vie alle minuutin.") +
+        E.p("Kerro kokemuksesi Googlessa – se vie alle minuutin.") +
         `<div style="font-size:28px;letter-spacing:6px;color:#E3A51C;padding:0 0 12px">★★★★★</div>` + E.btn(REVIEW, "Anna arvio Googlessa", true) + `</div>` +
         `<p style="margin:18px 0 0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.</p>`,
       foot: `<p style="margin:0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Tilaus #${o.no}. Et halua palautepyyntöjä? Vastaa tähän viestiin sanalla "ei kiitos".</p>` }));
