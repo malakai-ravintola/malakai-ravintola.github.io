@@ -187,16 +187,17 @@ async function markBufGroup(id: string, pi: string) {
 async function bufGroupMail(grp: string) {
   const { data: its } = await db.from("buffet_items").select("*").eq("grp", grp).eq("status", "aktiivinen").order("code");
   if (!its?.length) return;
-  const f = its[0], n = its.length, nm = bufName(f), passi = f.kind === "passi", fn = String(f.name || "").split(" ")[0] || "Hei", tot = its.reduce((a: number, x: any) => a + +x.price, 0), until = fdt(f.expires_at);
-  const link = `${SITE}/passi.html?g=${grp}`, codes = its.map((x: any) => x.code);
+  const mix = new Set(its.map((x: any) => x.kind + x.variant)).size > 1;
+  const f = its[0], n = its.length, nm = mix ? "Lounaspassit ja buffetliput" : bufName(f), passi = mix || f.kind === "passi", fn = String(f.name || "").split(" ")[0] || "Hei", tot = its.reduce((a: number, x: any) => a + +x.price, 0), until = fdt(f.expires_at);
+  const link = `${SITE}/passi.html?g=${grp}`, codes = its.map((x: any) => mix ? `${x.code} (${bufName(x)})` : x.code);
   await Promise.allSettled([
     mail(f.email, `${n} × ${nm} – koodit`, `${fn}!\n\nKiitos ostoksesta! ${n} × ${nm}, yhteensä ${eur(tot)}.\n\nKoodit:\n${codes.join("\n")}\n\nVoimassa ${until} asti. ${passi ? "Passit käyvät arkisin ma–pe buffetaikana." : ""}\n\nNäytä ja tulosta ${passi ? "passit" : "liput"} QR-koodeineen: ${link}\n\nMalakai Ravintola · Y-tunnus 3305891-1\nTampereentie 414, 33880 Lempäälä`, undefined,
       E.shell({ pre: `${n} × ${nm} – koodit ja tulostettavat ${passi ? "passit" : "liput"}`, tag: passi ? "Lounaspassit" : "Buffetliput", title: `Kiitos, ${E.esc(fn)}!`,
-        body: E.p(`Kiitos ostoksesta! Tässä ${passi ? "lounaspassit" : "buffetliput"}: <b>${n} × ${E.esc(nm)}</b>.`) + E.big(codes.length > 6 ? `${n} kpl` : codes.join("  "), nm) +
-          E.infoBox([["Yhteensä", eur(tot)], ["Määrä", `${n} kpl`], [passi ? "Käyttökerrat / passi" : "Käy", passi ? `${f.uses_total} × arkibuffet ma–pe` : (f.variant === "arki" ? "Arkibuffet ma–pe" : "Buffet kaikkina päivinä")], ["Voimassa", until + " asti"]]) +
+        body: E.p(`Kiitos ostoksesta! Tässä ${passi ? "lounaspassit" : "buffetliput"}: <b>${n} × ${E.esc(nm)}</b>.`) + E.big(codes.length > 6 || mix ? `${n} kpl` : codes.join("  "), nm) +
+          E.infoBox([["Yhteensä", eur(tot)], ["Määrä", `${n} kpl`], [mix ? "Sisältö" : passi ? "Käyttökerrat / passi" : "Käy", mix ? Object.entries(its.reduce((m: any, x: any) => (m[bufName(x)] = (m[bufName(x)] || 0) + 1, m), {})).map(([k, v]) => `${v} × ${k}`).join(", ") : passi ? `${f.uses_total} × arkibuffet ma–pe` : (f.variant === "arki" ? "Arkibuffet ma–pe" : "Buffet kaikkina päivinä")], ["Voimassa", until + " asti"]]) +
           E.p(`Jokaisella ${passi ? "passilla" : "lipulla"} on oma koodi ja QR-koodi. Avaa alla olevasta painikkeesta – voit <b>tulostaa</b> ne tai jakaa linkit eteenpäin.`) +
           (f.acct ? E.p(`<b>Lisätty Oma tilillesi:</b> sähköpostiosoitteellasi ${E.esc(f.email)} on Oma tili, joten ${passi ? "passit" : "liput"} löytyvät myös sieltä (Oma tili → Pizzabuffet).`) : "") +
-          (codes.length > 6 ? E.p("Koodit: " + codes.map((c: string) => `<b>${c}</b>`).join(", ")) : ""),
+          (codes.length > 6 || mix ? E.p("Koodit: " + codes.map((c: string) => `<b>${c}</b>`).join(", ")) : ""),
         foot: E.btn(link, `Näytä ja tulosta ${passi ? "passit" : "liput"}`) })),
     mail(OWNER_EMAIL, `${n} × ${passi ? "LOUNASPASSI" : "BUFFETLIPPU"} MYYTY: ${nm} ${eur(tot)}`, `${n} × ${nm} myyty ja maksettu netissä.\n\nYhteensä: ${eur(tot)}\nKoodit: ${codes.join(", ")}\nOstaja: ${f.name || ""} <${f.email}>\nVoimassa: ${until} asti`),
   ]);
@@ -269,6 +270,7 @@ async function bufBuy(b: any) {
   const em = guest ? gem : String(u.email).toLowerCase(), S = await site();
   if (!S.buffetPass?.on && em !== OWNER_EMAIL) return j({ error: "Ei vielä käytössä." }, 400);
   const PM = payMode(); if (!PM) return j({ error: "Maksu ei ole juuri nyt käytössä. Soita 045 353 7000." }, 400);
+  if (guest && Array.isArray(b.items)) return await bufBuyCart(b.items, em, gname, S);
   const P = await bufPrices(S), kind = b.kind === "passi" ? "passi" : "lippu";
   let variant = "", price = 0, uses = 1, reward = false;
   if (kind === "passi") { variant = String(b.v) === "5" ? "5" : "10"; price = variant === "5" ? P.p5 : P.p10; uses = variant === "5" ? P.n5 : P.n10; }
@@ -293,6 +295,42 @@ async function bufBuy(b: any) {
       "line_items[0][price_data][product_data][description]": kind === "passi" ? `${uses} × arkibuffet ma–pe, voimassa ${BUF.pass[variant].months} kk. Näytä QR kassalla (linkki sähköpostissa).` : `Voimassa ${BUF.ticketDays} päivää. Näytä QR kassalla (linkki sähköpostissa).`,
       "metadata[kind]": "buffet", "metadata[buf_id]": ins.id, "payment_intent_data[metadata][kind]": "buffet", "payment_intent_data[metadata][buf_id]": ins.id, "payment_intent_data[description]": `Malakai ${q > 1 ? q + " × " : ""}${nm}`,
       expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60), success_url: ret + (guest ? "ok" : "ok#buffet"), cancel_url: ret + (guest ? "peruttu" : "peruttu#buffet") }, "buf-" + ins.id);
+    await db.from("buffet_items").update({ stripe_session: ses.id }).eq("id", ins.id);
+    return j({ ok: true, pay_url: ses.url });
+  } catch (_e) { await dropBuf(ins.id); return j({ error: "Maksun avaaminen epäonnistui. Yritä hetken päästä uudelleen." }, 502); }
+}
+// Ilman tiliä: useita eri tuotteita kerralla (esim. 2 × lounaspassi 5 + 3 × arkibuffet), yksi maksu
+async function bufBuyCart(items: any[], em: string, name: string, S: any) {
+  const P = await bufPrices(S), rows: any[] = [], lines: any[] = [];
+  for (const x of items.slice(0, 4)) {
+    const q = Math.min(Math.max(Math.floor(+x?.q || 0), 0), 30); if (!q) continue;
+    const kind = x.kind === "passi" ? "passi" : "lippu";
+    const variant = kind === "passi" ? (String(x.v) === "5" ? "5" : "10") : (x.v === "vkl" ? "vkl" : "arki");
+    if (lines.some((l) => l.kind === kind && l.variant === variant)) continue;
+    const price = kind === "passi" ? (variant === "5" ? P.p5 : P.p10) : (variant === "vkl" ? P.vkl : P.arki);
+    const uses = kind === "passi" ? (variant === "5" ? P.n5 : P.n10) : 1;
+    lines.push({ kind, variant, q, price, uses });
+    for (let i = 0; i < q; i++) rows.push({ kind, variant, email: em, name, price, uses_total: uses, uses_left: uses, reward: false, guest: true });
+  }
+  if (!rows.length) return j({ error: "Valitse vähintään yksi passi tai lippu." }, 400);
+  if (rows.length > 30) return j({ error: "Enintään 30 kpl kerralla. Isommat tilaukset: soita 045 353 7000." }, 400);
+  const grp = rows.length > 1 ? Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) => x.toString(16).padStart(2, "0")).join("") : null;
+  rows.forEach((r) => (r.grp = grp));
+  const { data: insAll, error } = await db.from("buffet_items").insert(rows).select("id,view_token");
+  if (error) throw error;
+  const ins = insAll![0], ret = grp ? `${SITE}/passi.html?g=${grp}&maksu=` : `${SITE}/passi.html?t=${ins.view_token}&maksu=`;
+  const body: any = { mode: "payment", locale: "fi", customer_email: em, client_reference_id: ins.id,
+    "metadata[kind]": "buffet", "metadata[buf_id]": ins.id, "payment_intent_data[metadata][kind]": "buffet", "payment_intent_data[metadata][buf_id]": ins.id,
+    "payment_intent_data[description]": `Malakai ${lines.map((l) => `${l.q} × ${bufName(l)}`).join(", ")}`.slice(0, 900),
+    expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60), success_url: ret + "ok", cancel_url: ret + "peruttu" };
+  lines.forEach((l, i) => {
+    body[`line_items[${i}][quantity]`] = String(l.q); body[`line_items[${i}][price_data][currency]`] = "eur";
+    body[`line_items[${i}][price_data][unit_amount]`] = String(Math.round(l.price * 100));
+    body[`line_items[${i}][price_data][product_data][name]`] = `Malakai Ravintola – ${bufName(l)}`;
+    body[`line_items[${i}][price_data][product_data][description]`] = l.kind === "passi" ? `${l.uses} × arkibuffet ma–pe, voimassa ${BUF.pass[l.variant].months} kk. Jokaisella oma QR-koodi.` : `${l.variant === "vkl" ? "Kaikkina päivinä" : "Arkisin ma–pe"}, voimassa ${BUF.ticketDays} päivää. Jokaisella oma QR-koodi.`;
+  });
+  try {
+    const ses = await stripe("checkout/sessions", body, "buf-" + ins.id);
     await db.from("buffet_items").update({ stripe_session: ses.id }).eq("id", ins.id);
     return j({ ok: true, pay_url: ses.url });
   } catch (_e) { await dropBuf(ins.id); return j({ error: "Maksun avaaminen epäonnistui. Yritä hetken päästä uudelleen." }, 502); }
