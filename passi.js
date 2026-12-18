@@ -65,7 +65,7 @@ async function view(tries){
     ${dots}<div class="ps-big">${passi?`${r.left} / ${r.total}`:(used?"Käytetty":"1 buffet")}</div>
     <p class="ps-mut">${passi?"lounasta jäljellä · ":""}${exp?"vanhentunut ":"voimassa "}${r.expires?fdt(r.expires)+(exp?"":" asti"):""}${passi?" · käy arkisin ma–pe":(r.variant==="vkl"?" · käy kaikkina päivinä":" · käy arkisin ma–pe")}</p>
     ${ok?`<div class="ps-hint"><b>Näytä tämä kassalla.</b> Kassa lukee QR-koodin. Tallenna linkki tai sähköposti, niin ${passi?"passi":"lippu"} on aina tallessa.</div>`:`<div class="ps-hint">${used?(passi?"Passi on käytetty loppuun.":"Lippu on käytetty."):"Voimassaolo on päättynyt."} <a href="passi.html">Osta uusi →</a></div>`}
-    ${ok?`<button type="button" class="btn o2 ps-pr" id="psPr">Tulosta ${passi?"passi":"lippu"}</button>`:""}
+    ${ok?`<button type="button" class="btn o2 ps-prt" id="psPr">Tulosta ${passi?"passi":"lippu"}</button>`:""}
     ${r.acct?`<p class="ps-okm ps-acct">✓ Lisätty myös Oma tilillesi – sähköpostiosoitteellasi on jo tili. Saat leimat ja bonuspisteet. <a href="tili.html#buffet">Avaa Oma tili →</a></p>`:r.guest?`<p class="ps-sm">Haluatko leimat (joka 8. buffet −30 %) ja bonuspisteet? <a href="tili.html">Luo Oma tili samalla sähköpostilla →</a></p>`:`<p class="ps-sm"><a href="tili.html#buffet">Avaa Oma tili →</a></p>`}</div>`;
   if(r.code){try{await qrLib();const q=qrcode(0,"M");q.addData("MALAKAI:"+r.code);q.make();const im=new Image();im.src=q.createDataURL(8,2);im.alt="QR "+r.code;im.width=220;im.height=220;document.getElementById("psQr").prepend(im)}catch(e){}}
   const pb=document.getElementById("psPr");if(pb)pb.onclick=()=>doPrint([r]);
@@ -75,12 +75,23 @@ async function view(tries){
 // ---------- Osto ilman tiliä ----------
 function choose(){
   let li=false;try{li=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))}catch(e){}
-  app.innerHTML=`<div class="ps-card">
-    <p class="h-kick">Lounaspassi · buffetlippu</p><h1 class="ps-h">Miten haluat ostaa?</h1>
+  const ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  app.innerHTML=`<div class="ps-card ps-c">
+    <p class="h-kick">Lounaspassi · buffetlippu</p><h1 class="ps-h">Miten haluat ostaa?</h1><p class="ps-mut">Valitse toinen – molemmissa maksat netissä ja saat QR-koodin.</p></div>
     <div class="ps-ch">
-      <a class="ps-cho" href="tili.html#buffet"><b>${li?"Osta Oma tililtä":"Kirjaudu ja osta Oma tililtä"}</b><span>Passi tallessa tililläsi · leimat (joka 8. buffet −30 %) ja bonuspisteet</span><i>→</i></a>
-      <button type="button" class="ps-cho" id="psG"><b>Osta ilman tiliä</b><span>Passi sähköpostiisi · voit ostaa useita kerralla ja tulostaa ne</span><i>→</i></button>
-    </div></div>`;
+      <div class="ps-cho">
+        <div class="ps-ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></div>
+        <h2>Osta ilman tiliä</h2>
+        <ul><li>${ok}Passi suoraan sähköpostiisi</li><li>${ok}Monta passia ja lippua kerralla</li><li>${ok}Voit tulostaa passit</li></ul>
+        <button type="button" class="btn y ps-cb" id="psG">Jatka ilman tiliä →</button>
+      </div>
+      <div class="ps-cho">
+        <div class="ps-ci"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.2 20.2a8.6 8.6 0 0 1 15.6 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+        <h2>${li?"Osta Oma tililtä":"Kirjaudu Oma tiliin"}</h2>
+        <ul><li>${ok}Passi aina tallessa tililläsi</li><li>${ok}Leimat: joka 8. buffet −30 %</li><li>${ok}Bonuspisteet ostoista</li></ul>
+        <a class="btn o2 ps-cb" href="tili.html#buffet">${li?"Avaa Oma tili →":"Kirjaudu ja osta →"}</a>
+      </div>
+    </div>`;
   document.getElementById("psG").onclick=()=>{history.replaceState(null,"","passi.html?osto=vieras"+(Q.get("v")?"&v="+encodeURIComponent(Q.get("v")):""));buy()};
 }
 async function buy(){
