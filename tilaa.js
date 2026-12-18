@@ -131,6 +131,7 @@ const CW={k:"mk_cw",open(t){try{localStorage.setItem(this.k,JSON.stringify({p:t,
   step(a){try{const o=JSON.parse(localStorage.getItem(this.k)||"null");if(!o)return;o.s.push(a);o.s=o.s.slice(-6);o.t=Date.now();localStorage.setItem(this.k,JSON.stringify(o))}catch(e){}},
   done(){try{localStorage.removeItem(this.k)}catch(e){}}};
 addEventListener("pagehide",()=>CW.done());
+document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("od-sheet")&&t.scrollTop){t.scrollTop=0}},true);
 try{const o=JSON.parse(localStorage.getItem(CW.k)||"null");CW.done();if(o&&Date.now()-o.t<15*60000)setTimeout(()=>call({action:"jserr",page:"/tilaa.html",msg:("Sivu sulkeutui kesken (iPhone?) – tuote: "+o.p+" – viimeiset valinnat: "+(o.s.join(" › ")||"ei valintoja")).slice(0,480)}).catch(()=>{}),1500)}catch(e){}
 function sheet(x,{title,img,pr,desc,o,nonote}){$("#odMN").closest("label").hidden=!!nonote;cur=x;$("#odMT").textContent=title;$("#odMT2").textContent=title;$("#odMP").innerHTML=pr||"";$("#odMD").textContent=desc||"";
   const I=$("#odMI");I.hidden=!img;I.innerHTML=img?pic(img,title,"",1).replace(' loading="lazy"',""):"";
