@@ -99,6 +99,11 @@ function setLang(en){EN=en;document.documentElement.lang=en?"en":"fi";
 $$(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l==="en"));
 try{if(localStorage.getItem("lang")==="en")setLang(true)}catch(x){}
 
+// --- Yrityksille / seuroille: avautuvat kortit lounaan alla
+(function(){const bs=$$(".bz-t");if(!bs.length)return;const set=id=>bs.forEach(b=>{const on=b.dataset.bz===id,p=document.getElementById(b.dataset.bz);b.setAttribute("aria-expanded",on);if(p)p.hidden=!on});
+  bs.forEach(b=>b.onclick=()=>set(b.getAttribute("aria-expanded")==="true"?"":b.dataset.bz));
+  if(location.hash==="#yritykset")set("bzYr")})();
+
 // --- Aukiolo
 (function(){const d=$("#dot");if(!d)return;const h=CLO[now.date]?null:H[now.dow],on=!!h&&now.t>=h[0]&&now.t<h[1];d.classList.toggle("on",on);
   $("#open").textContent=on?"Avoinna nyt":CLO[now.date]?"Suljettu tänään ("+CLO[now.date]+")":"Suljettu juuri nyt"})();
