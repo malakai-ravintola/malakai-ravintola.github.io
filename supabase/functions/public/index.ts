@@ -242,7 +242,7 @@ async function bufMails(it: any, test = false) {
 // Lahjaksi ostetut passit/liput: saajalle lahjaviesti, ostajalle vahvistus (tulostettavat passit), omistajalle ilmoitus
 async function bufGiftMails(its: any[], test = false) {
   const f = its[0], n = its.length, from = String(f.gift_from || "Ystäväsi"), to = String(f.name || ""), toFirst = to.split(" ")[0] || "Hei";
-  const link = test ? `${SITE}/passi.html` : n > 1 && f.grp ? `${SITE}/passi.html?g=${f.grp}` : `${SITE}/passi.html?t=${f.view_token}`, until = fdt(f.expires_at), T = test ? "[TESTI] " : "";
+  const link = test ? `${SITE}/passi.html?demo=1` : n > 1 && f.grp ? `${SITE}/passi.html?g=${f.grp}` : `${SITE}/passi.html?t=${f.view_token}`, until = fdt(f.expires_at), T = test ? "[TESTI] " : "";
   const cnt: Record<string, number> = {}; for (const x of its) cnt[bufName(x)] = (cnt[bufName(x)] || 0) + 1;
   const what = Object.entries(cnt).map(([k, v]) => `${v} × ${k}`).join(", "), tot = its.reduce((a, x) => a + +x.price, 0), codes = its.map((x) => x.code);
   const anyPass = its.some((x) => x.kind === "passi"), word = n > 1 ? (anyPass ? "passit" : "liput") : (anyPass ? "passi" : "lippu");

@@ -29,8 +29,12 @@ async function printCards(list){let el=document.getElementById("psPrint");if(!el
 const doPrint=async list=>{await printCards(list);try{await document.fonts.ready}catch(e){}setTimeout(()=>window.print(),250)};
 
 // ---------- Useita passeja (ryhmä) ----------
+const DEMO=Q.get("demo")==="1";
 async function group(tries){
-  let r;try{r=await pub({action:"buf_group",g:G,cancel:PAY==="peruttu"&&!tries})}catch(e){r={error:"Yhteysvirhe. Päivitä sivu."}}
+  let r;
+  if(DEMO){const ex=new Date();ex.setMonth(ex.getMonth()+6);const e=ex.toISOString(),b={name:"Zahra",gift:true,from:"Matti Virtanen",expires:e,t:""};
+    r={status:"aktiivinen",items:[{...b,kind:"passi",variant:"10",code:"PTESTI1",left:10,total:10,price:120},{...b,kind:"lippu",variant:"arki",code:"BTESTI2",left:1,total:1,price:13.7}]}}
+  else try{r=await pub({action:"buf_group",g:G,cancel:PAY==="peruttu"&&!tries})}catch(e){r={error:"Yhteysvirhe. Päivitä sivu."}}
   if(r.error){app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Passeja ei löytynyt</h1><p class="ps-mut">${esc(r.error)}</p><a class="btn y" href="passi.html">Osta lounaspassi</a></div>`;return}
   if(r.status==="peruttu"){app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Maksu peruttu</h1><p class="ps-mut">Maksua ei veloitettu. Voit yrittää uudelleen.</p><a class="btn y" href="passi.html">Takaisin ostamaan</a></div>`;return}
   if(r.status==="maksu"){
@@ -38,11 +42,11 @@ async function group(tries){
     app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Maksu odottaa vahvistusta</h1><p class="ps-mut">Jos maksoit, koodit tulevat sähköpostiisi muutaman minuutin sisällä.</p><button class="btn y" onclick="location.reload()">Päivitä</button></div>`;return}
   const L=r.items||[],f=L[0]||{},mix=new Set(L.map(x=>x.kind+x.variant)).size>1,passi=mix||f.kind==="passi";
   app.innerHTML=`<div class="ps-card ps-c">${PAY==="ok"?`<p class="ps-okm">✓ Maksu onnistui – ${f.gift?`lahja lähetettiin saajan sähköpostiin (${esc(f.name||"")}). Voit myös tulostaa passit.`:"lähetimme koodit myös sähköpostiisi."}</p>`:""}${f.gift?`<p class="ps-gift">Lahja${f.from?" – lähettäjä "+esc(f.from):""}</p>`:""}
-    <p class="h-kick">${mix?L.length+" kpl · passit ja liput":L.length+" × "+esc(pName(f))}</p><h1 class="ps-h">${esc(f.name||"")}</h1>
+    ${DEMO?'<p class="ps-okm">Esimerkki – testikoodit eivät käy kassalla.</p>':""}<p class="h-kick">${mix?L.length+" kpl · passit ja liput":L.length+" × "+esc(pName(f))}</p><h1 class="ps-h">${esc(f.name||"")}</h1>
     <p class="ps-mut">Jokaisella ${passi?"passilla":"lipulla"} on oma koodi. Tulosta ne tai jaa linkit eteenpäin.</p>
     ${f.acct&&!f.gift?`<p class="ps-okm ps-acct">✓ Löytyvät myös Oma tililtäsi – saat leimat ja bonuspisteet. <a href="tili.html#buffet">Avaa Oma tili →</a></p>`:""}
     <button type="button" class="btn y ps-go" id="psPr">Tulosta kaikki (${L.length})</button></div>
-    <div class="ps-list">${L.map((x,i)=>`<div class="ps-item"><div class="ps-iq" data-i="${i}"></div><div><small class="ps-in">${esc(pName(x))}</small><b>${esc(x.code||"")}</b><span>${x.kind==="passi"?`${x.left} / ${x.total} jäljellä`:(x.left>0?"Käyttämättä":"Käytetty")} · ${x.expires?fdt(x.expires)+" asti":""}</span><a href="passi.html?t=${esc(x.t)}">Avaa oma linkki →</a></div></div>`).join("")}</div>`;
+    <div class="ps-list">${L.map((x,i)=>`<div class="ps-item"><div class="ps-iq" data-i="${i}"></div><div><small class="ps-in">${esc(pName(x))}</small><b>${esc(x.code||"")}</b><span>${x.kind==="passi"?`${x.left} / ${x.total} jäljellä`:(x.left>0?"Käyttämättä":"Käytetty")} · ${x.expires?fdt(x.expires)+" asti":""}</span>${x.t?`<a href="passi.html?t=${esc(x.t)}">Avaa oma linkki →</a>`:""}</div></div>`).join("")}</div>`;
   document.getElementById("psPr").onclick=()=>doPrint(L);
   for(const e of app.querySelectorAll(".ps-iq")){const x=L[+e.dataset.i];if(x.code){const im=new Image();im.src=await qrUrl(x.code);im.alt="QR "+x.code;e.append(im)}}
   if(PAY)history.replaceState(null,"","passi.html?g="+G);
@@ -164,5 +168,5 @@ async function buy(){
     try{const items=O.map((o,i)=>({kind:o.k,v:o.v,q:qty[i]})).filter(x=>x.q>0);const r=await pub({action:"buf_buy",items,name:n,email:em,website:f.website.value,gift:G0.gift});if(r.error)throw new Error(r.error);location.href=r.pay_url}
     catch(x){er.textContent=x.message||"Maksun avaaminen epäonnistui. Yritä uudelleen.";er.hidden=false;bt.disabled=false;bt.textContent=bt0}}
 }
-if(G)group(0);else if(T)view(0);else if(Q.get("osto")==="vieras"||Q.get("osto")==="tili")buy();else choose();
+if(G||DEMO)group(0);else if(T)view(0);else if(Q.get("osto")==="vieras"||Q.get("osto")==="tili")buy();else choose();
 })();
