@@ -141,3 +141,12 @@
 #psF label{font-size:.84rem;margin-bottom:8px}
 #psF input:not([name=website]){padding:10px 12px;margin-top:4px;border-radius:10px}
 .ps-note{margin:0 0 10px}
+.ps-gt{display:flex!important;gap:12px;align-items:center;border:1.5px dashed rgba(227,165,28,.55);border-radius:14px;padding:12px 14px;margin:0 0 12px!important;cursor:pointer;color:#fff!important}
+.ps-gt input{width:22px;height:22px;accent-color:#E3A51C;flex:none;margin:0!important}
+.ps-gt b{display:block;font-size:.98rem}.ps-gt small{display:block;color:#C2B6A4;font-size:.8rem;margin-top:2px}
+.ps-gt:has(input:checked){border-style:solid;border-color:#E3A51C;background:rgba(227,165,28,.1)}
+.ps-gf{border-left:2px solid #E3A51C;padding-left:12px;margin:0 0 14px}
+#psF textarea{display:block;width:100%;margin-top:4px;border:1.5px solid #3A2A1F;background:#0f0c09;border-radius:10px;padding:10px 12px;font:15px Inter,sans-serif;color:#fff;resize:vertical}
+#psF textarea:focus{outline:none;border-color:#E3A51C}
+.ps-gift{display:inline-block;background:#E3A51C;color:#0E0B09;font:800 .72rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin:0 0 10px}
+#psF .ps-gt input{width:22px!important;height:22px!important;padding:0!important;margin:0!important;border:0!important;flex:none}

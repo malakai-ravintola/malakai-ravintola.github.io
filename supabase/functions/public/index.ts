@@ -187,6 +187,7 @@ async function markBufGroup(id: string, pi: string) {
 async function bufGroupMail(grp: string) {
   const { data: its } = await db.from("buffet_items").select("*").eq("grp", grp).eq("status", "aktiivinen").order("code");
   if (!its?.length) return;
+  if (its[0].gift) return await bufGiftMails(its);
   const mix = new Set(its.map((x: any) => x.kind + x.variant)).size > 1;
   const f = its[0], n = its.length, nm = mix ? "Lounaspassit ja buffetliput" : bufName(f), passi = mix || f.kind === "passi", fn = String(f.name || "").split(" ")[0] || "Hei", tot = its.reduce((a: number, x: any) => a + +x.price, 0), until = fdt(f.expires_at);
   const link = `${SITE}/passi.html?g=${grp}`, codes = its.map((x: any) => mix ? `${x.code} (${bufName(x)})` : x.code);
@@ -216,7 +217,7 @@ async function markBufPaid(id: string, pi: string, silent = false) {
     if (error && /duplicate|unique/i.test(error.message)) continue;
     if (!data?.length) return false;
     const it = data[0];
-    if (it.guest) { try { const { data: has } = await db.rpc("account_for_email", { p_email: it.email }); if (has === true) { it.acct = true; await db.from("buffet_items").update({ acct: true }).eq("id", it.id); } } catch (_e) { /* tilin tunnistus ei saa kaataa maksua */ } }
+    if (it.guest || it.gift) { try { const { data: has } = await db.rpc("account_for_email", { p_email: it.email }); if (has === true) { it.acct = true; await db.from("buffet_items").update({ acct: true }).eq("id", it.id); } } catch (_e) { /* tilin tunnistus ei saa kaataa maksua */ } }
     try { await db.rpc("buffet_points", { p_email: it.email, p_pts: pts, p_note: bufName(it) }); } catch (_e) { /* pisteet eivät saa kaataa maksua */ }
     if (!silent) await bufMails(it);
     return true;
@@ -224,6 +225,7 @@ async function markBufPaid(id: string, pi: string, silent = false) {
   return false;
 }
 async function bufMails(it: any, test = false) {
+  if (it.gift && !test) return await bufGiftMails([it]);
   const pts = +it.points || Math.floor(+it.price);
     const fn = String(it.name || "").split(" ")[0] || "Hei", until = fdt(it.expires_at), nm = bufName(it), passi = it.kind === "passi";
     const how = passi ? `Näytä passin QR-koodi kassalla (linkki alla). Passi käy arkisin ma–pe buffetaikana, ${it.uses_total} kertaa, ${until} asti.` : `Näytä lipun QR-koodi kassalla (linkki alla). ${it.variant === "arki" ? "Arkilippu käy ma–pe" : "Lippu käy kaikkina päivinä"} buffetaikana, ${until} asti.`;
@@ -236,6 +238,32 @@ async function bufMails(it: any, test = false) {
           foot: E.btn(`${SITE}/passi.html?t=${it.view_token}`, passi ? "Näytä passi ja QR-koodi" : "Näytä lippu ja QR-koodi") })),
       test ? Promise.resolve() : mail(OWNER_EMAIL, `${passi ? "LOUNASPASSI" : "BUFFETLIPPU"} MYYTY: ${nm} ${eur(+it.price)} (${it.code})`, `${nm} myyty ja maksettu netissä.\n\nHinta: ${eur(+it.price)}\nKoodi: ${it.code}\nOstaja: ${it.name || ""} <${it.email}>${it.guest ? (it.acct ? " (ilman kirjautumista – lisätty asiakkaan olemassa olevalle tilille)" : " (ilman tiliä)") : ""}\nVoimassa: ${until} asti`),
     ]);
+}
+// Lahjaksi ostetut passit/liput: saajalle lahjaviesti, ostajalle vahvistus (tulostettavat passit), omistajalle ilmoitus
+async function bufGiftMails(its: any[], test = false) {
+  const f = its[0], n = its.length, from = String(f.gift_from || "Ystäväsi"), to = String(f.name || ""), toFirst = to.split(" ")[0] || "Hei";
+  const link = test ? `${SITE}/passi.html` : n > 1 && f.grp ? `${SITE}/passi.html?g=${f.grp}` : `${SITE}/passi.html?t=${f.view_token}`, until = fdt(f.expires_at), T = test ? "[TESTI] " : "";
+  const cnt: Record<string, number> = {}; for (const x of its) cnt[bufName(x)] = (cnt[bufName(x)] || 0) + 1;
+  const what = Object.entries(cnt).map(([k, v]) => `${v} × ${k}`).join(", "), tot = its.reduce((a, x) => a + +x.price, 0), codes = its.map((x) => x.code);
+  const anyPass = its.some((x) => x.kind === "passi"), word = n > 1 ? (anyPass ? "passit" : "liput") : (anyPass ? "passi" : "lippu");
+  const msg = f.gift_msg ? `<div style="border-left:3px solid #E3A51C;padding:6px 0 6px 14px;margin:0 0 16px;font:italic 16px/1.55 Georgia,serif;color:#2b241e">"${E.esc(f.gift_msg)}"<br><span style="font:13px Arial,sans-serif;color:#6b5f52">– ${E.esc(from)}</span></div>` : "";
+  await Promise.allSettled([
+    mail(f.email, `${T}${from} lähetti sinulle lahjan: ${what}`, `${toFirst}!\n\n${from} lähetti sinulle lahjaksi: ${what}.${f.gift_msg ? `\n\n"${f.gift_msg}"` : ""}\n\nKoodi${n > 1 ? "t" : ""}: ${codes.join(", ")}\nVoimassa ${until} asti. Näytä QR-koodi kassalla: ${link}\n\nTervetuloa syömään!\nMalakai Ravintola, Tampereentie 414, Lempäälä · 045 353 7000`, undefined,
+      E.shell({ pre: `${from} lähetti sinulle lahjan: ${what}`, tag: "Lahja sinulle", title: `Sait lahjan, ${E.esc(toFirst)}!`,
+        body: E.p(`<b>${E.esc(from)}</b> lähetti sinulle lahjaksi: <b>${E.esc(what)}</b> Malakai Ravintolaan Sääksjärvelle.`) + msg +
+          E.big(n > 3 ? `${n} kpl` : codes.join("  "), n > 1 ? "Koodit" : bufName(f)) +
+          E.infoBox([["Lahja", what], ["Voimassa", until + " asti"], ["Käy", anyPass ? "Pizzabuffet arkisin ma–pe buffetaikana" : "Pizzabuffet buffetaikana"], ["Osoite", "Tampereentie 414, Lempäälä"]]) +
+          (f.acct ? E.p(`Sähköpostiosoitteellasi on Oma tili, joten lahja löytyy myös sieltä (Oma tili → Pizzabuffet).`) : "") +
+          E.p(`Näytä QR-koodi kassalla – avaa se alla olevasta painikkeesta. Tervetuloa syömään!`),
+        foot: E.btn(link, `Näytä ${word} ja QR-koodi`) })),
+    f.buyer_email ? mail(f.buyer_email, `${T}Lahjasi on lähetetty: ${what} → ${to}`, `Kiitos!\n\nLahjasi (${what}, ${eur(tot)}) on lähetetty sähköpostiin ${f.email} (${to}).\n\nKoodi${n > 1 ? "t" : ""}: ${codes.join(", ")}\n\nHaluatko antaa lahjan myös paperisena? Tulosta ${word}: ${link}\n\nMalakai Ravintola · Y-tunnus 3305891-1`, undefined,
+      E.shell({ pre: `Lahjasi on lähetetty: ${what}`, tag: "Lahja lähetetty", title: "Kiitos, lahja on matkalla!",
+        body: E.p(`Lahjasi on lähetetty sähköpostiin <b>${E.esc(f.email)}</b> (${E.esc(to)}).`) +
+          E.infoBox([["Lahja", what], ["Yhteensä", eur(tot)], ["Saaja", `${to} <${f.email}>`], ["Voimassa", until + " asti"]]) +
+          E.p(`Haluatko antaa lahjan myös paperisena? Avaa ${word} alla olevasta painikkeesta ja tulosta.`),
+        foot: E.btn(link, `Näytä ja tulosta ${word}`) })) : Promise.resolve(),
+    test ? Promise.resolve() : mail(OWNER_EMAIL, `LAHJA MYYTY: ${what} ${eur(tot)}`, `${what} myyty lahjaksi ja maksettu netissä.\n\nYhteensä: ${eur(tot)}\nKoodit: ${codes.join(", ")}\nOstaja: ${from} <${f.buyer_email || ""}>\nSaaja: ${to} <${f.email}>${f.acct ? " (lisätty saajan Oma tilille)" : ""}\nVoimassa: ${until} asti`),
+  ]);
 }
 const LP_PROMO = `<div style="margin:18px 0 0;padding:14px 16px;border:1.5px solid #E3A51C;border-radius:12px;background:#15110c;font:14px/1.5 Arial,Helvetica,sans-serif;color:#efe7da"><b style="color:#E3A51C;letter-spacing:1px">UUTUUS: LOUNASPASSI</b><br>Pizzabuffet arkisin edullisemmin: 5 buffetia 60 € tai 10 buffetia 120 €. Joka 8. buffet −30 %. <a href="${SITE}/tili.html#buffet" style="color:#E3A51C;font-weight:bold">Osta netistä →</a></div>`;
 async function bufRemind(test = false) {
@@ -271,7 +299,13 @@ async function bufBuy(b: any) {
   const em = guest ? gem : String(u.email).toLowerCase(), S = await site();
   if (!S.buffetPass?.on && em !== OWNER_EMAIL) return j({ error: "Ei vielä käytössä." }, 400);
   const PM = payMode(); if (!PM) return j({ error: "Maksu ei ole juuri nyt käytössä. Soita 045 353 7000." }, 400);
-  if (Array.isArray(b.items)) return await bufBuyCart(b.items, em, guest ? gname : (s((u.user_metadata || {}).name, 80) || gname || null), S, guest);
+  let gift: any = null;
+  if (b.gift && typeof b.gift === "object") {
+    const ge = s(b.gift.email, 120).toLowerCase(), gn = s(b.gift.name, 80);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ge) || gn.length < 2) return j({ error: "Kirjoita lahjan saajan nimi ja toimiva sähköpostiosoite." }, 400);
+    gift = { email: ge, name: gn, msg: s(b.gift.msg, 300) || null };
+  }
+  if (Array.isArray(b.items)) return await bufBuyCart(b.items, em, guest ? gname : (s((u.user_metadata || {}).name, 80) || gname || null), S, guest, gift);
   const P = await bufPrices(S), kind = b.kind === "passi" ? "passi" : "lippu";
   let variant = "", price = 0, uses = 1, reward = false;
   if (kind === "passi") { variant = String(b.v) === "5" ? "5" : "10"; price = variant === "5" ? P.p5 : P.p10; uses = variant === "5" ? P.n5 : P.n10; }
@@ -301,7 +335,7 @@ async function bufBuy(b: any) {
   } catch (_e) { await dropBuf(ins.id); return j({ error: "Maksun avaaminen epäonnistui. Yritä hetken päästä uudelleen." }, 502); }
 }
 // Ilman tiliä: useita eri tuotteita kerralla (esim. 2 × lounaspassi 5 + 3 × arkibuffet), yksi maksu
-async function bufBuyCart(items: any[], em: string, name: string | null, S: any, guest = true) {
+async function bufBuyCart(items: any[], em: string, name: string | null, S: any, guest = true, gift: any = null) {
   const P = await bufPrices(S), rows: any[] = [], lines: any[] = [];
   for (const x of items.slice(0, 4)) {
     const q = Math.min(Math.max(Math.floor(+x?.q || 0), 0), 30); if (!q) continue;
@@ -311,7 +345,8 @@ async function bufBuyCart(items: any[], em: string, name: string | null, S: any,
     const price = kind === "passi" ? (variant === "5" ? P.p5 : P.p10) : (variant === "vkl" ? P.vkl : P.arki);
     const uses = kind === "passi" ? (variant === "5" ? P.n5 : P.n10) : 1;
     lines.push({ kind, variant, q, price, uses });
-    for (let i = 0; i < q; i++) rows.push({ kind, variant, email: em, name, price, uses_total: uses, uses_left: uses, reward: false, guest, acct: !guest });
+    for (let i = 0; i < q; i++) rows.push(gift ? { kind, variant, email: gift.email, name: gift.name, price, uses_total: uses, uses_left: uses, reward: false, guest, acct: false, gift: true, buyer_email: em, gift_from: name || em, gift_msg: gift.msg }
+      : { kind, variant, email: em, name, price, uses_total: uses, uses_left: uses, reward: false, guest, acct: !guest });
   }
   if (!rows.length) return j({ error: "Valitse vähintään yksi passi tai lippu." }, 400);
   if (rows.length > 30) return j({ error: "Enintään 30 kpl kerralla. Isommat tilaukset: soita 045 353 7000." }, 400);
@@ -985,7 +1020,7 @@ Deno.serve(async (req) => {
         else if (b.cancel && ses?.status === "open") { await stripe(`checkout/sessions/${pend.stripe_session}/expire`, {}).catch(() => {}); await dropBuf(pend.id); return j({ status: "peruttu" }); }
       }
       const st = (its ?? []).some((x: any) => x.status === "maksu") ? "maksu" : "aktiivinen";
-      return j({ status: st, items: st === "maksu" ? [] : (its ?? []).map((x: any) => ({ kind: x.kind, variant: x.variant, name: x.name, code: x.code, left: x.uses_left, total: x.uses_total, expires: x.expires_at, price: +x.price, t: x.view_token, acct: !!x.acct })) });
+      return j({ status: st, items: st === "maksu" ? [] : (its ?? []).map((x: any) => ({ kind: x.kind, variant: x.variant, name: x.name, code: x.code, left: x.uses_left, total: x.uses_total, expires: x.expires_at, price: +x.price, t: x.view_token, acct: !!x.acct, gift: !!x.gift, from: x.gift ? x.gift_from : null })) });
     }
     if (b.action === "buf_view") {
       const t = String(b.t || ""); if (!/^[0-9a-f]{64}$/.test(t)) return j({ error: "Passia ei löytynyt." }, 404);
@@ -997,7 +1032,7 @@ Deno.serve(async (req) => {
         else if (b.cancel && ses?.status === "open") { await stripe(`checkout/sessions/${it.stripe_session}/expire`, {}).catch(() => {}); await dropBuf(it.id); return j({ status: "peruttu" }); }
       }
       if (!it) return j({ status: "peruttu" });
-      return j({ status: it.status, kind: it.kind, variant: it.variant, name: it.name, code: it.status === "aktiivinen" ? it.code : null, left: it.uses_left, total: it.uses_total, expires: it.expires_at, price: +it.price, guest: !!it.guest, acct: !!it.acct });
+      return j({ status: it.status, kind: it.kind, variant: it.variant, name: it.name, code: it.status === "aktiivinen" ? it.code : null, left: it.uses_left, total: it.uses_total, expires: it.expires_at, price: +it.price, guest: !!it.guest, acct: !!it.acct, gift: !!it.gift, from: it.gift ? it.gift_from : null });
     }
     if (b.action === "buf_me") {
       const u = await authUser(b.at); if (!u) return j({ error: "Kirjaudu sisään." }, 401);
@@ -1061,6 +1096,14 @@ Deno.serve(async (req) => {
       let items: any[] = [];
       if (k.src_order) { const { data: so } = await db.from("orders").select("items").eq("no", k.src_order).maybeSingle(); items = (so?.items || []).map((i: any) => ({ c: i.c, n: i.n, q: i.q, opt: i.opt, m: i.m })); }
       return j({ ok: true, eur: +k.eur, min: +k.eur * BONUS.minMul, exp: k.expires_at, items });
+    }
+    if (b.action === "buf_gift_test") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      const exp = new Date(); exp.setMonth(exp.getMonth() + 6);
+      const base = { email: OWNER_EMAIL, name: "Zahra", buyer_email: OWNER_EMAIL, gift_from: "Matti Virtanen", gift_msg: "Hyvää joulua! Nauti hyvistä lounaista Malakaissa.", gift: true, expires_at: exp.toISOString() };
+      await bufGiftMails([{ ...base, kind: "passi", variant: "10", uses_total: 10, price: 120, code: "PTESTI1" }, { ...base, kind: "lippu", variant: "arki", uses_total: 1, price: 13.7, code: "BTESTI2" }], true);
+      return j({ ok: true });
     }
     if (b.action === "kp_test") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
