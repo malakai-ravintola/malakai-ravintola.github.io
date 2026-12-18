@@ -12,7 +12,7 @@ let QRL=null;const qrLib=()=>QRL||(QRL=new Promise((ok,no)=>{if(window.qrcode)re
 const qrUrl=async code=>{await qrLib();const q=qrcode(0,"M");q.addData("MALAKAI:"+code);q.make();return q.createDataURL(8,2)};
 const pName=r=>r.kind==="passi"?`Lounaspassi ${r.total} buffetia`:(r.variant==="vkl"?"Viikonloppubuffet":"Arkibuffet");
 const pWhen=r=>r.kind==="passi"?"Pizzabuffet arkisin ma–pe":(r.variant==="vkl"?"Pizzabuffet kaikkina päivinä":"Pizzabuffet arkisin ma–pe");
-// Tulostettavat passit (A4, 2 per sivu, leikkausviivat)
+// Tulostettavat passit: lounaskortin koko 85×55 mm, 8 per A4, leikkausviivat
 async function printCards(list){let el=document.getElementById("psPrint");if(!el){el=document.createElement("div");el.id="psPrint";document.body.append(el)}
   const qs=await Promise.all(list.map(r=>r.code?qrUrl(r.code):Promise.resolve("")));
   el.innerHTML=list.map((r,i)=>`<div class="pp-cut"><div class="pp">
