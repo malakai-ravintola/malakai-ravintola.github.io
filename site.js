@@ -23,13 +23,15 @@ const ITD=now.date==="2026-12-06"&&now.t<22,ITP=now.date<"2026-12-06"||ITD;
 let EN=false;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const until=o=>o&&o.on&&(!o.until||now.date<=o.until);
+const CLO=S.closed||{},CLK=Object.keys(CLO).sort(),CLL=CLK[CLK.length-1]||"",CLX=!!CLL&&now.date<=CLL,fdm=d=>{const x=d.split("-");return (+x[2])+"."+(+x[1])+"."};
 
 // --- Sisältö data.js:stä (muokataan admin.html:ssä)
 if(S.hours){const order=["ma","ti","ke","to","pe","la","su"],g=[];
   order.forEach(k=>{const v=(S.hours[k]||[]).join("–"),l=g[g.length-1];if(l&&l.v===v)l.e=k;else g.push({s:k,e:k,v,h:S.hours[k]})});
   const tm=t=>t.replace(":","."),sh=t=>t.replace(":00","").replace(":",".");
   const lab=(x,m)=>x.s===x.e?m[x.s]:m[x.s]+"–"+m[x.e],val=(x,f)=>x.h&&x.h[0]?f(x.h[0])+"–"+f(x.h[1]):"Suljettu";
-  $$("table.hrs").forEach(t=>{t.innerHTML=g.map(x=>`<tr><td>${lab(x,DN)}</td><td>${val(x,tm)}</td></tr>`).join("")});
+  const exr=CLX?`<tr class="hx-ex"><td>${CLK.length>1?(CLK[0].slice(5,7)===CLL.slice(5,7)?(+CLK[0].slice(8))+".":fdm(CLK[0]))+"–"+fdm(CLL):fdm(CLL)} (joulu)</td><td>Suljettu</td></tr>`:"";
+  $$("table.hrs").forEach(t=>{t.innerHTML=g.map(x=>`<tr><td>${lab(x,DN)}</td><td>${val(x,tm)}</td></tr>`).join("")+exr});
   $$(".hline").forEach(e=>e.textContent=g.map(x=>lab(x,DS)+" "+val(x,sh)).join(", ")+".");
   const L=$('script[type="application/ld+json"]'),EK={ma:"Mo",ti:"Tu",ke:"We",to:"Th",pe:"Fr",la:"Sa",su:"Su"};
   if(L)try{const o=JSON.parse(L.textContent);o.openingHours=g.filter(x=>x.h&&x.h[0]).map(x=>(x.s===x.e?EK[x.s]:EK[x.s]+"-"+EK[x.e])+" "+x.h[0]+"-"+x.h[1]);L.textContent=JSON.stringify(o)}catch(x){}}
@@ -57,6 +59,7 @@ if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
   if(now.date>="2026-12-01"&&now.date<="2026-12-31"&&!document.body.classList.contains("home"))L.unshift({i:"star",t:"Joulukuu: pääruuat −10 % nettitilauksissa · Tilaa netistä",l:"tilaa.html"}); // etusivulla etu näkyy nauhassa ja pallossa
   if(ITP&&!document.body.classList.contains("home"))L.unshift({i:"star",t:ITD?"Hyvää itsenäisyyspäivää! Tänään pizzabuffet klo 12–19 · 13,90 € · Varaa pöytä":"Itsenäisyyspäivä su 6.12. · Pizzabuffet klo 12–19 · 13,90 € (norm. 14,90 €) · Varaa pöytä",l:"index.html#varaa"});
   if(now.date<="2026-12-23"&&!document.body.classList.contains("home"))L.push({i:"star",t:"Pikkujoulut Malakaissa · pienille ja isoille porukoille",l:"pikkujoulut.html"});
+  if(CLX&&S.closedNote)L.unshift({i:"star",t:S.closedNote,l:"index.html#aukiolo"});
   if(!L.length){a.hidden=true}else{let k=0;const show=()=>{const x=L[k%L.length];a.classList.remove("in");setTimeout(()=>{a.innerHTML='<span class="annin">'+I[x.i]+'<span></span></span>';a.querySelector(".annin span").textContent=x.t;a.href=x.l;a.classList.add("in")},L.length>1?250:0);k++};
     show();if(L.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(show,4500)}}}
 {const ev=$("#isanpaiva");if(ev&&S.event){if(until(S.event)){$("#evT").textContent=S.event.title;$("#evX").textContent=S.event.text}else ev.hidden=true}}
@@ -97,8 +100,8 @@ $$(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l==="en"));
 try{if(localStorage.getItem("lang")==="en")setLang(true)}catch(x){}
 
 // --- Aukiolo
-(function(){const d=$("#dot");if(!d)return;const h=H[now.dow],on=!!h&&now.t>=h[0]&&now.t<h[1];d.classList.toggle("on",on);
-  $("#open").textContent=on?"Avoinna nyt":"Suljettu juuri nyt"})();
+(function(){const d=$("#dot");if(!d)return;const h=CLO[now.date]?null:H[now.dow],on=!!h&&now.t>=h[0]&&now.t<h[1];d.classList.toggle("on",on);
+  $("#open").textContent=on?"Avoinna nyt":CLO[now.date]?"Suljettu tänään ("+CLO[now.date]+")":"Suljettu juuri nyt"})();
 
 // --- Ponnahdusikkuna (asetukset data.js:ssä)
 const pop=$("#pop");
@@ -160,7 +163,7 @@ const PJ=rf&&rf.dataset.kind==="pikkujoulu";
 if(rf){const g=rf.g;if(PJ){for(let i=2;i<=30;i++)g.add(new Option(i+" henkilöä",i));g.add(new Option("Yli 30 henkilöä","31"));g.value=10}else{for(let i=1;i<=20;i++)g.add(new Option(i+(i==1?" vieras":" vierasta"),i));g.value=2}
   rf.d.min=now.date;
   const slots=()=>{const t=rf.t;t.textContent="";t.add(new Option("Valitse aika",""));if(!rf.d.value)return;
-    const dow=new Date(rf.d.value+"T12:00:00").getDay();if(!H[dow]){t.options[0].text="Suljettu tänä päivänä";return}const[a,b]=H[dow],min=rf.d.value===now.date?now.t+.5:0;
+    const dow=new Date(rf.d.value+"T12:00:00").getDay();if(CLO[rf.d.value]){t.options[0].text="Suljettu ("+CLO[rf.d.value]+")";return}if(!H[dow]){t.options[0].text="Suljettu tänä päivänä";return}const[a,b]=H[dow],min=rf.d.value===now.date?now.t+.5:0;
     for(let x=a;x<=b-1;x+=.5){if(x<min)continue;const h=Math.floor(x),m=x%1?"30":"00",v=`${String(h).padStart(2,"0")}:${m}`;t.add(new Option(v,v))}
     if(t.options.length===1)t.options[0].text="Ei vapaita aikoja tänään"};
   rf.d.onchange=slots;slots();

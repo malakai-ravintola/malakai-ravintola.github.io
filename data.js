@@ -84,6 +84,13 @@ window.SITE=/*BEGIN*/{
   ],
   "huom": "Alle 3-vuotiaat lapset maksutta aikuisen ruokaillessa."
  },
+ "closed": {
+  "2026-12-24": "Jouluaatto",
+  "2026-12-25": "Joulupäivä",
+  "2026-12-26": "Tapaninpäivä",
+  "2026-12-27": "Sunnuntai"
+ },
+ "closedNote": "Joulutauko: suljettu 24.–27.12. · Avoinna taas ma 28.12. klo 10.30",
  "ann": {
   "on": true,
   "text": "Pikkujoulut 20.11.–23.12. · Buffet, pizzat ja salaattipöytä · Varaa pöytä →",

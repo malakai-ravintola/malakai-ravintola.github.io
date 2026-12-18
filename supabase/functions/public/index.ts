@@ -645,7 +645,8 @@ async function delQuote(a: string, zip: string, city: string, c: any) {
 async function orderCfg() {
   const [S, c] = await Promise.all([site(), cfg()]), now = hel();
   const own = !!c.ordHoursOn && c.ordHours && typeof c.ordHours === "object"; // erilliset nettitilauksen aukiolot
-  const HRS: any = own ? c.ordHours : (S.hours || {}), h = HRS[now.day];
+  const CLO: any = S.closed || {}, closedToday: string | null = CLO[today()] || null;
+  const HRS: any = own ? c.ordHours : (S.hours || {}), h = closedToday ? null : HRS[now.day];
   const open = h && h[0] ? hm(h[0]) : null, close = h && h[1] ? hm(h[1]) : null;
   const paused = !!c.pauseUntil && Date.now() < Date.parse(c.pauseUntil);
   const OC = own ? 0 : cutOf(c.ordCut, ORDER_CUT), DC = own ? 0 : cutOf(c.delCut, DEL_CUT);
@@ -655,9 +656,10 @@ async function orderCfg() {
   const days = Array.from({ length: pre + 1 }, (_, i) => {
     const d = new Date(t0 + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i); const date = d.toISOString().slice(0, 10);
     const hh = HRS[["su", "ma", "ti", "ke", "to", "pe", "la"][d.getUTCDay()]];
+    if (CLO[date]) return { date, open: null, close: null };
     return { date, open: hh && hh[0] ? hm(hh[0]) : null, close: hh && hh[1] ? hm(hh[1]) : null };
   });
-  return { days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DC, ordCut: OC, ownHours: own, promo: promoNow(), delNow, on: !!c.on, delivery: !!c.delivery, fee: delRules(c).base, del: delRules(c), min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
+  return { closedToday, closedNote: closedToday ? (S.closedNote || "") : "", days, preDays: pre, paused, pauseUntil: paused ? c.pauseUntil : null, delCut: DC, ordCut: OC, ownHours: own, promo: promoNow(), delNow, on: !!c.on, delivery: !!c.delivery, fee: delRules(c).base, del: delRules(c), min: +c.min || 0, area: c.area || "", prep: +c.prep || 20, dtime: +c.dtime || 45, note: c.note || "",
     pay: orderPay(), bonus: BONUS, soldout: Array.isArray(c.soldout) ? c.soldout : [], hidden: Array.isArray(c.hidden) ? c.hidden : [], firstPct: c.firstPct === 0 ? 0 : +c.firstPct || 15, loyEvery: loyOf(c).every, loyPct: loyOf(c).pct, day: now.day, now: now.min, open, close, isOpen };
 }
 // Tilaus vastaanotettu (maksettu tai maksetaan paikan päällä): asiakastiedot + sähköpostit
@@ -1052,6 +1054,7 @@ Deno.serve(async (req) => {
       if (!r.name || !r.phone || !/^\S+@\S+\.\S+$/.test(r.email) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !/^\d{2}:\d{2}$/.test(r.time))
         return j({ error: "Täytä kaikki kentät" }, 400);
       if (r.date < today()) return j({ error: "Päivämäärä on menneisyydessä" }, 400);
+      { const CL: any = (await site()).closed || {}; if (CL[r.date]) return j({ error: `Olemme suljettuina ${fd(r.date)} (${CL[r.date]}). Valitse toinen päivä.` }, 400); }
       const { error } = await db.from("reservations").insert(r);
       if (error) throw error;
       const when = `${fd(r.date)} klo ${r.time}`;
