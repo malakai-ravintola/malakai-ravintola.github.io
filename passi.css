@@ -110,3 +110,34 @@
 .home .ps-cho .btn.o2{border-color:rgba(239,229,211,.45);color:#fff}
 .ps-note{color:#8a7d6c;font-size:.8rem;margin:-4px 0 12px}
 .ps-acct{text-align:left;margin:16px 0 0}.ps-acct a{color:#E3A51C;font-weight:700}
+/* tiivis näkymä */
+.ps-page{padding-top:96px}
+.ps-top{text-align:center;margin:0 0 12px}.ps-top .h-kick{margin-bottom:6px}
+.home .ps-h2{font-size:1.75rem!important;margin-bottom:6px}
+.ps-sm2{font-size:.9rem;margin-bottom:4px}
+.ps-ch{gap:10px;margin-top:0}
+.ps-cho{padding:16px;border-radius:18px}
+.ps-chh{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.ps-chh .ps-ci{margin:0;width:42px;height:42px;flex:none}
+.home .ps-cho h2{font-size:1.25rem!important;margin:0 0 2px}
+.ps-chh p{margin:0;color:#C2B6A4;font-size:.84rem;line-height:1.35}
+.ps-cb{padding:12px!important}
+.ps-card{padding:20px 18px}
+.ps-prods{margin-top:2px}.ps-prods .ps-lab{margin:12px 0 6px}
+.ps-pr{flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 10px 10px 14px;margin-bottom:8px;border-radius:14px}
+.ps-pt{flex:1 1 auto;min-width:0}
+.ps-pt b{font-size:.98rem;line-height:1.2}
+.ps-pt em{display:block;font:400 1.15rem Anton,sans-serif;color:#fff;margin:2px 0 1px;letter-spacing:.02em}.ps-pt em s{font:500 .74rem Inter,sans-serif;color:#8a7d6c;margin-left:3px}
+.ps-pt span{font-size:.76rem;margin:0}
+.ps-pb{flex:none;border:0;padding:0;margin:0}
+.ps-badge{position:static;display:inline-block;vertical-align:2px;margin-left:4px;font-size:.58rem;padding:2px 6px}
+.ps-pr .ps-st button{width:34px;height:36px;font-size:1.15rem}.ps-pr .ps-st output{min-width:24px;font-size:1.1rem}
+.ps-cart{margin:6px 0 14px;padding:2px 12px 10px}.ps-cart .ps-lab{margin:10px 0 4px}
+.ps-cl,.ps-ct{padding:5px 0;font-size:.88rem}
+#psF label{margin-bottom:10px}
+.ps-page{padding-top:128px}
+.ps-pt b .ps-badge{display:inline-block;width:auto;margin:0 0 0 6px;color:#0E0B09;font-size:.58rem;line-height:1.4}
+.ps-back{margin-bottom:8px}
+#psF label{font-size:.84rem;margin-bottom:8px}
+#psF input:not([name=website]){padding:10px 12px;margin-top:4px;border-radius:10px}
+.ps-note{margin:0 0 10px}

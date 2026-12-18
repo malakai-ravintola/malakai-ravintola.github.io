@@ -10,7 +10,7 @@ const fdt=d=>{const x=new Date(d);return x.getDate()+"."+(x.getMonth()+1)+"."+x.
 let QRL=null;const qrLib=()=>QRL||(QRL=new Promise((ok,no)=>{if(window.qrcode)return ok();const s=document.createElement("script");s.src="vendor/qrcode-generator-1.4.4.js";s.onload=ok;s.onerror=no;document.head.append(s)}));
 
 const qrUrl=async code=>{await qrLib();const q=qrcode(0,"M");q.addData("MALAKAI:"+code);q.make();return q.createDataURL(8,2)};
-const pName=r=>r.kind==="passi"?`Lounaspassi ${r.total} buffetia`:("Buffetlippu"+(r.variant==="vkl"?" · kaikki päivät":" · arki ma–pe"));
+const pName=r=>r.kind==="passi"?`Lounaspassi ${r.total} buffetia`:(r.variant==="vkl"?"Viikonloppubuffet":"Arkibuffet");
 const pWhen=r=>r.kind==="passi"?"Pizzabuffet arkisin ma–pe":(r.variant==="vkl"?"Pizzabuffet kaikkina päivinä":"Pizzabuffet arkisin ma–pe");
 // Tulostettavat passit (A4, 2 per sivu, leikkausviivat)
 async function printCards(list){let el=document.getElementById("psPrint");if(!el){el=document.createElement("div");el.id="psPrint";document.body.append(el)}
@@ -56,7 +56,7 @@ async function view(tries){
   if(r.status==="maksu"){
     if((tries||0)<12){app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Vahvistetaan maksua…</h1><p class="ps-mut">Hetki vain, passi tulee näkyviin pian.</p><div class="ps-spin"></div></div>`;setTimeout(()=>view((tries||0)+1),2500);return}
     app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Maksu odottaa vahvistusta</h1><p class="ps-mut">Jos maksoit, passi tulee sähköpostiisi muutaman minuutin sisällä. Kysyttävää? Soita <a href="tel:+358453537000">045 353 7000</a>.</p><button class="btn y" onclick="location.reload()">Päivitä</button></div>`;return}
-  const passi=r.kind==="passi",nm=passi?`Lounaspassi ${r.total} buffetia`:("Buffetlippu"+(r.variant==="vkl"?" · kaikki päivät":" · arki ma–pe")),
+  const passi=r.kind==="passi",nm=pName(r),
     exp=r.expires&&Date.parse(r.expires)<Date.now(),used=!(r.left>0),ok=r.status==="aktiivinen"&&!exp&&!used;
   const dots=passi&&r.total<=10?`<div class="ps-dots">${Array.from({length:r.total},(_,k)=>`<i class="${k<r.total-r.left?"u":""}"></i>`).join("")}</div>`:"";
   app.innerHTML=`<div class="ps-card ps-c">${PAY==="ok"?`<p class="ps-okm">✓ Maksu onnistui – lähetimme ${passi?"passin":"lipun"} myös sähköpostiisi.</p>`:""}
@@ -78,20 +78,16 @@ const sess=()=>{try{for(const k of Object.keys(localStorage)){if(!/^sb-.*-auth-t
   if(x&&x.access_token&&x.user&&x.user.email&&(!x.expires_at||x.expires_at*1000>Date.now()+60000))return{at:x.access_token,email:x.user.email}}}catch(e){}return null};
 function choose(){
   const li=!!sess();
-  const ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  app.innerHTML=`<div class="ps-card ps-c">
-    <p class="h-kick">Lounaspassi · buffetlippu</p><h1 class="ps-h">Miten haluat ostaa?</h1><p class="ps-mut">Valitse toinen – molemmissa maksat netissä ja saat QR-koodin.</p></div>
+  app.innerHTML=`<div class="ps-top"><p class="h-kick">Lounaspassi · buffetlippu</p><h1 class="ps-h ps-h2">Miten haluat ostaa?</h1></div>
     <div class="ps-ch">
       <div class="ps-cho">
-        <div class="ps-ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></div>
-        <h2>Osta ilman tiliä</h2>
-        <ul><li>${ok}Passi suoraan sähköpostiisi</li><li>${ok}Monta passia ja lippua kerralla</li><li>${ok}Voit tulostaa passit</li></ul>
+        <div class="ps-chh"><div class="ps-ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></div>
+        <div><h2>Osta ilman tiliä</h2><p>Passi sähköpostiin · monta kerralla · tulostettava</p></div></div>
         <button type="button" class="btn y ps-cb" id="psG">Jatka ilman tiliä →</button>
       </div>
       <div class="ps-cho">
-        <div class="ps-ci"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.2 20.2a8.6 8.6 0 0 1 15.6 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
-        <h2>${li?"Osta Oma tilille":"Kirjaudu Oma tiliin"}</h2>
-        <ul><li>${ok}Passit aina tallessa tililläsi</li><li>${ok}Monta kerralla · leimat ja bonuspisteet</li><li>${ok}Joka 8. buffet −30 %</li></ul>
+        <div class="ps-chh"><div class="ps-ci"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.2 20.2a8.6 8.6 0 0 1 15.6 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+        <div><h2>${li?"Osta Oma tilille":"Oma tili"}</h2><p>Passit tallessa tilillä · leimat ja bonuspisteet · joka 8. buffet −30 %</p></div></div>
         <a class="btn o2 ps-cb" href="${li?"passi.html?osto=tili":"tili.html#buffet"}">${li?"Osta tilille →":"Kirjaudu ja osta →"}</a>
       </div>
     </div>`;
@@ -104,14 +100,14 @@ async function buy(){
   const P=I.prices||{p5:60,p10:120,n5:5,n10:10,m5:3,m10:6,arki:13.7,vkl:14.9,days:30};
   if(I.on===false){app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Lounaspassi tulee pian</h1><p class="ps-mut">Kysy lisää: <a href="tel:+358453537000">045 353 7000</a></p></div>`;return}
   const B=I.buffet||{},O=[
-    {k:"passi",v:"5",t:`Lounaspassi ${P.n5}`,u:`${P.n5}×`,p:P.p5,was:Math.round(P.arki*P.n5*100)/100,s:`${P.n5} arkibuffetia ma–pe · voimassa ${P.m5} kk`},
-    {k:"passi",v:"10",t:`Lounaspassi ${P.n10}`,u:`${P.n10}×`,p:P.p10,was:Math.round(P.arki*P.n10*100)/100,s:`${P.n10} arkibuffetia ma–pe · voimassa ${P.m10} kk`,best:1},
-    {k:"lippu",v:"arki",t:"Arkibuffet",u:"1×",p:P.arki,s:`Ma–pe ${esc((B.arki&&B.arki.aika)||"10.30–15.00")} · voimassa ${P.days} pv`},
-    {k:"lippu",v:"vkl",t:"Buffet, kaikki päivät",u:"1×",p:P.vkl,s:`Myös viikonloppuna · voimassa ${P.days} pv`}];
+    {k:"passi",v:"5",t:`Lounaspassi ${P.n5}`,u:`${P.n5}×`,p:P.p5,was:Math.round(P.arki*P.n5*100)/100,s:`${P.n5} arkibuffetia · ${P.m5} kk`},
+    {k:"passi",v:"10",t:`Lounaspassi ${P.n10}`,u:`${P.n10}×`,p:P.p10,was:Math.round(P.arki*P.n10*100)/100,s:`${P.n10} arkibuffetia · ${P.m10} kk`,best:1},
+    {k:"lippu",v:"arki",t:"Arkibuffet",u:"1×",p:P.arki,s:`Ma–pe ${esc((B.arki&&B.arki.aika)||"10.30–15.00")} · ${P.days} pv`},
+    {k:"lippu",v:"vkl",t:"Viikonloppubuffet",u:"1×",p:P.vkl,s:`La–su, käy myös arkisin · ${P.days} pv`}];
   const qty=O.map(()=>0);const pre=Q.get("v");{const i=O.findIndex(o=>o.v===pre);qty[i>=0?i:1]=1}
   app.innerHTML=`<div class="ps-card">
-    <button type="button" class="ps-back" id="psBk">← Takaisin</button><p class="h-kick">${TL?"Osta Oma tilille":"Osta ilman tiliä"}</p><h1 class="ps-h">Valitse passit ja liput</h1>
-    <p class="ps-mut">Voit valita useita eri tuotteita kerralla. Jokainen saa oman QR-koodin – ne tulevat sähköpostiisi ja voit tulostaa ne.</p>
+    <button type="button" class="ps-back" id="psBk">← Takaisin</button><p class="h-kick">${TL?"Osta Oma tilille":"Osta ilman tiliä"}</p><h1 class="ps-h ps-h2">Valitse passit ja liput</h1>
+    
     <div class="ps-prods" id="psL"></div>
     <form id="psF" novalidate>
       <div class="ps-cart" id="psC"></div>
@@ -126,9 +122,9 @@ async function buy(){
     </form></div>`;
   const L=document.getElementById("psL");
   L.innerHTML=O.map((o,i)=>`${i===0?'<p class="ps-lab">Lounaspassit</p>':i===2?'<p class="ps-lab">Yksittäiset buffetit</p>':""}
-    <div class="ps-pr" data-i="${i}">${o.best?'<span class="ps-badge">Edullisin</span>':""}<div class="ps-pu">${esc(o.u)}</div>
-    <div class="ps-pt"><b>${esc(o.t)}</b><span>${esc(o.s)}</span></div>
-    <div class="ps-pb"><em>${eur(o.p)}${o.was?` <s>${eur(o.was)}</s>`:""}</em><div class="ps-st"><button type="button" data-d="-1" aria-label="Vähemmän ${esc(o.t)}">−</button><output>0</output><button type="button" data-d="1" aria-label="Lisää ${esc(o.t)}">+</button></div></div></div>`).join("");
+    <div class="ps-pr" data-i="${i}">
+    <div class="ps-pt"><b>${esc(o.t)}${o.best?' <span class="ps-badge">Edullisin</span>':""}</b><em>${eur(o.p)}${o.was?` <s>${eur(o.was)}</s>`:""}</em><span>${esc(o.s)}</span></div>
+    <div class="ps-pb"><div class="ps-st"><button type="button" data-d="-1" aria-label="Vähemmän ${esc(o.t)}">−</button><output>0</output><button type="button" data-d="1" aria-label="Lisää ${esc(o.t)}">+</button></div></div></div>`).join("");
   const tot=()=>qty.reduce((a,q)=>a+q,0);
   const draw=()=>{L.querySelectorAll(".ps-pr").forEach(r=>{const i=+r.dataset.i;r.classList.toggle("on",qty[i]>0);r.querySelector("output").textContent=qty[i];
       r.querySelector('[data-d="-1"]').disabled=qty[i]<=0;r.querySelector('[data-d="1"]').disabled=tot()>=30});
