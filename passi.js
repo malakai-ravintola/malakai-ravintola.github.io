@@ -9,19 +9,24 @@ const eur=n=>(+n).toFixed(2).replace(".",",")+" €",eur0=n=>(+n%1?eur(n):String
 const fdt=d=>{const x=new Date(d);return x.getDate()+"."+(x.getMonth()+1)+"."+x.getFullYear()};
 let QRL=null;const qrLib=()=>QRL||(QRL=new Promise((ok,no)=>{if(window.qrcode)return ok();const s=document.createElement("script");s.src="vendor/qrcode-generator-1.4.4.js";s.onload=ok;s.onerror=no;document.head.append(s)}));
 
-const qrUrl=async code=>{await qrLib();const q=qrcode(0,"M");q.addData("MALAKAI:"+code);q.make();return q.createDataURL(6,2)};
+const qrUrl=async code=>{await qrLib();const q=qrcode(0,"M");q.addData("MALAKAI:"+code);q.make();return q.createDataURL(8,2)};
 const pName=r=>r.kind==="passi"?`Lounaspassi ${r.total} buffetia`:("Buffetlippu"+(r.variant==="vkl"?" · kaikki päivät":" · arki ma–pe"));
 const pWhen=r=>r.kind==="passi"?"Pizzabuffet arkisin ma–pe":(r.variant==="vkl"?"Pizzabuffet kaikkina päivinä":"Pizzabuffet arkisin ma–pe");
-// Tulostettavat passit (A4, 4 per sivu)
+// Tulostettavat passit (A4, 2 per sivu, leikkausviivat)
 async function printCards(list){let el=document.getElementById("psPrint");if(!el){el=document.createElement("div");el.id="psPrint";document.body.append(el)}
   const qs=await Promise.all(list.map(r=>r.code?qrUrl(r.code):Promise.resolve("")));
-  el.innerHTML=list.map((r,i)=>`<div class="pp"><div class="pp-l"><div class="pp-b"><b>Malakai</b><small>RAVINTOLA</small></div>
-    <p class="pp-k">${esc(pName(r))}</p><p class="pp-w">${esc(pWhen(r))}${r.kind==="passi"?` · ${r.total} kertaa`:""}</p>
-    <div class="pp-r"><span>Ostaja</span><b>${esc(r.name||"")}</b></div><div class="pp-r"><span>Käyttäjä</span><b class="pp-line"></b></div>
-    <div class="pp-r"><span>Voimassa</span><b>${r.expires?fdt(r.expires)+" asti":""}</b></div>
-    <p class="pp-a">Tampereentie 414, Lempäälä · 045 353 7000 · malakairavintola.fi</p></div>
-    <div class="pp-q">${qs[i]?`<img src="${qs[i]}" alt="">`:""}<b>${esc(r.code||"")}</b><small>Näytä kassalla</small></div></div>`).join("")}
-const doPrint=async list=>{await printCards(list);setTimeout(()=>window.print(),150)};
+  el.innerHTML=list.map((r,i)=>`<div class="pp-cut"><div class="pp">
+    <div class="pp-l">
+      <div class="pp-logo"><b>Malakai</b><small>RAVINTOLA</small><i>— EST. 2025 —</i></div>
+      <p class="pp-k">${r.kind==="passi"?"Lounaspassi":"Buffetlippu"}</p>
+      <h2 class="pp-h">${r.kind==="passi"?`${r.total} × <em>pizzabuffet</em>`:`1 × <em>pizzabuffet</em>`}</h2>
+      <p class="pp-w">${r.kind==="passi"||r.variant!=="vkl"?"Arkisin ma–pe":"Kaikkina päivinä"} buffetaikana · pizzat, lämpimät ruoat ja salaattipöytä</p>
+      <div class="pp-rows"><div><span>Ostaja</span><b>${esc(r.name||"")}</b></div><div><span>Käyttäjä</span><b class="pp-line"></b></div><div><span>Voimassa</span><b>${r.expires?fdt(r.expires)+" asti":""}</b></div></div>
+    </div>
+    <div class="pp-r"><div class="pp-q">${qs[i]?`<img src="${qs[i]}" alt="">`:""}</div><b class="pp-c">${esc(r.code||"")}</b><small>Näytä kassalla</small></div>
+    <p class="pp-a">Tampereentie 414, Lempäälä · 045 353 7000 · malakairavintola.fi</p>
+  </div></div>`).join("")}
+const doPrint=async list=>{await printCards(list);try{await document.fonts.ready}catch(e){}setTimeout(()=>window.print(),250)};
 
 // ---------- Useita passeja (ryhmä) ----------
 async function group(tries){
