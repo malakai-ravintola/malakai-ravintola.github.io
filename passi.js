@@ -40,7 +40,7 @@ async function group(tries){
   app.innerHTML=`<div class="ps-card ps-c">${PAY==="ok"?`<p class="ps-okm">✓ Maksu onnistui – lähetimme koodit myös sähköpostiisi.</p>`:""}
     <p class="h-kick">${mix?L.length+" kpl · passit ja liput":L.length+" × "+esc(pName(f))}</p><h1 class="ps-h">${esc(f.name||"")}</h1>
     <p class="ps-mut">Jokaisella ${passi?"passilla":"lipulla"} on oma koodi. Tulosta ne tai jaa linkit eteenpäin.</p>
-    ${f.acct?`<p class="ps-okm ps-acct">✓ Lisätty myös Oma tilillesi – sähköpostiosoitteellasi on jo tili. <a href="tili.html#buffet">Avaa Oma tili →</a></p>`:""}
+    ${f.acct?`<p class="ps-okm ps-acct">✓ Löytyvät myös Oma tililtäsi – saat leimat ja bonuspisteet. <a href="tili.html#buffet">Avaa Oma tili →</a></p>`:""}
     <button type="button" class="btn y ps-go" id="psPr">Tulosta kaikki (${L.length})</button></div>
     <div class="ps-list">${L.map((x,i)=>`<div class="ps-item"><div class="ps-iq" data-i="${i}"></div><div><small class="ps-in">${esc(pName(x))}</small><b>${esc(x.code||"")}</b><span>${x.kind==="passi"?`${x.left} / ${x.total} jäljellä`:(x.left>0?"Käyttämättä":"Käytetty")} · ${x.expires?fdt(x.expires)+" asti":""}</span><a href="passi.html?t=${esc(x.t)}">Avaa oma linkki →</a></div></div>`).join("")}</div>`;
   document.getElementById("psPr").onclick=()=>doPrint(L);
@@ -66,15 +66,18 @@ async function view(tries){
     <p class="ps-mut">${passi?"lounasta jäljellä · ":""}${exp?"vanhentunut ":"voimassa "}${r.expires?fdt(r.expires)+(exp?"":" asti"):""}${passi?" · käy arkisin ma–pe":(r.variant==="vkl"?" · käy kaikkina päivinä":" · käy arkisin ma–pe")}</p>
     ${ok?`<div class="ps-hint"><b>Näytä tämä kassalla.</b> Kassa lukee QR-koodin. Tallenna linkki tai sähköposti, niin ${passi?"passi":"lippu"} on aina tallessa.</div>`:`<div class="ps-hint">${used?(passi?"Passi on käytetty loppuun.":"Lippu on käytetty."):"Voimassaolo on päättynyt."} <a href="passi.html">Osta uusi →</a></div>`}
     ${ok?`<button type="button" class="btn o2 ps-prt" id="psPr">Tulosta ${passi?"passi":"lippu"}</button>`:""}
-    ${r.acct?`<p class="ps-okm ps-acct">✓ Lisätty myös Oma tilillesi – sähköpostiosoitteellasi on jo tili. Saat leimat ja bonuspisteet. <a href="tili.html#buffet">Avaa Oma tili →</a></p>`:r.guest?`<p class="ps-sm">Haluatko leimat (joka 8. buffet −30 %) ja bonuspisteet? <a href="tili.html">Luo Oma tili samalla sähköpostilla →</a></p>`:`<p class="ps-sm"><a href="tili.html#buffet">Avaa Oma tili →</a></p>`}</div>`;
+    ${r.acct?`<p class="ps-okm ps-acct">✓ Löytyy myös Oma tililtäsi – saat leimat ja bonuspisteet. <a href="tili.html#buffet">Avaa Oma tili →</a></p>`:r.guest?`<p class="ps-sm">Haluatko leimat (joka 8. buffet −30 %) ja bonuspisteet? <a href="tili.html">Luo Oma tili samalla sähköpostilla →</a></p>`:`<p class="ps-sm"><a href="tili.html#buffet">Avaa Oma tili →</a></p>`}</div>`;
   if(r.code){try{await qrLib();const q=qrcode(0,"M");q.addData("MALAKAI:"+r.code);q.make();const im=new Image();im.src=q.createDataURL(8,2);im.alt="QR "+r.code;im.width=220;im.height=220;document.getElementById("psQr").prepend(im)}catch(e){}}
   const pb=document.getElementById("psPr");if(pb)pb.onclick=()=>doPrint([r]);
   if(PAY)history.replaceState(null,"","passi.html?t="+T);
 }
 
 // ---------- Osto ilman tiliä ----------
+// Kirjautunut käyttäjä (Supabase-istunto selaimessa)
+const sess=()=>{try{for(const k of Object.keys(localStorage)){if(!/^sb-.*-auth-token$/.test(k))continue;const o=JSON.parse(localStorage.getItem(k)||"null");const x=o&&(o.currentSession||o);
+  if(x&&x.access_token&&x.user&&x.user.email&&(!x.expires_at||x.expires_at*1000>Date.now()+60000))return{at:x.access_token,email:x.user.email}}}catch(e){}return null};
 function choose(){
-  let li=false;try{li=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))}catch(e){}
+  const li=!!sess();
   const ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   app.innerHTML=`<div class="ps-card ps-c">
     <p class="h-kick">Lounaspassi · buffetlippu</p><h1 class="ps-h">Miten haluat ostaa?</h1><p class="ps-mut">Valitse toinen – molemmissa maksat netissä ja saat QR-koodin.</p></div>
@@ -87,14 +90,16 @@ function choose(){
       </div>
       <div class="ps-cho">
         <div class="ps-ci"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.2 20.2a8.6 8.6 0 0 1 15.6 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
-        <h2>${li?"Osta Oma tililtä":"Kirjaudu Oma tiliin"}</h2>
-        <ul><li>${ok}Passi aina tallessa tililläsi</li><li>${ok}Leimat: joka 8. buffet −30 %</li><li>${ok}Bonuspisteet ostoista</li></ul>
-        <a class="btn o2 ps-cb" href="tili.html#buffet">${li?"Avaa Oma tili →":"Kirjaudu ja osta →"}</a>
+        <h2>${li?"Osta Oma tilille":"Kirjaudu Oma tiliin"}</h2>
+        <ul><li>${ok}Passit aina tallessa tililläsi</li><li>${ok}Monta kerralla · leimat ja bonuspisteet</li><li>${ok}Joka 8. buffet −30 %</li></ul>
+        <a class="btn o2 ps-cb" href="${li?"passi.html?osto=tili":"tili.html#buffet"}">${li?"Osta tilille →":"Kirjaudu ja osta →"}</a>
       </div>
     </div>`;
   document.getElementById("psG").onclick=()=>{history.replaceState(null,"","passi.html?osto=vieras"+(Q.get("v")?"&v="+encodeURIComponent(Q.get("v")):""));buy()};
 }
 async function buy(){
+  const TL=Q.get("osto")==="tili",SS=TL?sess():null;
+  if(TL&&!SS){app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Kirjaudu ensin</h1><p class="ps-mut">Kirjaudu Oma tiliin ja palaa sitten ostamaan – tai osta ilman tiliä.</p><a class="btn y ps-go" href="tili.html#buffet">Kirjaudu Oma tiliin</a><p class="ps-sm"><a href="passi.html?osto=vieras">Osta ilman tiliä →</a></p></div>`;return}
   let I;try{I=await pub({action:"buf_info"})}catch(e){I={}}
   const P=I.prices||{p5:60,p10:120,n5:5,n10:10,m5:3,m10:6,arki:13.7,vkl:14.9,days:30};
   if(I.on===false){app.innerHTML=`<div class="ps-card ps-c"><h1 class="ps-h">Lounaspassi tulee pian</h1><p class="ps-mut">Kysy lisää: <a href="tel:+358453537000">045 353 7000</a></p></div>`;return}
@@ -105,19 +110,19 @@ async function buy(){
     {k:"lippu",v:"vkl",t:"Buffet, kaikki päivät",u:"1×",p:P.vkl,s:`Myös viikonloppuna · voimassa ${P.days} pv`}];
   const qty=O.map(()=>0);const pre=Q.get("v");{const i=O.findIndex(o=>o.v===pre);qty[i>=0?i:1]=1}
   app.innerHTML=`<div class="ps-card">
-    <button type="button" class="ps-back" id="psBk">← Takaisin</button><p class="h-kick">Osta ilman tiliä</p><h1 class="ps-h">Valitse passit ja liput</h1>
+    <button type="button" class="ps-back" id="psBk">← Takaisin</button><p class="h-kick">${TL?"Osta Oma tilille":"Osta ilman tiliä"}</p><h1 class="ps-h">Valitse passit ja liput</h1>
     <p class="ps-mut">Voit valita useita eri tuotteita kerralla. Jokainen saa oman QR-koodin – ne tulevat sähköpostiisi ja voit tulostaa ne.</p>
     <div class="ps-prods" id="psL"></div>
     <form id="psF" novalidate>
       <div class="ps-cart" id="psC"></div>
-      <label>Nimi tai yritys<input name="n" required autocomplete="name"></label>
+      ${TL?`<p class="ps-acct ps-okm">Passit tallennetaan Oma tilillesi <b>${esc(SS.email)}</b> – saat leimat ja bonuspisteet.</p>`:`<label>Nimi tai yritys<input name="n" required autocomplete="name"></label>
       <label>Sähköposti – lähetämme passit tähän<input name="e" type="email" required autocomplete="email" inputmode="email"></label>
       <label>Sähköposti uudelleen<input name="e2" type="email" required autocomplete="off" inputmode="email"></label>
-      <p class="ps-note">Jos tällä sähköpostilla on jo Oma tili, passit lisätään sinne automaattisesti.</p>
+      <p class="ps-note">Jos tällä sähköpostilla on jo Oma tili, passit lisätään sinne automaattisesti.</p>`}
       <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <p class="ps-err" id="psE" role="alert" hidden></p>
       <button class="btn y ps-go" type="submit" id="psGo">Siirry maksamaan</button>
-      <p class="ps-sm">Turvallinen maksu netissä. Ostamalla hyväksyt <a href="kayttoehdot.html">käyttöehdot</a>.<br>Onko sinulla Oma tili? <a href="tili.html#buffet">Osta tililtä</a>, niin saat myös leimat ja bonuspisteet.</p>
+      <p class="ps-sm">Turvallinen maksu netissä. Ostamalla hyväksyt <a href="kayttoehdot.html">käyttöehdot</a>.${TL?"":`<br>Onko sinulla Oma tili? <a href="tili.html#buffet">Kirjaudu</a>, niin saat myös leimat ja bonuspisteet.`}</p>
     </form></div>`;
   const L=document.getElementById("psL");
   L.innerHTML=O.map((o,i)=>`${i===0?'<p class="ps-lab">Lounaspassit</p>':i===2?'<p class="ps-lab">Yksittäiset buffetit</p>':""}
@@ -134,13 +139,16 @@ async function buy(){
   draw();
   document.getElementById("psBk").onclick=()=>{history.replaceState(null,"","passi.html");choose()};
   const f=document.getElementById("psF"),er=document.getElementById("psE");
-  f.onsubmit=async e=>{e.preventDefault();er.hidden=true;const n=f.n.value.trim(),em=f.e.value.trim();
+  f.onsubmit=async e=>{e.preventDefault();er.hidden=true;const n=TL?"":f.n.value.trim(),em=TL?SS.email:f.e.value.trim();
     if(!tot()){er.textContent="Valitse vähintään yksi passi tai lippu.";er.hidden=false;return}
+    if(TL){const bt=document.getElementById("psGo"),bt0=bt.textContent;bt.disabled=true;bt.textContent="Avataan maksua…";
+      try{const items=O.map((o,i)=>({kind:o.k,v:o.v,q:qty[i]})).filter(x=>x.q>0);const r=await pub({action:"buf_buy",at:SS.at,items});if(r.error)throw new Error(r.error);location.href=r.pay_url}
+      catch(x){er.textContent=x.message||"Maksun avaaminen epäonnistui. Yritä uudelleen.";er.hidden=false;bt.disabled=false;bt.textContent=bt0}return}
     if(n.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent="Kirjoita nimesi ja toimiva sähköpostiosoite.";er.hidden=false;return}
     if(em.toLowerCase()!==f.e2.value.trim().toLowerCase()){er.textContent="Sähköpostiosoitteet eivät täsmää – tarkista ne.";er.hidden=false;f.e2.focus();return}
     const bt=document.getElementById("psGo"),bt0=bt.textContent;bt.disabled=true;bt.textContent="Avataan maksua…";
     try{const items=O.map((o,i)=>({kind:o.k,v:o.v,q:qty[i]})).filter(x=>x.q>0);const r=await pub({action:"buf_buy",items,name:n,email:em,website:f.website.value});if(r.error)throw new Error(r.error);location.href=r.pay_url}
     catch(x){er.textContent=x.message||"Maksun avaaminen epäonnistui. Yritä uudelleen.";er.hidden=false;bt.disabled=false;bt.textContent=bt0}}
 }
-if(G)group(0);else if(T)view(0);else if(Q.get("osto")==="vieras")buy();else choose();
+if(G)group(0);else if(T)view(0);else if(Q.get("osto")==="vieras"||Q.get("osto")==="tili")buy();else choose();
 })();

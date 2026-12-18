@@ -270,7 +270,7 @@ async function bufBuy(b: any) {
   const em = guest ? gem : String(u.email).toLowerCase(), S = await site();
   if (!S.buffetPass?.on && em !== OWNER_EMAIL) return j({ error: "Ei vielä käytössä." }, 400);
   const PM = payMode(); if (!PM) return j({ error: "Maksu ei ole juuri nyt käytössä. Soita 045 353 7000." }, 400);
-  if (guest && Array.isArray(b.items)) return await bufBuyCart(b.items, em, gname, S);
+  if (Array.isArray(b.items)) return await bufBuyCart(b.items, em, guest ? gname : (s((u.user_metadata || {}).name, 80) || gname || null), S, guest);
   const P = await bufPrices(S), kind = b.kind === "passi" ? "passi" : "lippu";
   let variant = "", price = 0, uses = 1, reward = false;
   if (kind === "passi") { variant = String(b.v) === "5" ? "5" : "10"; price = variant === "5" ? P.p5 : P.p10; uses = variant === "5" ? P.n5 : P.n10; }
@@ -300,7 +300,7 @@ async function bufBuy(b: any) {
   } catch (_e) { await dropBuf(ins.id); return j({ error: "Maksun avaaminen epäonnistui. Yritä hetken päästä uudelleen." }, 502); }
 }
 // Ilman tiliä: useita eri tuotteita kerralla (esim. 2 × lounaspassi 5 + 3 × arkibuffet), yksi maksu
-async function bufBuyCart(items: any[], em: string, name: string, S: any) {
+async function bufBuyCart(items: any[], em: string, name: string | null, S: any, guest = true) {
   const P = await bufPrices(S), rows: any[] = [], lines: any[] = [];
   for (const x of items.slice(0, 4)) {
     const q = Math.min(Math.max(Math.floor(+x?.q || 0), 0), 30); if (!q) continue;
@@ -310,7 +310,7 @@ async function bufBuyCart(items: any[], em: string, name: string, S: any) {
     const price = kind === "passi" ? (variant === "5" ? P.p5 : P.p10) : (variant === "vkl" ? P.vkl : P.arki);
     const uses = kind === "passi" ? (variant === "5" ? P.n5 : P.n10) : 1;
     lines.push({ kind, variant, q, price, uses });
-    for (let i = 0; i < q; i++) rows.push({ kind, variant, email: em, name, price, uses_total: uses, uses_left: uses, reward: false, guest: true });
+    for (let i = 0; i < q; i++) rows.push({ kind, variant, email: em, name, price, uses_total: uses, uses_left: uses, reward: false, guest, acct: !guest });
   }
   if (!rows.length) return j({ error: "Valitse vähintään yksi passi tai lippu." }, 400);
   if (rows.length > 30) return j({ error: "Enintään 30 kpl kerralla. Isommat tilaukset: soita 045 353 7000." }, 400);

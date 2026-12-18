@@ -297,3 +297,6 @@
 .ac-spam p{margin:0;font-size:.9rem;line-height:1.5;color:#e9e2d6}.ac-spam strong{color:#fff}
 .hb-del{margin-left:auto;flex:none;background:none;border:1px solid rgba(214,166,64,.45);color:#e9dcc3;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .hb-del:disabled{opacity:.6}
+.bf-multi{display:block;margin:14px 0 6px;padding:16px;border:1.5px solid #E3A51C;border-radius:16px;background:rgba(227,165,28,.1);text-decoration:none;color:#fff}
+.bf-multi b{display:block;font-size:1.02rem}.bf-multi small{display:block;color:#C2B6A4;font-size:.84rem;margin-top:3px}
+.bf-open{display:inline-block;margin-top:8px;color:#E3A51C;font-weight:700;font-size:.9rem;text-decoration:none}
