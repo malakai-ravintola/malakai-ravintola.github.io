@@ -264,6 +264,7 @@ async function bufState(em: string) {
 }
 async function bufBuy(b: any) {
   const u = await authUser(b.at), guest = !u;
+  if (guest && b.at && !b.email) return j({ error: "Kirjautuminen on vanhentunut. Kirjaudu Oma tiliin uudelleen." }, 401);
   if (guest && b.website) return j({ error: "Virhe" }, 400);
   const gem = s(b.email, 120).toLowerCase(), gname = s(b.name, 80);
   if (guest && (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(gem) || gname.length < 2)) return j({ error: "Kirjoita nimesi ja toimiva sähköpostiosoite." }, 400);
