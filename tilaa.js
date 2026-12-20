@@ -100,11 +100,11 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
     th+=`<a class="od-tile" href="#${id}">${pic(CIMG[c],nm)}<b>${esc(nm)}</b></a>`;ch+=`<a href="#${id}">${esc(nm)}</a>`;
     h+=`<section class="od-sec" id="${id}"><h2>${esc(nm)}</h2>${cat.note&&c!=="Pizza"&&c!=="Sticky Fingers"?`<p class="od-cn">${esc(cat.note)}</p>`:""}`;
     (c==="Sticky Fingers"?[[ "Sticky Fingers", cat.note||"", Math.min(...items.map(i=>+i[2])), 0, "", items[0][0] ]]:items).forEach(it=>{const om=it[0]==="Oma valinta",two=+it[3]>0;
-      const grp=c==="Sticky Fingers",pr=grp?"alk. "+eur(+it[2]):om?`alk. ${eur(OMA.n[0])} <i>normaali</i>`:eur(+it[2])+(two?" <i>normaali</i>":"");
-      const p2=om?`alk. ${eur(OMA.p[0])} perhe`:(two?eur(+it[3])+" perhe":"");
+      const grp=c==="Sticky Fingers",bg=c==="Burgerit"&&+it[2]>0,pr=grp?"alk. "+eur(+it[2]):om?`alk. ${eur(OMA.n[0])} <i>normaali</i>`:eur(+it[2])+(two?" <i>normaali</i>":bg?" <i>burgeri</i>":"");
+      const p2=om?`alk. ${eur(OMA.p[0])} perhe`:(two?eur(+it[3])+" perhe":bg?`Ateriana ${eur(+it[2]+MEAL)}`:"");
       const ds=om?"Valitse itse täytteet – niin monta kuin haluat. Normaali tai perhekoko.":(it[0]==="Dippi"?"Valitse maku: "+it[1]:it[1]);
       const dn=grp?it[5]:it[0];
-      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx"><b>${esc(om?"Oma pizza":it[0])}</b><span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
+      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}${bg?'<span class="od-mtag">Kuvassa ateria</span>':""}</div><div class="od-tx"><b>${esc(om?"Oma pizza":it[0])}</b><span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
     h+="</section>"});
   m.innerHTML=h;cats.innerHTML=ch;tiles.innerHTML=th;
   const go=e=>{const r=e.target.closest(".od-it");if(!r)return;const b=r.querySelector(".od-plus");if(b&&b.disabled)return;open(r.dataset.c,r.dataset.n)};
@@ -169,7 +169,7 @@ function open(c,n){
   if(c==="Kebab")o+=grp("Tuplalihalla?","Valinnainen","l","radio",[["","Normaali",""],["Tuplaliha","Tuplaliha","+"+eur(LIHA.Tuplaliha)],["Triplaliha","Triplaliha","+"+eur(LIHA.Triplaliha)]],v=>v==="");
   if(hasPot(c,n))o+=grp("Perunat","Valitse yksi","pt","radio",Object.entries(POT).map(([v,p])=>[v,v,p?"+"+eur(p):""]),v=>v==="Ranskalaiset");
   if(!day&&hasDip(cat,it)){const fd=freeDips(it);o+=`<div data-free="${fd}">`+grp("Dippi?",`${fd===1?"1 dippi":fd+" dippiä"} sisältyy · lisädipit +${eur(DIP)} / kpl · enintään 8`,"d","checkbox",DIPS.map(v=>[v,v,"",dImgOf(v)]),()=>false)+`</div>`}
-  if(c==="Burgerit")o+=grp("Ateria","Valinnainen","meal","checkbox",[["1","Ranskalaiset ja 0,33 l juoma","+"+eur(MEAL)]],()=>false);
+  if(c==="Burgerit")o+=`<p class="od-mnote">Hinta ${eur(+it[2])} on pelkkä burgeri. Kuvassa on ateria – lisää se alta (+${eur(MEAL)}).</p>`+grp("Tee ateriaksi","Ranskalaiset + 0,33 l juoma · ateriana "+eur(+it[2]+MEAL),"meal","checkbox",[["1","Kyllä, ateriaksi","+"+eur(MEAL)]],()=>false);
   const L=litres(n),DR=day?[]:drinks(c,it);if(/juoma/i.test(n)){if(L)pr=`${eur(+it[2])} <i>${eur(+it[2]/L)}/l</i>`;desc=(L?Math.round(L*1000)+" ml":"")+(DR.length?"":" · Kirjoita lisätoiveeseen, minkä juoman haluat.")}
   if(DR.length)o=`<div class="od-opt" data-g="dr"><div class="od-gh"><b>Valitse juoma</b><small>Valitse yksi</small></div>${DR.map((b,i)=>`<label class="od-row od-drow"><input type="radio" name="dr" value="${esc(b)}"${i?"":" checked"} data-img="${dImg(b,n)}"><i></i><img src="${T}s/${dImg(b,n)}.webp?v=20" alt="" loading="lazy" decoding="async" width="44" height="44"><span>${esc(b)}</span><em></em></label>`).join("")}</div>`+o;
   sheet(x,{title,nonote:!!DR.length,img:DR.length?dImg(DR[0],n):n==="Dippi"?(dImgOf(String(it[1]).split(",")[0].trim())||"dipit"):IMG[c==="Sticky Fingers"?"Sticky Fingers 6 kpl":n]||(c==="Wings"?"wings":""),pr,desc,o})}

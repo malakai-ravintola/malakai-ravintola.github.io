@@ -393,3 +393,6 @@
 .od-kpb b{color:#E3A51C}
 /* Valintaikkuna ei saa vieriä itse (muuten sisältö liukuu pois ja näkyy musta ruutu) */
 .od-sheet{overflow:clip!important;min-width:0!important}
+.od-img{position:relative}
+.od-mtag{position:absolute;left:50%;transform:translateX(-50%);bottom:5px;max-width:96%;overflow:hidden;text-overflow:ellipsis;background:rgba(11,9,7,.82);color:#fff;border:1px solid rgba(227,165,28,.7);border-radius:999px;padding:2px 7px;font:700 .6rem/1.2 Inter,sans-serif;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
+.od-mnote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(227,165,28,.12);border:1px solid rgba(227,165,28,.45);color:#EFE5D3;font-size:.88rem;line-height:1.45}
