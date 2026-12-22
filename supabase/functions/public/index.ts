@@ -125,16 +125,17 @@ async function markGiftPaid(id: string, pi: string) {
   }
   return false;
 }
-async function giftMails(g: any) {
+async function giftMails(g: any, test = false) {
   const gift = g.mode === "gift" && g.recipient_email, to = gift ? g.recipient_email : g.buyer_email, toName = (gift ? g.recipient_name : g.buyer_name) || "";
   const fn = (x: string) => String(x || "").split(" ")[0], exp = fdt(g.expires_at), amt = eur(+g.amount);
   const howTxt = `Näin käytät lahjakortin:\n- Nettitilaus: malakairavintola.fi/tilaa.html – kirjoita koodi kohtaan "Lahjakortti".\n- Ravintolassa: näytä koodi kassalla.\nLahjakortin voi käyttää useassa osassa, ja jäljellä oleva saldo säilyy voimassaoloajan loppuun.`;
   const txt = `Hei ${fn(toName)}!\n\n${gift ? `${g.buyer_name || "Ystäväsi"} lähetti sinulle Malakai Ravintolan lahjakortin!` : "Kiitos ostoksesta! Tässä lahjakorttisi."}${g.message ? `\n\nViesti: "${g.message}"` : ""}\n\nArvo: ${amt}\nKoodi: ${g.code}\nVoimassa: ${exp} asti\n\n${howTxt}\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000`;
   const html = E.shell({ pre: `${amt} lahjakortti – koodi ${g.code}`, tag: "Lahjakortti", title: gift ? `${E.esc(fn(toName) || "Hei")}, sait lahjakortin!` : `Lahjakorttisi on valmis, ${E.esc(fn(toName))}!`,
-    body: (gift ? E.p(`<b>${E.esc(g.buyer_name || "Ystäväsi")}</b> lähetti sinulle Malakai Ravintolan lahjakortin.`) : E.p("Kiitos ostoksesta! Tässä lahjakorttisi – säilytä koodi.")) + E.giftCard(amt, g.code, exp, g.message || "", gift ? (g.buyer_name || "") : "") +
+    body: (gift ? E.p(`<b>${E.esc(g.buyer_name || "Ystäväsi")}</b> lähetti sinulle Malakai Ravintolan lahjakortin.`) : E.p("Kiitos ostoksesta! Tässä lahjakorttisi – säilytä koodi.")) + E.giftCard(amt, g.code, exp, g.message || "", gift ? (g.buyer_name || "") : "", g.theme || "klassinen") +
       E.infoBox([["Nettitilaus", "Kirjoita koodi tilaussivulla kohtaan Lahjakortti"], ["Ravintolassa", "Näytä koodi kassalla"], ["Saldo", "Voi käyttää useassa osassa"], ["Voimassa", exp + " asti"]]),
     foot: E.btn(`${E.SITE}/tilaa.html?lahjakortti=${encodeURIComponent(g.code)}`, "Tilaa ja käytä lahjakortti") + E.btn(`${E.SITE}/ruokalista.html`, "Katso ruokalista", true) });
-  const jobs: Promise<unknown>[] = [mail(to, gift ? `${g.buyer_name || "Ystäväsi"} lähetti sinulle lahjakortin – Malakai Ravintola` : `Lahjakorttisi ${amt} – Malakai Ravintola`, txt, undefined, html)];
+  const jobs: Promise<unknown>[] = [mail(to, (test ? "[TESTI] " : "") + (gift ? `${g.buyer_name || "Ystäväsi"} lähetti sinulle lahjakortin – Malakai Ravintola` : `Lahjakorttisi ${amt} – Malakai Ravintola`), txt, undefined, html)];
+  if (test) { await Promise.allSettled(jobs); return; }
   if (gift) jobs.push(mail(g.buyer_email, `Kuitti: lahjakortti ${amt} lähetetty – Malakai Ravintola`,
     `Hei ${fn(g.buyer_name)}!\n\nKiitos ostoksesta! Lähetimme ${amt} lahjakortin osoitteeseen ${g.recipient_email}${g.recipient_name ? ` (${g.recipient_name})` : ""}.\n\nKoodi: ${g.code}\nVoimassa: ${exp} asti\n\nMalakai Ravintola · Y-tunnus 3305891-1\nTampereentie 414, 33880 Lempäälä`, undefined,
     E.shell({ pre: `Lahjakortti lähetetty: ${g.recipient_email}`, tag: "Kuitti", title: `Kiitos, ${E.esc(fn(g.buyer_name))}!`,
@@ -147,7 +148,7 @@ async function giftBuy(b: any) {
   const PM = payMode(); if (!PM) return j({ error: "Lahjakortin osto ei ole juuri nyt käytössä. Soita 045 353 7000." }, 400);
   const amount = Math.round(+b.amount), mode = b.mode === "gift" ? "gift" : "self";
   if (!(amount >= GIFT_MIN && amount <= GIFT_MAX)) return j({ error: `Valitse summa ${GIFT_MIN}–${GIFT_MAX} €` }, 400);
-  const g: any = { amount, mode, buyer_name: s(b.n, 80), buyer_email: s(b.e, 120).toLowerCase(), recipient_name: mode === "gift" ? s(b.rn, 80) || null : null, recipient_email: mode === "gift" ? s(b.re, 120).toLowerCase() : null, message: mode === "gift" ? s(b.msg, 300) || null : null };
+  const g: any = { amount, mode, buyer_name: s(b.n, 80), buyer_email: s(b.e, 120).toLowerCase(), recipient_name: mode === "gift" ? s(b.rn, 80) || null : null, recipient_email: mode === "gift" ? s(b.re, 120).toLowerCase() : null, message: mode === "gift" ? s(b.msg, 300) || null : null, theme: E.GIFT_THEMES[String(b.theme)] ? String(b.theme) : "klassinen" };
   if (!g.buyer_name) return j({ error: "Kirjoita nimesi" }, 400);
   { const bad = await emailOk(g.buyer_email); if (bad) return j({ error: bad }, 400); }
   if (mode === "gift") { if (!g.recipient_email) return j({ error: "Kirjoita lahjan saajan sähköposti" }, 400); const bad = await emailOk(g.recipient_email); if (bad) return j({ error: "Lahjan saaja: " + bad }, 400); }
@@ -1042,6 +1043,14 @@ Deno.serve(async (req) => {
       return j({ on: !!S.buffetPass?.on || em === OWNER_EMAIL, prices: await bufPrices(S), ...(await bufState(em)) });
     }
     if (b.action === "gift_buy") return await giftBuy(b);
+    if (b.action === "gift_test") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      const exp = new Date(); exp.setFullYear(exp.getFullYear() + 1);
+      const th = E.GIFT_THEMES[String(b.theme)] ? String(b.theme) : "joulu";
+      await giftMails({ amount: 50, code: "MALA-TEST-0000", expires_at: exp.toISOString(), mode: "gift", buyer_name: "Matti Virtanen", buyer_email: OWNER_EMAIL, recipient_name: "Hardi", recipient_email: OWNER_EMAIL, message: "Hyvää joulua! Nautitaan pizzasta yhdessä.", theme: th }, true);
+      return j({ ok: true });
+    }
     if (b.action === "gift_check") {
       const code = s(b.code, 20).toUpperCase().replace(/\s+/g, "");
       if (!/^MALA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return j({ error: "Tarkista koodi (muotoa MALA-XXXX-XXXX)" }, 400);

@@ -5,19 +5,30 @@ const $=s=>document.querySelector(s),C=window.MALAKAI||{};
 const eur=n=>Number(n||0).toFixed(2).replace(".",",")+" €",esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function call(body){let r=null;for(const n of window.__PFN?[window.__PFN]:["public","Public"]){try{r=await fetch(C.url+"/functions/v1/"+n,{method:"POST",headers:{"Content-Type":"application/json",apikey:C.anon,Authorization:"Bearer "+C.anon},body:JSON.stringify(body)})}catch(e){r=null;continue}if(r.status!==404){window.__PFN=n;break}}
   if(!r)throw new Error("Yhteys ei toimi. Tarkista netti tai soita 045 353 7000.");const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Virhe "+r.status);return j}
-const F=$("#gcForm");let AMT=50;
+const F=$("#gcForm");let AMT=50,TH="klassinen",SHOWN=50;
+const HI={klassinen:"Lahjakortti",joulu:"Hyvää joulua",synttarit:"Paljon onnea",kiitos:"Kiitos",ystavalle:"Sinulle",pizza:"Pizzaa sinulle"};
+const CARD=$("#gcCard"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setTheme(t){if(t===TH)return;TH=t;document.querySelectorAll("#gcThemes button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+  const swap=()=>{CARD.className="gc-card gt-"+t+" shine";CARD.dataset.t=t;$("#gcHi").textContent=HI[t];setTimeout(()=>CARD.classList.remove("shine"),1200)};
+  if(RM){swap();return}CARD.classList.add("flip-out");setTimeout(()=>{swap();CARD.classList.add("flip-in");setTimeout(()=>CARD.classList.remove("flip-in"),360)},180)}
+function countTo(n){if(RM||!n||!SHOWN){$("#gcAmt").textContent=n?n:"–";SHOWN=n;return}const a=SHOWN,t0=performance.now();SHOWN=n;
+  const st=t=>{const k=Math.min(1,(t-t0)/380),v=Math.round(a+(n-a)*(1-Math.pow(1-k,3)));$("#gcAmt").textContent=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st);
+  const e=$("#gcAmt").parentNode;e.classList.remove("gc-pulse");void e.offsetWidth;e.classList.add("gc-pulse")}
+$("#gcThemes").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.t)});
+$("#gcThemes").addEventListener("keydown",e=>{const L=[...document.querySelectorAll("#gcThemes button")],i=L.findIndex(b=>b.dataset.t===TH);let k=-1;
+  if(e.key==="ArrowRight"||e.key==="ArrowDown")k=(i+1)%L.length;else if(e.key==="ArrowLeft"||e.key==="ArrowUp")k=(i-1+L.length)%L.length;if(k<0)return;e.preventDefault();L[k].focus();setTheme(L[k].dataset.t)});
 const mode=()=>(F.querySelector('input[name="mode"]:checked')||{}).value||"self";
 function upd(){const oth=$("#gcChips .on")?.dataset.a==="muu";$("#gcOther").hidden=!oth;if(oth)AMT=Math.round(+$("#gcOA").value||0);
   const g=mode()==="gift";$("#gcGift").hidden=!g;F.elements.re.required=g;
-  $("#gcAmt").textContent=AMT?AMT+" €":"– €";const rn=F.elements.rn.value.trim(),msg=F.elements.msg.value.trim();
-  $("#gcFor").textContent=g&&rn?"Lahjaksi: "+rn:"Malakai Ravintola · Lempäälä";const m=$("#gcMsg");m.hidden=!(g&&msg);m.textContent=msg?"“"+msg+"”":"";
+  if(AMT!==SHOWN)countTo(AMT);const rn=F.elements.rn.value.trim(),msg=F.elements.msg.value.trim();
+  $("#gcFor").textContent=g&&rn?"Sinulle, "+rn:"Tampereentie 414 · Lempäälä";const m=$("#gcMsg");m.hidden=!(g&&msg);m.textContent=msg?"“"+msg+"”":"";
   $("#gcRcpt").textContent=g?"Saat kuitin tähän osoitteeseen. Lahjakortti lähetetään lahjan saajalle.":"Lahjakortti ja kuitti lähetetään tähän osoitteeseen.";
   const ok=AMT>=20&&AMT<=500;$("#gcSend").disabled=!ok;$("#gcSend").textContent=ok?"Siirry maksamaan · "+eur(AMT):"Valitse summa 20–500 €";const bo=new Date().toISOString().slice(0,10)<="2026-12-31";$("#gcBonus").hidden=!bo;$("#gcBon2").hidden=!(bo&&AMT>=50)}
 $("#gcChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#gcChips button").forEach(x=>x.classList.toggle("on",x===b));if(b.dataset.a!=="muu")AMT=+b.dataset.a;else setTimeout(()=>$("#gcOA").focus(),50);upd()});
 F.addEventListener("input",upd);F.addEventListener("change",upd);
 const err=t=>{const e=$("#gcErr");e.hidden=!t;e.textContent=t||""};
 F.onsubmit=async e=>{e.preventDefault();err("");if(!F.reportValidity())return;const v=k=>F.elements[k].value.trim(),b=$("#gcSend");b.disabled=true;b.textContent="Avataan maksua…";
-  try{const r=await call({action:"gift_buy",amount:AMT,mode:mode(),n:v("n"),e:v("e"),rn:v("rn"),re:v("re"),msg:v("msg")});try{localStorage.setItem("mk_gift",JSON.stringify({g:r.g,a:AMT}))}catch(_){}location.href=r.pay_url}
+  try{const r=await call({action:"gift_buy",amount:AMT,theme:TH,mode:mode(),n:v("n"),e:v("e"),rn:v("rn"),re:v("re"),msg:v("msg")});try{localStorage.setItem("mk_gift",JSON.stringify({g:r.g,a:AMT}))}catch(_){}location.href=r.pay_url}
   catch(x){err(x.message);upd()}};
 async function back(){const q=new URLSearchParams(location.search),g=q.get("g"),m=q.get("maksu");if(!g||!m)return;history.replaceState(null,"","lahjakortti.html");
   if(m==="peruttu"){try{await call({action:"gift_cancel",g})}catch(_){}err("Maksu keskeytyi, joten lahjakorttia ei ostettu. Voit yrittää uudelleen.");return}

@@ -33,13 +33,23 @@ export const infoBox = (rows: [string, string][]) => `<table role="presentation"
 export const btn = (href: string, t: string, alt = false) => `<a href="${href}" style="display:inline-block;background:${alt ? "#ffffff" : R};color:${alt ? INK : "#ffffff"};border:${alt ? `1.5px solid ${INK}` : `1.5px solid ${R}`};text-decoration:none;font:bold 15px Arial,Helvetica,sans-serif;padding:13px 24px;border-radius:999px;margin:4px 6px 4px 0">${t}</a>`;
 export const big = (t: string, sub = "") => `<div style="background:${INK};border-radius:14px;padding:18px 20px;margin:18px 0;text-align:center"><div style="font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:${Y};text-transform:uppercase">${esc(sub)}</div><div style="font:bold 34px Arial,Helvetica,sans-serif;color:#ffffff;padding-top:4px">${esc(t)}</div></div>`;
 // Lahjakortti sähköpostiin: musta kortti, kultainen kehys, summa ja koodi
-export const giftCard = (amt: string, code: string, exp: string, msg = "", from = "") => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0"><tr><td style="background:${INK};border:2px solid ${Y};border-radius:18px;padding:26px 24px;text-align:center">
+// Lahjakortin teemat: tausta, korostus ja tervehdys (sama kuin nettisivun esikatselussa)
+export const GIFT_THEMES: Record<string, { bg: string; ac: string; hi: string }> = {
+  klassinen: { bg: "#0b0b0b", ac: "#E3A51C", hi: "Lahjakortti" },
+  joulu: { bg: "#0f2a1e", ac: "#E3B341", hi: "Hyvää joulua" },
+  synttarit: { bg: "#2a1030", ac: "#F2B84B", hi: "Paljon onnea" },
+  kiitos: { bg: "#4a1f12", ac: "#EBC88E", hi: "Kiitos" },
+  ystavalle: { bg: "#4a0f1a", ac: "#F0B6A8", hi: "Sinulle" },
+  pizza: { bg: "#7e1912", ac: "#F6D58E", hi: "Pizzaa sinulle" },
+};
+export const giftCard = (amt: string, code: string, exp: string, msg = "", from = "", theme = "klassinen") => { const T = GIFT_THEMES[theme] || GIFT_THEMES.klassinen; return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0"><tr><td style="background:${T.bg};border:2px solid ${T.ac};border-radius:18px;padding:26px 24px;text-align:center">
 <img src="${IMG}logo.png" width="64" height="64" alt="" style="display:inline-block;border:0;border-radius:50%">
-<div style="font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:4px;color:${Y};padding-top:12px">LAHJAKORTTI</div>
+<div style="font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:4px;color:${T.ac};padding-top:12px">LAHJAKORTTI</div>
+${theme !== "klassinen" ? `<div style="font:italic 26px Georgia,'Times New Roman',serif;color:#ffffff;padding-top:8px">${esc(T.hi)}</div>` : ""}
 <div style="font:normal 54px Georgia,'Times New Roman',serif;color:#ffffff;padding:6px 0 4px">${esc(amt)}</div>
-${msg ? `<div style="font:italic 16px/1.5 Georgia,'Times New Roman',serif;color:#E8E2D6;padding:6px 10px 12px">“${esc(msg)}”${from ? `<br><span style="font:13px Arial,Helvetica,sans-serif;color:#BDBDBD">– ${esc(from)}</span>` : ""}</div>` : ""}
+${msg ? `<div style="font:italic 16px/1.5 Georgia,'Times New Roman',serif;color:#F3EBDD;padding:6px 10px 12px">“${esc(msg)}”${from ? `<br><span style="font:13px Arial,Helvetica,sans-serif;color:#D9CFC0">– ${esc(from)}</span>` : ""}</div>` : ""}
 <div style="display:inline-block;background:#ffffff;color:${INK};font:bold 24px 'Courier New',Courier,monospace;letter-spacing:3px;padding:12px 20px;border-radius:10px;margin-top:6px">${esc(code)}</div>
-<div style="font:13px Arial,Helvetica,sans-serif;color:#BDBDBD;padding-top:12px">Voimassa ${esc(exp)} asti · Malakai Ravintola, Lempäälä</div></td></tr></table>`;
+<div style="font:13px Arial,Helvetica,sans-serif;color:#D9CFC0;padding-top:12px">Voimassa ${esc(exp)} asti · Malakai Ravintola, Lempäälä</div></td></tr></table>`; };
 export const p = (t: string) => `<p style="margin:0 0 14px;font:16px/1.55 Arial,Helvetica,sans-serif;color:${INK}">${t}</p>`;
 export const textToHtml = (t: string) => esc(t).split(/\n{2,}/).map((x) => p(x.replace(/\n/g, "<br>"))).join("");
 export function shell(o: { pre: string; tag?: string; title: string; body: string; foot?: string }) {
