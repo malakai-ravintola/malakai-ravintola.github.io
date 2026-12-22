@@ -238,10 +238,10 @@ addEventListener("pageshow",all);}
 .xm-lg b{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:20px;line-height:1}
 .xm-lg i{display:block;font-style:normal;font-size:9px;letter-spacing:.45em;color:#d6a640;font-weight:700;margin-top:4px}
 .xm-k{margin:14px 0 0;font-size:11px;font-weight:700;letter-spacing:.32em;color:#d6a640}
-.xm h2{margin:4px 0 0;white-space:nowrap;font-variant-numeric:lining-nums;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(20px,6vw,24px);color:#efe3cb;line-height:1.2}
+.xm h2{margin:4px 0 0;white-space:nowrap;font-variant-numeric:lining-nums;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(22px,6.4vw,27px);color:#efe3cb;line-height:1.2}
 .xm-t{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
-.xm-t li{display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;text-align:left;line-height:1.25}
-.xm-t small{color:#9d968c;font-size:12px;margin-left:6px}
+.xm-t li{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;text-align:left;line-height:1.25}
+.xm-t small{display:block;color:#9d968c;font-size:11.5px;margin-top:1px}
 .xm-t .c{font-family:Anton,Impact,sans-serif;font-size:17px;letter-spacing:.04em;color:#e2574c}
 .xm-t .o{font-family:Anton,Impact,sans-serif;font-size:17px;letter-spacing:.04em;color:#fff}
 .xm-p{margin:12px 0 0;font-size:13px;color:#cfc6b8;line-height:1.45}
@@ -254,14 +254,14 @@ addEventListener("pageshow",all);}
 <button class="xm-x" aria-label="Sulje">×</button>
 <div class="xm-lg"><b>Malakai</b><i>RAVINTOLA</i></div>
 <p class="xm-k">JOULUN AUKIOLO</p>
-<h2 id="xmH">${day?"Hyvää joulua!":"Kiinni vain 24.–25.12."}</h2>
+<h2 id="xmH">${day?"Hyvää joulua!":"Jouluna olemme kiinni"}</h2>
 <ul class="xm-t">
 <li><span>To 24.12.<small>Jouluaatto</small></span><span class="c">SULJETTU</span></li>
 <li><span>Pe 25.12.<small>Joulupäivä</small></span><span class="c">SULJETTU</span></li>
 <li><span>La 26.12.<small>Tapaninpäivä</small></span><span class="o">11–21</span></li>
 <li><span>Su 27.12.</span><span class="o">12–20</span></li>
 </ul>
-<p class="xm-p">${day?"Olemme kiinni tänään. ":""}Tapaninpäivästä lähtien palvelemme normaalisti.<br>Rauhallista joulua! 🎄</p>
+<p class="xm-p">${day?"Olemme kiinni tänään. ":""}Tapaninpäivästä lähtien palvelemme taas normaalisti – buffet, nettitilaus ja pöytävaraus.<br>Kiitos ja rauhallista joulua! 🎄</p>
 <div class="xm-a"><button type="button">Selvä</button><a href="lahjakortti.html">Lahjakortti →</a></div></div>`;
   const close=()=>{bg.classList.remove("on");setTimeout(()=>bg.remove(),350)};
   bg.addEventListener("click",e=>{if(e.target===bg||e.target.closest(".xm-x")||e.target.matches(".xm-a button"))close()});
