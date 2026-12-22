@@ -33,23 +33,35 @@ export const infoBox = (rows: [string, string][]) => `<table role="presentation"
 export const btn = (href: string, t: string, alt = false) => `<a href="${href}" style="display:inline-block;background:${alt ? "#ffffff" : R};color:${alt ? INK : "#ffffff"};border:${alt ? `1.5px solid ${INK}` : `1.5px solid ${R}`};text-decoration:none;font:bold 15px Arial,Helvetica,sans-serif;padding:13px 24px;border-radius:999px;margin:4px 6px 4px 0">${t}</a>`;
 export const big = (t: string, sub = "") => `<div style="background:${INK};border-radius:14px;padding:18px 20px;margin:18px 0;text-align:center"><div style="font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:${Y};text-transform:uppercase">${esc(sub)}</div><div style="font:bold 34px Arial,Helvetica,sans-serif;color:#ffffff;padding-top:4px">${esc(t)}</div></div>`;
 // Lahjakortti sähköpostiin: musta kortti, kultainen kehys, summa ja koodi
-// Lahjakortin teemat: tausta, korostus ja tervehdys (sama kuin nettisivun esikatselussa)
-export const GIFT_THEMES: Record<string, { bg: string; ac: string; hi: string }> = {
-  klassinen: { bg: "#0b0b0b", ac: "#E3A51C", hi: "Lahjakortti" },
-  joulu: { bg: "#0f2a1e", ac: "#E3B341", hi: "Hyvää joulua" },
-  synttarit: { bg: "#2a1030", ac: "#F2B84B", hi: "Paljon onnea" },
-  kiitos: { bg: "#4a1f12", ac: "#EBC88E", hi: "Kiitos" },
-  ystavalle: { bg: "#4a0f1a", ac: "#F0B6A8", hi: "Sinulle" },
-  pizza: { bg: "#7e1912", ac: "#F6D58E", hi: "Pizzaa sinulle" },
+// Lahjakortin teemat: tausta, korostus, kehys ja tervehdys (sama kuin nettisivun esikatselussa)
+export const GIFT_THEMES: Record<string, { bg: string; bg2: string; ac: string; fr: string; sub: string; hi: string }> = {
+  klassinen: { bg: "#0b0b0b", bg2: "#2a2112", ac: "#E3A51C", fr: "#6b5320", sub: "#cfc6b8", hi: "" },
+  joulu: { bg: "#0f2a1e", bg2: "#1f3d26", ac: "#E3B341", fr: "#5e6b33", sub: "#d7e3d6", hi: "Hyvää joulua" },
+  synttarit: { bg: "#2a1030", bg2: "#3f1e3a", ac: "#F2B84B", fr: "#6e4a3c", sub: "#eadbe8", hi: "Paljon onnea" },
+  kiitos: { bg: "#4a1f12", bg2: "#5e3020", ac: "#EBC88E", fr: "#8a6447", sub: "#f0dfca", hi: "Kiitos" },
+  ystavalle: { bg: "#4a0f1a", bg2: "#5e2430", ac: "#F0B6A8", fr: "#8a5058", sub: "#f3d9d4", hi: "Sinulle" },
+  pizza: { bg: "#7e1912", bg2: "#962c1c", ac: "#F6D58E", fr: "#b0703e", sub: "#f8e3c8", hi: "Pizzaa sinulle" },
 };
-export const giftCard = (amt: string, code: string, exp: string, msg = "", from = "", theme = "klassinen") => { const T = GIFT_THEMES[theme] || GIFT_THEMES.klassinen; return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0"><tr><td style="background:${T.bg};border:2px solid ${T.ac};border-radius:18px;padding:26px 24px;text-align:center">
-<img src="${IMG}logo.png" width="64" height="64" alt="" style="display:inline-block;border:0;border-radius:50%">
-<div style="font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:4px;color:${T.ac};padding-top:12px">LAHJAKORTTI</div>
-${theme !== "klassinen" ? `<div style="font:italic 26px Georgia,'Times New Roman',serif;color:#ffffff;padding-top:8px">${esc(T.hi)}</div>` : ""}
-<div style="font:normal 54px Georgia,'Times New Roman',serif;color:#ffffff;padding:6px 0 4px">${esc(amt)}</div>
-${msg ? `<div style="font:italic 16px/1.5 Georgia,'Times New Roman',serif;color:#F3EBDD;padding:6px 10px 12px">“${esc(msg)}”${from ? `<br><span style="font:13px Arial,Helvetica,sans-serif;color:#D9CFC0">– ${esc(from)}</span>` : ""}</div>` : ""}
-<div style="display:inline-block;background:#ffffff;color:${INK};font:bold 24px 'Courier New',Courier,monospace;letter-spacing:3px;padding:12px 20px;border-radius:10px;margin-top:6px">${esc(code)}</div>
-<div style="font:13px Arial,Helvetica,sans-serif;color:#D9CFC0;padding-top:12px">Voimassa ${esc(exp)} asti · Malakai Ravintola, Lempäälä</div></td></tr></table>`; };
+// Sähköpostin lahjakortti oikean kortin mittasuhteissa (85,6 × 54), taulukoilla jotta näkyy oikein Outlookissa ja Gmailissa
+export const giftCard = (amt: string, code: string, exp: string, msg = "", from = "", theme = "klassinen", to = "") => {
+  const T = GIFT_THEMES[theme] || GIFT_THEMES.klassinen, num = esc(String(amt).replace(/,00/, "").replace(/\s*€\s*$/, "")), F = "Arial,Helvetica,sans-serif", G = "Georgia,'Times New Roman',serif";
+  const mid = (T.hi ? `<div style="font:italic 20px/1.2 ${G};color:#ffffff;padding-bottom:2px">${esc(T.hi)}</div>` : "")
+    + `<div style="font:normal 54px/1 ${G};color:#ffffff;letter-spacing:-1px">${num}<span style="font:normal 22px ${G};color:${T.ac};vertical-align:top;padding-left:3px;line-height:30px">€</span></div>`
+    + `<div style="font:bold 9px/1.4 ${F};letter-spacing:2px;color:${T.sub};text-transform:uppercase;padding-top:6px">${to ? "Sinulle, " + esc(to) : "Tampereentie 414 · Lempäälä"}</div>`
+    + (msg ? `<div style="font:italic 13px/1.4 ${G};color:${T.sub};padding-top:6px">“${esc(msg)}”${from ? ` <span style="font:11px ${F};color:${T.sub}">– ${esc(from)}</span>` : ""}</div>` : "");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:400px;border-collapse:separate"><tr><td bgcolor="${T.bg}" style="background:${T.bg};background-image:linear-gradient(135deg,${T.bg2} 0%,${T.bg} 55%);border:2px solid ${T.ac};border-radius:18px;padding:7px;box-shadow:0 14px 30px rgba(0,0,0,.35)">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${T.fr};border-radius:13px;border-collapse:separate"><tr><td style="padding:14px 14px 4px" valign="top">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td align="left" valign="top"><div style="font:normal 22px/1 ${G};color:#ffffff">Malakai</div><div style="font:bold 8px/1 ${F};letter-spacing:4px;color:${T.ac};padding-top:5px">RAVINTOLA</div></td>
+<td align="right" valign="top"><div style="display:inline-block;border-top:1px solid ${T.ac};padding-top:5px;font:bold 9px/1 ${F};letter-spacing:4px;color:${T.ac}">LAHJAKORTTI</div></td>
+</tr></table></td></tr>
+<tr><td align="center" style="padding:6px 14px 10px">${mid}</td></tr>
+<tr><td style="padding:4px 14px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td align="left" valign="bottom"><span style="display:inline-block;border:1px solid ${T.ac};border-radius:8px;padding:6px 8px;background:rgba(0,0,0,.25);font:bold 12px/1 'Courier New',Courier,monospace;letter-spacing:1px;color:#ffffff;white-space:nowrap">${esc(code)}</span></td>
+<td align="right" valign="bottom" style="padding-left:8px;font:bold 8px/1.6 ${F};letter-spacing:1px;color:${T.sub};text-transform:uppercase">Voimassa<br>${esc(exp)} asti</td>
+</tr></table></td></tr></table></td></tr></table></td></tr></table>`;
+};
 export const p = (t: string) => `<p style="margin:0 0 14px;font:16px/1.55 Arial,Helvetica,sans-serif;color:${INK}">${t}</p>`;
 export const textToHtml = (t: string) => esc(t).split(/\n{2,}/).map((x) => p(x.replace(/\n/g, "<br>"))).join("");
 export function shell(o: { pre: string; tag?: string; title: string; body: string; foot?: string }) {

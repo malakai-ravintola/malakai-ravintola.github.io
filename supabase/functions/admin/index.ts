@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
       const to = String(b.to || (g.mode === "gift" ? g.recipient_email : g.buyer_email));
       const exp = new Date(g.expires_at).toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki" }), amt = E.eur(+g.amount);
       const sent = await mail(to, `Lahjakorttisi ${amt} – Malakai Ravintola`, `Lahjakortti ${amt}\nKoodi: ${g.code}\nSaldo: ${E.eur(+g.balance)}\nVoimassa: ${exp} asti\n\nKäytä koodi nettitilauksessa malakairavintola.fi/tilaa.html tai näytä se kassalla.`, undefined,
-        E.shell({ pre: `Lahjakortti – koodi ${g.code}`, tag: "Lahjakortti", title: "Lahjakorttisi", body: E.giftCard(amt, g.code, exp, g.message || "", g.mode === "gift" ? g.buyer_name || "" : "", g.theme || "klassinen") + E.infoBox([["Saldo nyt", E.eur(+g.balance)], ["Nettitilaus", "Kirjoita koodi tilaussivulla kohtaan Lahjakortti"], ["Ravintolassa", "Näytä koodi kassalla"]]), foot: E.btn(`${E.SITE}/tilaa.html?lahjakortti=${encodeURIComponent(g.code)}`, "Tilaa ja käytä lahjakortti") }));
+        E.shell({ pre: `Lahjakortti – koodi ${g.code}`, tag: "Lahjakortti", title: "Lahjakorttisi", body: E.giftCard(amt, g.code, exp, g.message || "", g.mode === "gift" ? g.buyer_name || "" : "", g.theme || "klassinen", g.mode === "gift" ? g.recipient_name || "" : "") + E.infoBox([["Saldo nyt", E.eur(+g.balance)], ["Nettitilaus", "Kirjoita koodi tilaussivulla kohtaan Lahjakortti"], ["Ravintolassa", "Näytä koodi kassalla"]]), foot: E.btn(`${E.SITE}/tilaa.html?lahjakortti=${encodeURIComponent(g.code)}`, "Tilaa ja käytä lahjakortti") }));
       return j({ ok: sent });
     }
     if (b.action === "sms") {
