@@ -44,7 +44,6 @@
 .gc-themes button:focus-visible{outline:2px solid #E3A51C;outline-offset:2px}
 @media(max-width:420px){.gc-themes{gap:8px}.gc-themes button{font-size:.8rem;padding:6px}}
 @media(prefers-reduced-motion:reduce){.gc-card,.gc-amt.gc-pulse{transition:none;animation:none!important}}
-.gc-card:has(.gc-msg:not([hidden])){aspect-ratio:auto;min-height:220px!important}
 .gc-card .gc-amt{font-size:clamp(2.4rem,6.5vw,3.3rem)!important}
 .gc-card .gc-msg{margin:4px 0 8px!important}
 .gc-card .gc-top,.gc-card .gc-bot{justify-self:stretch;max-width:none}
@@ -75,3 +74,18 @@
 @media(prefers-reduced-motion:reduce){.gc-card.shine .gc-shine{animation:none}}
 .gc-bot .gc-code{white-space:nowrap;font-size:.72rem!important;letter-spacing:.16em!important}
 .gc-for{letter-spacing:.14em!important;font-size:.66rem!important}
+/* oikean kortin koko (85,6 × 54 mm) */
+.gc-stage{display:flex;justify-content:center;padding:6px 0 4px}
+.gc-card{width:100%;max-width:430px;aspect-ratio:85.6/54!important;min-height:0!important;border-radius:18px!important;padding:clamp(14px,4vw,20px) clamp(16px,4.6vw,22px)!important;
+  box-shadow:0 2px 0 rgba(255,255,255,.04) inset,0 18px 30px -12px rgba(0,0,0,.7),0 40px 80px -30px rgba(0,0,0,.8)!important}
+.gc-frame{inset:7px;border-radius:13px}
+.gc-brand b{font-size:clamp(1.05rem,3.6vw,1.3rem)}
+.gc-hi{font-size:clamp(1rem,3.4vw,1.3rem)!important}
+.gc-card .gc-amt{font-size:clamp(2.2rem,8vw,3rem)!important;margin:0 0 2px!important}
+.gc-card .gc-msg{-webkit-line-clamp:1!important;font-size:clamp(.74rem,2.6vw,.85rem)!important;margin:2px 0 0!important;max-width:88%}
+.gc-for{font-size:clamp(.56rem,2vw,.64rem)!important}
+.gc-mid{gap:1px}
+.gc-bot .gc-code{font-size:clamp(.6rem,2.2vw,.7rem)!important;padding:5px 9px!important}
+.gc-bot small{font-size:clamp(.48rem,1.8vw,.56rem)!important}
+@media(min-width:861px){.gc-stage{padding-top:10px}}
+.gc-card .gc-amt{margin:0 0 5px!important}
