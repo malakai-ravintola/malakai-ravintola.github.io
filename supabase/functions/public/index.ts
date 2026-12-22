@@ -157,7 +157,7 @@ async function giftBuy(b: any) {
   const ret = `${SITE}/lahjakortti.html?g=${row.id}&maksu=`;
   try {
     const ses = await stripe("checkout/sessions", { mode: "payment", locale: "fi", customer_email: g.buyer_email, client_reference_id: row.id,
-      "line_items[0][quantity]": String(q), "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(amount * 100),
+      "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(amount * 100),
       "line_items[0][price_data][product_data][name]": `Malakai Ravintola – lahjakortti ${amount} €`,
       "line_items[0][price_data][product_data][description]": mode === "gift" ? `Lähetetään sähköpostilla: ${g.recipient_email}` : `Lähetetään sähköpostilla: ${g.buyer_email}`,
       "metadata[kind]": "gift", "metadata[gift_id]": row.id, "payment_intent_data[metadata][kind]": "gift", "payment_intent_data[metadata][gift_id]": row.id, "payment_intent_data[description]": `Malakai lahjakortti ${amount} €`,
@@ -326,7 +326,7 @@ async function bufBuy(b: any) {
   const nm = bufName(row), ret = grp ? `${SITE}/passi.html?g=${grp}&maksu=` : guest ? `${SITE}/passi.html?t=${ins.view_token}&maksu=` : `${SITE}/tili.html?buf=${ins.id}&maksu=`;
   try {
     const ses = await stripe("checkout/sessions", { mode: "payment", locale: "fi", customer_email: em, client_reference_id: ins.id,
-      "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(Math.round(price * 100)),
+      "line_items[0][quantity]": String(q), "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(Math.round(price * 100)),
       "line_items[0][price_data][product_data][name]": `Malakai Ravintola – ${nm}`,
       "line_items[0][price_data][product_data][description]": kind === "passi" ? `${uses} × arkibuffet ma–pe, voimassa ${BUF.pass[variant].months} kk. Näytä QR kassalla (linkki sähköpostissa).` : `Voimassa ${BUF.ticketDays} päivää. Näytä QR kassalla (linkki sähköpostissa).`,
       "metadata[kind]": "buffet", "metadata[buf_id]": ins.id, "payment_intent_data[metadata][kind]": "buffet", "payment_intent_data[metadata][buf_id]": ins.id, "payment_intent_data[description]": `Malakai ${q > 1 ? q + " × " : ""}${nm}`,
