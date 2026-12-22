@@ -223,3 +223,48 @@ addEventListener("pageshow",all);}
   el.hidden=false;
   document.getElementById("roGo").onclick=()=>{try{const c=JSON.parse(localStorage.getItem("mk_cart")||"[]");L.items.forEach(i=>{const x={...i};delete x.img;c.push(x)});localStorage.setItem("mk_cart",JSON.stringify(c))}catch(e){}location.href="tilaa.html"};
 })();
+
+// --- Joulun aukiolo -ponnahdus: näkyy 25.12. loppuun asti, kerran istunnossa
+(function(){const now={date:new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Helsinki"}).format(new Date())};if(now.date>"2026-12-25"||/admin|kauppias|tabletti/.test(location.pathname))return;
+  try{if(sessionStorage.getItem("xmasPop")==="1")return;sessionStorage.setItem("xmasPop","1")}catch(e){}
+  const day=now.date==="2026-12-24"||now.date==="2026-12-25";
+  const st=document.createElement("style");st.textContent=`
+.xm-bg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .35s}
+.xm-bg.on{opacity:1}
+.xm{position:relative;width:100%;max-width:400px;background:radial-gradient(120% 70% at 50% 0%,rgba(125,74,30,.45),transparent 60%),#0d0b08;border:1px solid rgba(214,166,64,.55);border-radius:22px;padding:30px 26px 24px;color:#fff;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7);transform:translateY(24px) scale(.96);transition:transform .45s cubic-bezier(.2,.9,.25,1.1);font-family:Inter,system-ui,sans-serif}
+.xm-bg.on .xm{transform:none}
+.xm::before{content:"";position:absolute;inset:7px;border:1px solid rgba(214,166,64,.22);border-radius:16px;pointer-events:none}
+.xm-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border:0;background:none;color:#bdb3a2;font-size:28px;line-height:1;cursor:pointer;z-index:2}
+.xm-lg b{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:26px;line-height:1}
+.xm-lg i{display:block;font-style:normal;font-size:10px;letter-spacing:.45em;color:#d6a640;font-weight:700;margin-top:5px}
+.xm-k{margin-top:20px;font-size:12px;font-weight:700;letter-spacing:.32em;color:#d6a640}
+.xm h2{margin:6px 0 0;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;color:#efe3cb;line-height:1.15}
+.xm-t{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
+.xm-t li{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px;text-align:left}
+.xm-t small{display:block;color:#9d968c;font-size:12px;margin-top:1px}
+.xm-t .c{font-family:Anton,Impact,sans-serif;font-size:17px;letter-spacing:.04em;color:#e2574c}
+.xm-t .o{font-family:Anton,Impact,sans-serif;font-size:17px;letter-spacing:.04em;color:#fff}
+.xm-p{margin:16px 0 0;font-size:14px;color:#cfc6b8;line-height:1.5}
+.xm-a{display:flex;gap:10px;margin-top:18px}
+.xm-a a,.xm-a button{flex:1;border-radius:12px;padding:13px 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.xm-a button{background:#d6a640;color:#140f08;border:0}
+.xm-a a{background:transparent;color:#efe3cb;border:1px solid rgba(214,166,64,.55)}`;
+  document.head.appendChild(st);
+  const bg=document.createElement("div");bg.className="xm-bg";bg.innerHTML=`<div class="xm" role="dialog" aria-modal="true" aria-labelledby="xmH">
+<button class="xm-x" aria-label="Sulje">×</button>
+<div class="xm-lg"><b>Malakai</b><i>RAVINTOLA</i></div>
+<p class="xm-k">JOULUN AUKIOLO</p>
+<h2 id="xmH">${day?"Hyvää joulua!":"Kiinni vain 24.–25.12."}</h2>
+<ul class="xm-t">
+<li><span>To 24.12.<small>Jouluaatto</small></span><span class="c">SULJETTU</span></li>
+<li><span>Pe 25.12.<small>Joulupäivä</small></span><span class="c">SULJETTU</span></li>
+<li><span>La 26.12.<small>Tapaninpäivä</small></span><span class="o">11–21</span></li>
+<li><span>Su 27.12.</span><span class="o">12–20</span></li>
+</ul>
+<p class="xm-p">${day?"Olemme kiinni tänään. ":""}Tapaninpäivästä lähtien palvelemme taas normaalisti – buffet, nettitilaus ja pöytävaraus.<br>Kiitos ja rauhallista joulua! 🎄</p>
+<div class="xm-a"><button type="button">Selvä</button><a href="lahjakortti.html">Lahjakortti →</a></div></div>`;
+  const close=()=>{bg.classList.remove("on");setTimeout(()=>bg.remove(),350)};
+  bg.addEventListener("click",e=>{if(e.target===bg||e.target.closest(".xm-x")||e.target.matches(".xm-a button"))close()});
+  addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  setTimeout(()=>{document.body.appendChild(bg);requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add("on")))},1200);
+})();
