@@ -141,6 +141,20 @@ Deno.serve(async (req) => {
       const { data } = await db.from("buffet_uses").select("used_at,stamp,buffet_items(kind,variant,name,code,uses_left,uses_total,reward,price)").gte("used_at", new Date(Date.now() - 26 * 3600e3).toISOString()).order("used_at", { ascending: false }).limit(200);
       return j({ uses: (data ?? []).filter((x: any) => hd(new Date(x.used_at)) === t) });
     }
+    // Lahjakortti kassalla (tabletti): haku koodilla ja tämän päivän veloitukset
+    if (b.action === "gift_look") {
+      const code = String(b.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^MALA/, "").slice(0, 8);
+      if (code.length !== 8) return j({ error: "Kirjoita koodi muodossa MALA-XXXX-XXXX" }, 400);
+      const full = `MALA-${code.slice(0, 4)}-${code.slice(4)}`;
+      const { data: g } = await db.from("gift_cards").select("id,code,amount,balance,status,expires_at,paid_at,buyer_name,recipient_name,mode,gift_card_uses(amount,note,order_no,created_at)").eq("code", full).maybeSingle();
+      if (!g || g.status === "maksu") return j({ error: "Lahjakorttia ei löydy. Tarkista koodi." }, 404);
+      return j({ ok: true, card: g });
+    }
+    if (b.action === "gift_today") {
+      const hd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }).format(d), t = hd(new Date());
+      const { data } = await db.from("gift_card_uses").select("amount,note,order_no,created_at,gift_cards(code,balance)").gte("created_at", new Date(Date.now() - 26 * 3600e3).toISOString()).order("created_at", { ascending: false }).limit(200);
+      return j({ uses: (data ?? []).filter((x: any) => hd(new Date(x.created_at)) === t && +x.amount > 0) });
+    }
     if (b.action === "gift_use") {
       const code = String(b.code ?? "").trim().toUpperCase(), amt = Math.round(+b.amount * 100) / 100;
       if (!(amt > 0)) return j({ error: "Kirjoita summa" }, 400);

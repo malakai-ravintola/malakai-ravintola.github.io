@@ -117,7 +117,7 @@ function head(){const n=NEW().length,k=RUN().length,oi=openInfo(),pa=paused();
   $("#cntN").hidden=!(n+k);$("#cntN").textContent=n+k;$("#bdN").hidden=!n;$("#bdN").textContent=n;$("#bdK").hidden=!k;$("#bdK").textContent=k;
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",view==="aktiiviset"&&b.dataset.t===tab));
   document.querySelectorAll(".mi").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
-  $("#ttl").textContent=view==="aktiiviset"?TT[tab]:{aiemmat:"Aiemmat tilaukset",tuotteet:"Tuotelista",asetukset:"Asetukset"}[view];
+  $("#ttl").textContent=view==="aktiiviset"?TT[tab]:{aiemmat:"Aiemmat tilaukset",tuotteet:"Tuotelista",asetukset:"Asetukset",liput:"Buffetliput",lahja:"Lahjakortti"}[view]||"";
   const s=$("#sub");s.textContent="";
   if(view==="aktiiviset"&&tab==="valmiit")s.append(seg([["valmis","Valmis ("+READY("valmis").length+")"],["toim","Toimituksessa"+(READY("toim").length?" ("+READY("toim").length+")":"")]],sub,v=>{sub=v;render()}));
   if(view==="aiemmat"){s.append(seg([["tilaukset","Tilaukset"],["tuotteet","Tuotteet"]],PF.sub,v=>{PF.sub=v;render()}));s.append(filters())}
@@ -152,8 +152,37 @@ function vBuf(m){if(BF.list===null)bfList();
       mk("div",{class:"bfb"},ok&&dayOk?btn(it.kind==="passi"?"Käytä 1 lounas":"Merkitse käytetyksi",async()=>{const r=await api("buf_use",{code:it.code});if(r.error){BF.res={error:r.error,code:it.code}}else{BF.res={done:r};BF.list=null}render()},"y"):null,btn("Peru",async()=>{BF.res=null;render()},"")))}
   const L=BF.list||[];right.append(mk("div",{class:"bfl"},mk("b",{text:"Tänään käytetty: "+L.length}),...L.slice(0,12).map(u=>{const b=u.buffet_items||{};return mk("div",null,mk("span",{text:new Date(u.used_at).toLocaleTimeString("fi-FI",{hour:"2-digit",minute:"2-digit"})+" · "+(b.kind==="passi"?"Lounaspassi":"Buffetlippu")+" · "+(b.name||"")}),mk("b",{text:b.kind==="passi"?(b.uses_left+"/"+b.uses_total):(b.reward?"−30 %":"✓")}))})));
   m.append(mk("div",{class:"bfw"},left,right))}
+// ---------- Lahjakortti kassalla: haku koodilla ja veloitus
+let GK={res:null,list:null,busy:false};
+async function gkLook(code){if(GK.busy)return;GK.busy=true;try{const r=await api("gift_look",{code});GK.res=r.error?{error:r.error}:r}catch(e){GK.res={error:e.message||"Haku epäonnistui"}}finally{GK.busy=false}render()}
+async function gkList(){try{const r=await api("gift_today",{});GK.list=r.uses||[]}catch(e){GK.list=[]}if(view==="lahja")render()}
+function vGift(m){if(GK.list===null)gkList();
+  const inp=mk("input",{placeholder:"MALA-XXXX-XXXX",maxlength:"16",autocomplete:"off",autocapitalize:"characters"});inp.addEventListener("keydown",e=>{if(e.key==="Enter")gkLook(inp.value)});
+  const left=mk("div",null,mk("div",{class:"bfv",style:"aspect-ratio:auto;min-height:0;height:auto;padding:28px 22px"},mk("div",null,mk("p",{style:"margin:0 0 6px;font-size:1.1rem;font-weight:800",text:"🎁 Lahjakortti kassalla"}),mk("p",{style:"margin:0",text:"Kirjoita asiakkaan lahjakortin koodi (sähköpostissa tai tulostetussa kortissa), niin näet saldon ja voit veloittaa summan."}))),
+    mk("div",{class:"bfm"},inp,btn("Hae koodi",async()=>gkLook(inp.value),"y")));
+  const R=GK.res,right=mk("div",{class:"bfr"});
+  if(!R)right.append(mk("h3",{style:"margin-top:0",text:"Lahjakortit"}),mk("p",{text:"Hae koodi, kirjoita ostoksen summa ja paina Veloita. Saldo päivittyy heti, ja loppusaldo jää kortille seuraavaa kertaa varten."}));
+  else if(R.error)right.append(mk("span",{class:"bfno",text:"✕ "+R.error}),mk("div",{class:"bfb"},btn("Hae uusi",async()=>{GK.res=null;render()},"")));
+  else if(R.done)right.append(mk("span",{class:"bfok",text:"✓ Veloitettu "+eur(R.done.taken)}),mk("h3",{text:R.done.code}),mk("p",null,mk("span",{class:"big",text:eur(R.done.balance)}),"  saldoa jäljellä"),
+    R.done.short>0?mk("p",{style:"color:#b42318;font-weight:800",text:"Saldo ei riittänyt koko summaan – peri asiakkaalta loput "+eur(R.done.short)}):null,
+    mk("div",{class:"bfb"},btn("Seuraava asiakas",async()=>{GK.res=null;render()},"y")));
+  else{const g=R.card,old=g.expires_at&&Date.parse(g.expires_at)<Date.now(),ok=g.status==="aktiivinen"&&!old&&+g.balance>0;
+    const amt=mk("input",{type:"number",min:"0.01",step:"0.01",inputmode:"decimal",placeholder:"Summa €",style:"flex:1;font:800 1.4rem system-ui;padding:14px;border:1px solid var(--line);border-radius:12px;min-width:0"});
+    const uses=(g.gift_card_uses||[]).filter(u=>+u.amount>0).sort((a,b)=>a.created_at<b.created_at?1:-1).slice(0,5);
+    right.append(ok?mk("span",{class:"bfok",text:"✓ Voimassa"}):mk("span",{class:"bfno",text:"✕ "+(old?"Vanhentunut":+g.balance<=0||g.status==="kaytetty"?"Saldo käytetty":"Ei voimassa")}),
+      mk("h3",{style:"font-family:ui-monospace,monospace;letter-spacing:.08em",text:g.code}),
+      mk("p",null,mk("span",{class:"big",text:eur(g.balance)}),"  / "+eur(g.amount)),
+      mk("p",{text:(g.mode==="gift"&&g.recipient_name?"Saaja "+g.recipient_name+" · ":"")+(g.expires_at?"Voimassa "+new Date(g.expires_at).toLocaleDateString("fi-FI")+" asti":"")}),
+      ok?mk("div",{class:"bfm"},amt,btn("Koko saldo",async()=>{amt.value=(+g.balance).toFixed(2)},"")):null,
+      mk("div",{class:"bfb"},ok?btn("Veloita lahjakortilta",async()=>{const v=Math.round(+String(amt.value).replace(",",".")*100)/100;if(!(v>0)){amt.focus();return}
+        const take=Math.min(v,+g.balance);if(!confirm(`Veloitetaanko ${eur(take)} lahjakortilta ${g.code}?`))return;
+        const r=await api("gift_use",{code:g.code,amount:v,note:"tabletti"});if(r.error){GK.res={error:r.error}}else{GK.res={done:{code:g.code,taken:r.taken,balance:r.balance,short:Math.round((v-r.taken)*100)/100}};GK.list=null}render()},"y"):null,
+        btn("Peru",async()=>{GK.res=null;render()},"")),
+      uses.length?mk("div",{class:"bfl"},mk("b",{text:"Aiemmat käytöt"}),...uses.map(u=>mk("div",null,mk("span",{text:new Date(u.created_at).toLocaleDateString("fi-FI")+" · "+(u.order_no?"nettitilaus #"+u.order_no:(u.note||"kassa"))}),mk("b",{text:"−"+eur(u.amount)})))):null)}
+  const L=GK.list||[];right.append(mk("div",{class:"bfl"},mk("b",{text:"Tänään veloitettu: "+eur(L.reduce((a,u)=>a+ +u.amount,0))}),...L.slice(0,12).map(u=>mk("div",null,mk("span",{text:new Date(u.created_at).toLocaleTimeString("fi-FI",{hour:"2-digit",minute:"2-digit"})+" · "+((u.gift_cards||{}).code||"")+(u.order_no?" · netti #"+u.order_no:"")}),mk("b",{text:"−"+eur(u.amount)})))));
+  m.append(mk("div",{class:"bfw"},left,right));setTimeout(()=>{if(!R)inp.focus()},50)}
 function render(){if(!ORD){$("#m").textContent="";return}head();const m=$("#m");m.textContent="";m.scrollTop=0;
-  if(view!=="liput")bfStop();if(view==="liput")return vBuf(m);
+  if(view!=="liput")bfStop();if(view==="liput")return vBuf(m);if(view==="lahja")return vGift(m);
   if(view==="aiemmat")return vPast(m);if(view==="tuotteet")return vProd(m);if(view==="asetukset")return vSet(m);
   const L=tab==="uudet"?NEW():tab==="kaynnissa"?RUN():READY(sub);
   if(!L.length){const oi=openInfo();
