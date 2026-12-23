@@ -225,7 +225,7 @@ addEventListener("pageshow",all);}
 })();
 
 // --- Joulun aukiolo -ponnahdus: näkyy 25.12. loppuun asti, kerran istunnossa
-(function(){const now={date:new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Helsinki"}).format(new Date())};if(now.date>"2026-12-25"||/admin|kauppias|tabletti/.test(location.pathname))return;
+(function(){const now={date:new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Helsinki"}).format(new Date())};if(now.date>"2026-12-25"||/admin|kauppias|tabletti|passi/.test(location.pathname)||/[?&]qr=/.test(location.search))return;
   try{if(sessionStorage.getItem("xmasPop")==="1")return;sessionStorage.setItem("xmasPop","1")}catch(e){}
   const day=now.date==="2026-12-24"||now.date==="2026-12-25";
   const st=document.createElement("style");st.textContent=`

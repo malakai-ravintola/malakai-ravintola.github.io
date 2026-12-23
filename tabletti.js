@@ -59,7 +59,7 @@ function boot(){$("#hd").hidden=false;$("#tabs").hidden=false;
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;view="aktiiviset";render()});
   $("#mn").onclick=()=>$("#dr").classList.add("open");$("#drx").onclick=()=>$("#dr").classList.remove("open");
   $("#dr").onclick=e=>{if(e.target.id==="dr")$("#dr").classList.remove("open")};
-  document.querySelectorAll(".mi").forEach(b=>b.onclick=()=>{view=b.dataset.v;$("#dr").classList.remove("open");if(view==="aiemmat")loadPast();render()});
+  document.querySelectorAll(".mi").forEach(b=>b.onclick=()=>{bfStop();view=b.dataset.v;$("#dr").classList.remove("open");if(view==="aiemmat")loadPast();render()});
   $("#sb").onclick=storeSheet;$("#cnt").onclick=()=>{tab=NEW().length?"uudet":"kaynnissa";view="aktiiviset";render()};
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();keepAwake()}});
   keepAwake();load();setInterval(load,8000);setInterval(()=>{alarm();snd()},1000);setInterval(head,30000);render()}
@@ -135,13 +135,14 @@ async function bfScan(box){bfStop();box.textContent="";const v=mk("video",{plays
   v.srcObject=BF.stream;await v.play().catch(()=>{});const BD="BarcodeDetector"in window?new BarcodeDetector({formats:["qr_code"]}):null;if(!BD)await jsqr();
   const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});let n=0;
   const loop=async()=>{if(!BF.stream)return;if(v.readyState>=2&&(n++%3===0)){let t="";try{if(BD){const r=await BD.detect(v);t=r[0]&&r[0].rawValue||""}else{const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);const r=window.jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});t=r?r.data:""}}catch(e){}
-    if(/^MALAKAI:[BP][A-Z0-9]{6}$/.test(t)){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}return bfLook(t)}}BF.raf=requestAnimationFrame(loop)};loop()}
+    if(/^MALAKAI:[BP][A-Z0-9]{6}$/.test(t)){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}if(view!=="liput"){bfStop();view="liput"}return bfLook(t)}
+    {const g=t.replace(/^MALAKAI:/,"");if(/^MALA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(g)){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}bfStop();view="lahja";return gkLook(g)}}}BF.raf=requestAnimationFrame(loop)};loop()}
 function vBuf(m){if(BF.list===null)bfList();
   const cam=mk("div",{class:"bfv"},mk("div",null,mk("p",{style:"margin:0 0 14px",text:"Skannaa asiakkaan QR-koodi (Oma tili → Pizzabuffet)"}),btn("📷 Skannaa QR",async()=>bfScan(cam),"y")));
   const inp=mk("input",{placeholder:"esim. P9X1-D4M",maxlength:"10",autocomplete:"off",autocapitalize:"characters"});inp.addEventListener("keydown",e=>{if(e.key==="Enter")bfLook(inp.value)});
   const left=mk("div",null,cam,mk("div",{class:"bfm"},inp,btn("Hae koodi",async()=>bfLook(inp.value),"y")));
   const R=BF.res,right=mk("div",{class:"bfr"});
-  if(!R)right.append(mk("h3",{style:"margin-top:0",text:"Buffetliput ja lounaspassit"}),mk("p",{text:"Skannaa koodi tai kirjoita se, niin näet onko lippu voimassa. Paina sitten Käytä – asiakas saa leiman."}));
+  if(!R)right.append(mk("h3",{style:"margin-top:0",text:"Buffetliput ja lounaspassit"}),mk("p",{text:"Skannaa koodi tai kirjoita se, niin näet onko lippu voimassa. Paina sitten Käytä – asiakas saa leiman. Lahjakortin QR-koodin voi skannata myös tästä."}));
   else if(R.error)right.append(mk("span",{class:"bfno",text:"✕ "+R.error}),R.code?mk("p",{text:"Koodi "+R.code}):null,mk("div",{class:"bfb"},btn("Skannaa seuraava",async()=>{BF.res=null;render()},"")));
   else if(R.done)right.append(mk("span",{class:"bfok",text:"✓ Käytetty – leima annettu"}),mk("h3",{text:R.done.kind==="passi"?"Lounaspassi":"Buffetlippu"}),mk("p",{text:(R.done.name||"")}),R.done.kind==="passi"?mk("p",null,mk("span",{class:"big",text:String(R.done.left)}),` / ${R.done.total} lounasta jäljellä`):null,mk("div",{class:"bfb"},btn("Skannaa seuraava",async()=>{BF.res=null;render()},"y")));
   else{const it=R.item,ok=it.status==="aktiivinen"&&it.uses_left>0&&(!it.expires_at||Date.parse(it.expires_at)>Date.now()),dow=new Date(hToday()+"T12:00:00").getDay(),wk=dow>=1&&dow<=5,dayOk=wk||(it.kind==="lippu"&&it.variant==="vkl");
@@ -154,11 +155,12 @@ function vBuf(m){if(BF.list===null)bfList();
   m.append(mk("div",{class:"bfw"},left,right))}
 // ---------- Lahjakortti kassalla: haku koodilla ja veloitus
 let GK={res:null,list:null,busy:false};
-async function gkLook(code){if(GK.busy)return;GK.busy=true;try{const r=await api("gift_look",{code});GK.res=r.error?{error:r.error}:r}catch(e){GK.res={error:e.message||"Haku epäonnistui"}}finally{GK.busy=false}render()}
+async function gkLook(code){bfStop();if(GK.busy)return;GK.busy=true;try{const r=await api("gift_look",{code});GK.res=r.error?{error:r.error}:r}catch(e){GK.res={error:e.message||"Haku epäonnistui"}}finally{GK.busy=false}render()}
 async function gkList(){try{const r=await api("gift_today",{});GK.list=r.uses||[]}catch(e){GK.list=[]}if(view==="lahja")render()}
 function vGift(m){if(GK.list===null)gkList();
   const inp=mk("input",{placeholder:"MALA-XXXX-XXXX",maxlength:"16",autocomplete:"off",autocapitalize:"characters"});inp.addEventListener("keydown",e=>{if(e.key==="Enter")gkLook(inp.value)});
-  const left=mk("div",null,mk("div",{class:"bfv",style:"aspect-ratio:auto;min-height:0;height:auto;padding:28px 22px"},mk("div",null,mk("p",{style:"margin:0 0 6px;font-size:1.1rem;font-weight:800",text:"🎁 Lahjakortti kassalla"}),mk("p",{style:"margin:0",text:"Kirjoita asiakkaan lahjakortin koodi (sähköpostissa tai tulostetussa kortissa), niin näet saldon ja voit veloittaa summan."}))),
+  const cam=mk("div",{class:"bfv"},mk("div",null,mk("p",{style:"margin:0 0 14px",text:"Skannaa lahjakortin QR-koodi asiakkaan puhelimesta tai kirjoita koodi alle"}),btn("📷 Skannaa QR",async()=>bfScan(cam),"y")));
+  const left=mk("div",null,cam,
     mk("div",{class:"bfm"},inp,btn("Hae koodi",async()=>gkLook(inp.value),"y")));
   const R=GK.res,right=mk("div",{class:"bfr"});
   if(!R)right.append(mk("h3",{style:"margin-top:0",text:"Lahjakortit"}),mk("p",{text:"Hae koodi, kirjoita ostoksen summa ja paina Veloita. Saldo päivittyy heti, ja loppusaldo jää kortille seuraavaa kertaa varten."}));
@@ -182,7 +184,7 @@ function vGift(m){if(GK.list===null)gkList();
   const L=GK.list||[];right.append(mk("div",{class:"bfl"},mk("b",{text:"Tänään veloitettu: "+eur(L.reduce((a,u)=>a+ +u.amount,0))}),...L.slice(0,12).map(u=>mk("div",null,mk("span",{text:new Date(u.created_at).toLocaleTimeString("fi-FI",{hour:"2-digit",minute:"2-digit"})+" · "+((u.gift_cards||{}).code||"")+(u.order_no?" · netti #"+u.order_no:"")}),mk("b",{text:"−"+eur(u.amount)})))));
   m.append(mk("div",{class:"bfw"},left,right));setTimeout(()=>{if(!R)inp.focus()},50)}
 function render(){if(!ORD){$("#m").textContent="";return}head();const m=$("#m");m.textContent="";m.scrollTop=0;
-  if(view!=="liput")bfStop();if(view==="liput")return vBuf(m);if(view==="lahja")return vGift(m);
+  if(view!=="liput"&&view!=="lahja")bfStop();if(view==="liput")return vBuf(m);if(view==="lahja")return vGift(m);
   if(view==="aiemmat")return vPast(m);if(view==="tuotteet")return vProd(m);if(view==="asetukset")return vSet(m);
   const L=tab==="uudet"?NEW():tab==="kaynnissa"?RUN():READY(sub);
   if(!L.length){const oi=openInfo();

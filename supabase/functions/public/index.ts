@@ -128,12 +128,12 @@ async function markGiftPaid(id: string, pi: string) {
 async function giftMails(g: any, test = false) {
   const gift = g.mode === "gift" && g.recipient_email, to = gift ? g.recipient_email : g.buyer_email, toName = (gift ? g.recipient_name : g.buyer_name) || "";
   const fn = (x: string) => String(x || "").split(" ")[0], exp = fdt(g.expires_at), amt = eur(+g.amount);
-  const howTxt = `Näin käytät lahjakortin:\n- Nettitilaus: malakairavintola.fi/tilaa.html – kirjoita koodi kohtaan "Lahjakortti".\n- Ravintolassa: näytä koodi kassalla.\nLahjakortin voi käyttää useassa osassa, ja jäljellä oleva saldo säilyy voimassaoloajan loppuun.`;
+  const howTxt = `Näin käytät lahjakortin:\n- Nettitilaus: malakairavintola.fi/tilaa.html – kirjoita koodi kohtaan "Lahjakortti".\n- Ravintolassa: näytä QR-koodi kassalla: ${E.SITE}/lahjakortti.html?qr=${encodeURIComponent(g.code)}\nLahjakortin voi käyttää useassa osassa, ja jäljellä oleva saldo säilyy voimassaoloajan loppuun.`;
   const txt = `Hei ${fn(toName)}!\n\n${gift ? `${g.buyer_name || "Ystäväsi"} lähetti sinulle Malakai Ravintolan lahjakortin!` : "Kiitos ostoksesta! Tässä lahjakorttisi."}${g.message ? `\n\nViesti: "${g.message}"` : ""}\n\nArvo: ${amt}\nKoodi: ${g.code}\nVoimassa: ${exp} asti\n\n${howTxt}\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000`;
   const html = E.shell({ pre: `${amt} lahjakortti – koodi ${g.code}`, tag: "Lahjakortti", title: gift ? `${E.esc(fn(toName) || "Hei")}, sait lahjakortin!` : `Lahjakorttisi on valmis, ${E.esc(fn(toName))}!`,
     body: (gift ? E.p(`<b>${E.esc(g.buyer_name || "Ystäväsi")}</b> lähetti sinulle Malakai Ravintolan lahjakortin.`) : E.p("Kiitos ostoksesta! Tässä lahjakorttisi – säilytä koodi.")) + E.giftCard(amt, g.code, exp, g.message || "", gift ? (g.buyer_name || "") : "", g.theme || "klassinen", gift ? (g.recipient_name || "") : "") +
-      E.infoBox([["Nettitilaus", "Kirjoita koodi tilaussivulla kohtaan Lahjakortti"], ["Ravintolassa", "Näytä koodi kassalla"], ["Saldo", "Voi käyttää useassa osassa"], ["Voimassa", exp + " asti"]]),
-    foot: E.btn(`${E.SITE}/tilaa.html?lahjakortti=${encodeURIComponent(g.code)}`, "Tilaa ja käytä lahjakortti") + E.btn(`${E.SITE}/ruokalista.html`, "Katso ruokalista", true) });
+      E.infoBox([["Nettitilaus", "Kirjoita koodi tilaussivulla kohtaan Lahjakortti"], ["Ravintolassa", "Näytä QR-koodi kassalla"], ["Saldo", "Voi käyttää useassa osassa"], ["Voimassa", exp + " asti"]]),
+    foot: E.btn(`${E.SITE}/lahjakortti.html?qr=${encodeURIComponent(g.code)}`, "Näytä QR-koodi kassalla") + E.btn(`${E.SITE}/tilaa.html?lahjakortti=${encodeURIComponent(g.code)}`, "Tilaa ja käytä lahjakortti", true) });
   const jobs: Promise<unknown>[] = [mail(to, (test ? "[TESTI] " : "") + (gift ? `${g.buyer_name || "Ystäväsi"} lähetti sinulle lahjakortin – Malakai Ravintola` : `Lahjakorttisi ${amt} – Malakai Ravintola`), txt, undefined, html)];
   if (test) { await Promise.allSettled(jobs); return; }
   if (gift) jobs.push(mail(g.buyer_email, `Kuitti: lahjakortti ${amt} lähetetty – Malakai Ravintola`,
