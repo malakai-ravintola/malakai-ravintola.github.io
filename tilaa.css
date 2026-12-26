@@ -397,8 +397,7 @@
 .od-mtag{position:absolute;left:50%;transform:translateX(-50%);bottom:5px;max-width:96%;overflow:hidden;text-overflow:ellipsis;background:rgba(11,9,7,.82);color:#fff;border:1px solid rgba(227,165,28,.7);border-radius:999px;padding:2px 7px;font:700 .6rem/1.2 Inter,sans-serif;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
 .od-mnote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(227,165,28,.12);border:1px solid rgba(227,165,28,.45);color:#EFE5D3;font-size:.88rem;line-height:1.45}
 
-.od-it .od-new{display:inline-block;width:auto;margin-top:0;color:#140f08;font-size:.72rem;background:linear-gradient(135deg,#e8c25a,#c8952e);color:#140f08;font:800 .72rem/1 Inter,system-ui,sans-serif;letter-spacing:.12em;padding:6px 10px;border-radius:999px;margin-bottom:7px;box-shadow:0 0 0 0 rgba(214,166,64,.6);animation:odNew 2s ease-in-out infinite}
-@keyframes odNew{0%,100%{box-shadow:0 0 0 0 rgba(214,166,64,.55)}50%{box-shadow:0 0 0 7px rgba(214,166,64,0)}}
-@media (prefers-reduced-motion:reduce){.od-new{animation:none}}
-.od-it .od-mt{margin-top:0;display:flex;gap:6px;margin:0 0 8px}.od-mt i{font:700 .78rem Inter,system-ui,sans-serif;font-style:normal;padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.25);color:#efe3cb}.od-mt i.h{border-color:rgba(226,87,76,.6);color:#ff8a80}
-.od-mnew{border-color:rgba(214,166,64,.6)!important;color:#efe3cb!important;font-weight:700}
+.od-it .od-new{display:inline-block;width:auto;margin:0 0 8px;padding:4px 10px 3px;border:1px solid #d6a640;border-radius:4px;background:transparent;color:#d6a640;font:700 .68rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.od-it .od-mt{margin-top:0;display:flex;gap:6px;margin:0 0 8px}.od-mt i{font:600 .76rem Inter,system-ui,sans-serif;font-style:normal;padding:3px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.22);color:#d8cfbf}
+.od-mnew{display:flex;gap:10px;align-items:baseline;background:transparent!important;border:0!important;border-left:2px solid #d6a640!important;border-radius:0!important;padding:4px 0 4px 12px!important;color:#d8cfbf!important}
+.od-mnew b{color:#d6a640;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;flex:none}
