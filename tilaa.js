@@ -13,7 +13,7 @@ const VAT=13.5,vat=t=>Math.round(t*VAT/(100+VAT)*100)/100;
 const DK=["su","ma","ti","ke","to","pe","la"];
 const helDay=()=>{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Helsinki",weekday:"short"}).format(new Date()).toLowerCase();return DK[["sun","mon","tue","wed","thu","fri","sat"].indexOf(p)]};
 const toppings=(String((M.Pizza||{}).note||"").split("Täytteet:")[1]||"").split(",").map(t=>t.trim().replace(/\.$/,"")).filter(Boolean);
-const sauce=(cat,it)=>/Med tai Hot|mieto tai tulinen/i.test((cat.note||"")+" "+(it[1]||""));
+const TOM=c=>c==="Kebab";const sauce=(cat,it)=>/Med tai Hot/i.test((cat.note||"")+" "+(it[1]||""));
 const NEWS=new Set((window.SITE||{}).uutuudet||[]);const SAUCES=c=>["Med","Hot"];const SPICE=["Tuore valkosipuli","Oregano"];
 const LIHA={Tuplaliha:5,Triplaliha:10},POT={"Ranskalaiset":0,"Ristikkoperunat":1,"Kierreperunat":1,"Crispers-ranskanperunat":1},DIP=1.5;
 const DIPS=String((((M["Dipit ja juomat"]||{}).items||[]).find(i=>i[0]==="Dippi")||[])[1]||"").split(",").map(v=>v.trim()).filter(Boolean);
@@ -66,7 +66,7 @@ function optTxt(x){if(x.c==="Paketti")return[(x.t||[]).length?"Pizzat: "+(x.t||[
   if(x.c==="Tarjous")return"Pizzat: "+(x.t||[]).map((p,i)=>p+((x.tx||[])[i]&&x.tx[i].length?" (+ "+x.tx[i].join(", ")+")":"")).join(", ")+" · 1,5 l juoma · vain nouto";const o=[];const xs=(x.x||[]).length?"Lisätäytteet: "+x.x.join(", "):"";if(x.c==="Päivän pizza")return["Päivän pizza",x.gf?"Gluteeniton pohja":"",(x.sp||[]).length?"Mausteet: "+x.sp.join(", "):"",xs].filter(Boolean).join(" · ");
   const cat=M[x.c],it=cat&&cat.items.find(i=>i[0]===x.n);if(!it)return"";
   if(x.n==="Oma valinta")o.push(x.s==="p"?"Perhe":"Normaali",(x.t||[]).join(", "));else if(+it[3]>0)o.push(x.s==="p"?"Perhe":"Normaali");
-  if(x.o)o.push(x.n==="Dippi"?x.o:"Kastike "+x.o);if(x.dr)o.push(x.dr);if(x.hot)o.push("Tulinen");if(x.gf)o.push("Gluteeniton pohja");if((x.sp||[]).length)o.push("Mausteet: "+x.sp.join(", "));if(x.l)o.push(x.l);if(x.pt)o.push("Perunat: "+x.pt);if((x.d||[]).length)o.push("Dipit: "+x.d.join(", "));if(x.meal)o.push("Ateria");if(xs)o.push(xs);return o.join(" · ")}
+  if(x.o)o.push(x.n==="Dippi"?x.o:x.c==="Kebab"?"Tomaattikastike "+(x.o==="Hot"?"tulinen":"mieto"):"Kastike "+x.o);if(x.dr)o.push(x.dr);if(x.hot)o.push("Tulinen");if(x.gf)o.push("Gluteeniton pohja");if((x.sp||[]).length)o.push("Mausteet: "+x.sp.join(", "));if(x.l)o.push(x.l);if(x.pt)o.push("Perunat: "+x.pt);if((x.d||[]).length)o.push("Dipit: "+x.d.join(", "));if(x.meal)o.push("Ateria");if(xs)o.push(xs);return o.join(" · ")}
 const orderable=(c,it)=>+it[2]>0||(c==="Pizza"&&it[0]==="Oma valinta");
 const isHid=(c,n)=>!!(CFG&&(CFG.hidden||[]).includes((c==="Päivän pizza"?"Pizza":c)+"|"+n));
 const isOut=(c,n)=>isHid(c,n)||!!(CFG&&(CFG.soldout||[]).includes((c==="Päivän pizza"?"Pizza":c)+"|"+n));
@@ -104,7 +104,7 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
       const p2=om?`alk. ${eur(OMA.p[0])} perhe`:(two?eur(+it[3])+" perhe":bg?`Ateriana ${eur(+it[2]+MEAL)}`:"");
       const ds=om?"Valitse itse täytteet – niin monta kuin haluat. Normaali tai perhekoko.":(it[0]==="Dippi"?"Valitse maku: "+it[1]:it[1]);
       const dn=grp?it[5]:it[0];
-      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx">${NEWS.has(it[0])?`<span class="od-new">Uutuus</span>`:""}<b>${esc(om?"Oma pizza":it[0])}</b>${/mieto tai tulinen/i.test(it[1]||"")?`<span class="od-mt"><i>Mieto</i><i class="h">Tulinen</i></span>`:""}<span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
+      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx">${NEWS.has(it[0])?`<span class="od-new">Uutuus</span>`:""}<b>${esc(om?"Oma pizza":it[0])}</b><span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
     h+="</section>"});
   m.innerHTML=h;cats.innerHTML=ch;tiles.innerHTML=th;
   const go=e=>{const r=e.target.closest(".od-it");if(!r)return;const b=r.querySelector(".od-plus");if(b&&b.disabled)return;open(r.dataset.c,r.dataset.n)};
@@ -155,7 +155,6 @@ function open(c,n){
     o+=`<p class="od-small">🛍️ Tarjous koskee vain noutoa. Voimassa ${offUntil(of)} asti.</p>`;
     return sheet(x,{title:n,img:"tarjous-3-pizzaa",pr:esc(of.price),desc:of.text||"",o})}
   const day=c==="Päivän pizza",cat=day?{}:M[c],it=day?[n,"",+S.dailyPrice]:cat.items.find(i=>i[0]===n),x={c,n,q:1,s:"n"};let o="",title=n,pr=eur(+it[2]),desc=it[1]||"";
-  if(!day&&NEWS.has(it[0]))o+=`<p class="od-mnote od-mnew"><b>Uutuus</b>${/mieto tai tulinen/i.test(it[1]||"")?"Valitse alta tomaattikastike: mieto tai tulinen.":""}</p>`;
   const xrows=()=>toppings.map(t=>[t,t,"+"+eur(XT.n)]);const gfg=()=>grp("Pohja","Valinnainen · vain normaalikokoon","gf","checkbox",[["1","Gluteeniton pohja","+"+eur(GF)]],()=>false);const spg=()=>grp("Mausteet","Valinnainen · ilmainen","sp","checkbox",SPICE.map(v=>[v,v,""]),()=>false);
   if(c==="Sticky Fingers"){const L=cat.items.filter(i=>+i[2]>0&&!isOut(c,i[0])),b=Math.min(...L.map(i=>+i[2]));title="Sticky Fingers";pr=eur(b);desc=String(cat.note||"").replace(/\s*Kastike:.*$/,"");
     o+=grp("Valitse määrä","Valitse yksi","sz","radio",L.map(i=>[i[0],i[0].replace(/^Sticky Fingers\s*/,""),+i[2]>b?"+"+eur(+i[2]-b):""]),v=>v===n)}
@@ -165,8 +164,9 @@ function open(c,n){
   else{if(+it[3]>0){pr=`${eur(+it[2])} <i>perhe ${eur(+it[3])}</i>`;o+=grp("Koko","Valitse yksi","s","radio",[["n","Normaali",eur(+it[2])],["p","Perhe",eur(+it[3])]],v=>v==="n")}
     if(c==="Pizza")o+=gfg()+spg()+grp("Lisätäytteet",`Valinnainen · +${eur(XT.n)} / perhe +${eur(XT.p)} täyte`,"x","checkbox",xrows(),()=>false)}
   if(n==="Dippi"){desc="";o+=grp("Valitse maku","Valitse yksi","o","radio",String(it[1]).split(",").map(v=>[v.trim(),v.trim(),"",dImgOf(v.trim())]),(v,i)=>i===0)}
-  else if(!day&&sauce(cat,it))o+=grp(/mieto tai tulinen/i.test(it[1]||"")?"Valitse tomaattikastike":"Valitse kastike","Valitse yksi","o","radio",SAUCES(c).map(v=>[v,/mieto tai tulinen/i.test(it[1]||"")?(v==="Med"?"Mieto":"Tulinen"):v==="Med"?"Medium":v,""]),v=>v==="Med");
-  if((c==="Kebab"||c==="Kana")&&!/mieto tai tulinen/i.test(it[1]||""))o+=grp("Tulisuus","Valinnainen · ilmainen","hot","checkbox",[["1","Tulinen","🌶️"]],()=>false);
+  else if(!day&&TOM(c))o+=grp("Valitse tomaattikastike","Valitse yksi","o","radio",[["Med","Mieto",""],["Hot","Tulinen",""]],v=>v==="Med");
+  else if(!day&&sauce(cat,it))o+=grp("Valitse kastike","Valitse yksi","o","radio",SAUCES(c).map(v=>[v,v==="Med"?"Medium":v,""]),v=>v==="Med");
+  if(c==="Kana")o+=grp("Tulisuus","Valinnainen · ilmainen","hot","checkbox",[["1","Tulinen","🌶️"]],()=>false);
   if(c==="Kebab")o+=grp("Tuplalihalla?","Valinnainen","l","radio",[["","Normaali",""],["Tuplaliha","Tuplaliha","+"+eur(LIHA.Tuplaliha)],["Triplaliha","Triplaliha","+"+eur(LIHA.Triplaliha)]],v=>v==="");
   if(hasPot(c,n))o+=grp("Perunat","Valitse yksi","pt","radio",Object.entries(POT).map(([v,p])=>[v,v,p?"+"+eur(p):""]),v=>v==="Ranskalaiset");
   if(!day&&hasDip(cat,it)){const fd=freeDips(it);o+=`<div data-free="${fd}">`+grp("Dippi?",`${fd===1?"1 dippi":fd+" dippiä"} sisältyy · lisädipit +${eur(DIP)} / kpl · enintään 8`,"d","checkbox",DIPS.map(v=>[v,v,"",dImgOf(v)]),()=>false)+`</div>`}
@@ -183,7 +183,7 @@ function read(){const f=$("#odMO"),x=cur,v=k=>{const e=f.querySelector(`input[na
   ["o","l","pt","dr"].forEach(k=>{if(!x[k])delete x[k]});if(!x.d.length)delete x.d;return x}
 function valid(x){if(x.c==="Paketti")return(packOf(x.n)||{}).oma&&!(x.ot||[]).length?"Valitse vähintään 1 täyte":(packOf(x.n)||{}).sauce&&!x.o?"Valitse kastike":(x.t||[]).some(v=>!v)?"Valitse kaikki pizzat":(x.pd||[]).some(v=>!v)?"Valitse juomat":(x.pp||[]).some(v=>!v)?"Valitse dipit":"";if(x.c==="Tarjous")return x.t.some(v=>!v)?"Valitse kaikki pizzat":"";if(x.c==="Päivän pizza")return"";const cat=M[x.c],it=cat.items.find(i=>i[0]===x.n);
   if(x.n==="Oma valinta"&&x.t.length<1)return"Valitse vähintään 1 täyte";
-  if((x.n==="Dippi"||sauce(cat,it))&&!x.o)return x.n==="Dippi"?"Valitse maku":"Valitse kastike";
+  if((x.n==="Dippi"||sauce(cat,it)||TOM(x.c))&&!x.o)return x.n==="Dippi"?"Valitse maku":TOM(x.c)?"Valitse tomaattikastike":"Valitse kastike";
   if(hasDip(cat,it)&&!WN(it)&&dipTxt(cat,it)&&!(x.d||[]).length)return"Valitse dippi";if(drinks(x.c,it).length&&!x.dr)return"Valitse juoma";return""}
 function upd(){const x=read(),btn=$("#odMA"),v=valid(x),f=$("#odMO");
   const di=f.querySelector('input[name="dr"]:checked,input[name="o"][data-img]:checked');if(di){const im=$("#odMI img");if(im)im.src=T+"m/"+di.dataset.img+".webp?v=20"}
