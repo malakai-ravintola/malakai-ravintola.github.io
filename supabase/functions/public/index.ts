@@ -448,7 +448,7 @@ async function sendCode(email: string, phone: string) {
   return { ok: true };
 }
 async function cfg() { const { data } = await db.from("settings").select("value").eq("key", "orders").maybeSingle(); return data?.value ?? { on: false }; }
-function needsSauce(cat: any, it: any[]) { return /Med tai Hot/i.test((cat.note || "") + " " + (it[1] || "")); }
+function needsSauce(cat: any, it: any[]) { return /Med tai Hot|mieto tai tulinen/i.test((cat.note || "") + " " + (it[1] || "")); }
 const LIHA: Record<string, number> = { Tuplaliha: 5, Triplaliha: 10 };
 const POT: Record<string, number> = { "Ranskalaiset": 0, "Ristikkoperunat": 1, "Kierreperunat": 1, "Crispers-ranskanperunat": 1 }, DIP = 1.5;
 const dipList = (S: any) => String((S.menu?.["Dipit ja juomat"]?.items || []).find((i: any[]) => i[0] === "Dippi")?.[1] || "").split(",").map((v: string) => v.trim()).filter(Boolean);
@@ -520,7 +520,7 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
   if (c === "Pizza" && sp.length) opt.push("Mausteet: " + sp.join(", "));
   if ((c === "Kebab" || c === "Kana") && x.hot) opt.push("Tulinen");
   if (n === "Dippi") { const l = String(it[1]).split(",").map((v: string) => v.trim()); if (!l.includes(s(x.o, 40))) throw new Error("Valitse dipin maku"); opt.push(s(x.o, 40)); }
-  else if (needsSauce(cat, it)) { const ok = ["Med", "Hot"]; if (!ok.includes(s(x.o, 5))) throw new Error(`Valitse kastike: ${n}`); opt.push("Kastike " + s(x.o, 5)); }
+  else if (needsSauce(cat, it)) { const ok = ["Med", "Hot"]; if (!ok.includes(s(x.o, 5))) throw new Error(`Valitse kastike: ${n}`); opt.push(/mieto tai tulinen/i.test(it[1] || "") ? "Tomaattikastike " + (s(x.o, 5) === "Hot" ? "tulinen" : "mieto") : "Kastike " + s(x.o, 5)); }
   if (c === "Dipit ja juomat" && /^Juoma/i.test(n) && String(it[1] || "").trim()) { const L = String(it[1]).split(",").map((v: string) => v.trim()), dr = s(x.dr, 40); if (!L.includes(dr)) throw new Error(`Valitse juoma: ${n}`); opt.push(dr); }
   if (c === "Kebab" && x.l) { const l = s(x.l, 12); if (!(l in LIHA)) throw new Error(`Tarkista lihavalinta: ${n}`); unit += LIHA[l]; opt.push(l); }
   if (n === "Kanakori" || c === "Sticky Fingers") { const pt = s(x.pt, 30) || "Ranskalaiset"; if (!(pt in POT)) throw new Error(`Tarkista perunat: ${n}`); unit += POT[pt]; opt.push("Perunat: " + pt); }

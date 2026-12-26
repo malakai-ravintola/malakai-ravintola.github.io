@@ -324,6 +324,11 @@ window.SITE=/*BEGIN*/{
      "Pekoni kebabrulla",
      "",
      14.5
+    ],
+    [
+     "Calzone aurajuustolla",
+     "Kebab, aurajuusto, juusto, tomaattikastike – valitse mieto tai tulinen",
+     13.9
     ]
    ]
   },
