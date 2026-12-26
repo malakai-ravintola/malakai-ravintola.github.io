@@ -14,7 +14,7 @@ const DK=["su","ma","ti","ke","to","pe","la"];
 const helDay=()=>{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Helsinki",weekday:"short"}).format(new Date()).toLowerCase();return DK[["sun","mon","tue","wed","thu","fri","sat"].indexOf(p)]};
 const toppings=(String((M.Pizza||{}).note||"").split("Täytteet:")[1]||"").split(",").map(t=>t.trim().replace(/\.$/,"")).filter(Boolean);
 const sauce=(cat,it)=>/Med tai Hot|mieto tai tulinen/i.test((cat.note||"")+" "+(it[1]||""));
-const SAUCES=c=>["Med","Hot"];const SPICE=["Tuore valkosipuli","Oregano"];
+const NEWS=new Set((window.SITE||{}).uutuudet||[]);const SAUCES=c=>["Med","Hot"];const SPICE=["Tuore valkosipuli","Oregano"];
 const LIHA={Tuplaliha:5,Triplaliha:10},POT={"Ranskalaiset":0,"Ristikkoperunat":1,"Kierreperunat":1,"Crispers-ranskanperunat":1},DIP=1.5;
 const DIPS=String((((M["Dipit ja juomat"]||{}).items||[]).find(i=>i[0]==="Dippi")||[])[1]||"").split(",").map(v=>v.trim()).filter(Boolean);
 const DIMG={"paprikamajoneesi":"dip-paprika","valkosipulimajoneesi":"dip-valkosipuli","remoulade":"dip-remoulade","bbq-kastike":"dip-bbq","currymajoneesi":"dip-curry"},dImgOf=v=>DIMG[String(v).toLowerCase()]||"";
@@ -104,7 +104,7 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
       const p2=om?`alk. ${eur(OMA.p[0])} perhe`:(two?eur(+it[3])+" perhe":bg?`Ateriana ${eur(+it[2]+MEAL)}`:"");
       const ds=om?"Valitse itse täytteet – niin monta kuin haluat. Normaali tai perhekoko.":(it[0]==="Dippi"?"Valitse maku: "+it[1]:it[1]);
       const dn=grp?it[5]:it[0];
-      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx"><b>${esc(om?"Oma pizza":it[0])}</b><span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
+      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx">${NEWS.has(it[0])?`<span class="od-new">✦ UUTUUS</span>`:""}<b>${esc(om?"Oma pizza":it[0])}</b>${/mieto tai tulinen/i.test(it[1]||"")?`<span class="od-mt"><i>Mieto</i><i class="h">Tulinen 🌶️</i></span>`:""}<span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
     h+="</section>"});
   m.innerHTML=h;cats.innerHTML=ch;tiles.innerHTML=th;
   const go=e=>{const r=e.target.closest(".od-it");if(!r)return;const b=r.querySelector(".od-plus");if(b&&b.disabled)return;open(r.dataset.c,r.dataset.n)};
@@ -155,6 +155,7 @@ function open(c,n){
     o+=`<p class="od-small">🛍️ Tarjous koskee vain noutoa. Voimassa ${offUntil(of)} asti.</p>`;
     return sheet(x,{title:n,img:"tarjous-3-pizzaa",pr:esc(of.price),desc:of.text||"",o})}
   const day=c==="Päivän pizza",cat=day?{}:M[c],it=day?[n,"",+S.dailyPrice]:cat.items.find(i=>i[0]===n),x={c,n,q:1,s:"n"};let o="",title=n,pr=eur(+it[2]),desc=it[1]||"";
+  if(!day&&NEWS.has(it[0]))o+=`<p class="od-mnote od-mnew">✦ UUTUUS${/mieto tai tulinen/i.test(it[1]||"")?" – valitse itse mieto tai tulinen tomaattikastike alta 🌶️":""}</p>`;
   const xrows=()=>toppings.map(t=>[t,t,"+"+eur(XT.n)]);const gfg=()=>grp("Pohja","Valinnainen · vain normaalikokoon","gf","checkbox",[["1","Gluteeniton pohja","+"+eur(GF)]],()=>false);const spg=()=>grp("Mausteet","Valinnainen · ilmainen","sp","checkbox",SPICE.map(v=>[v,v,""]),()=>false);
   if(c==="Sticky Fingers"){const L=cat.items.filter(i=>+i[2]>0&&!isOut(c,i[0])),b=Math.min(...L.map(i=>+i[2]));title="Sticky Fingers";pr=eur(b);desc=String(cat.note||"").replace(/\s*Kastike:.*$/,"");
     o+=grp("Valitse määrä","Valitse yksi","sz","radio",L.map(i=>[i[0],i[0].replace(/^Sticky Fingers\s*/,""),+i[2]>b?"+"+eur(+i[2]-b):""]),v=>v===n)}

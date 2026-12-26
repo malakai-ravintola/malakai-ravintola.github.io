@@ -84,6 +84,7 @@ window.SITE=/*BEGIN*/{
   ],
   "huom": "Alle 3-vuotiaat lapset maksutta aikuisen ruokaillessa."
  },
+ "uutuudet": ["Calzone aurajuustolla"],
  "closed": {
   "2026-12-24": "Jouluaatto",
   "2026-12-25": "Joulupäivä"
@@ -327,7 +328,7 @@ window.SITE=/*BEGIN*/{
     ],
     [
      "Calzone aurajuustolla",
-     "Kebab, aurajuusto, juusto, tomaattikastike – valitse mieto tai tulinen",
+     "Kebab, aurajuusto, juusto ja tomaattikastike. Valitse itse: mieto tai tulinen",
      13.9
     ]
    ]
