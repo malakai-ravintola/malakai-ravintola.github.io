@@ -328,7 +328,7 @@ window.SITE=/*BEGIN*/{
     ],
     [
      "Calzone aurajuustolla",
-     "Kebab, aurajuusto, juusto, tomaattikastike",
+     "",
      13.9
     ]
    ]
