@@ -518,7 +518,7 @@ function priceLine(S: any, day: string, x: any, out: string[] = []) {
   if (c === "Pizza" && x.gf && sz === "n") { unit += GF; opt.push("Gluteeniton pohja"); }
   if (!(unit > 0)) throw new Error(`Tuotetta ${n} ei voi tilata netissä`);
   if (c === "Pizza" && sp.length) opt.push("Mausteet: " + sp.join(", "));
-  if (c === "Kana" && x.hot) opt.push("Tulinen");
+  if (c === "Kana") opt.push(x.hot ? "Tulinen" : "Mieto");
   if (n === "Dippi") { const l = String(it[1]).split(",").map((v: string) => v.trim()); if (!l.includes(s(x.o, 40))) throw new Error("Valitse dipin maku"); opt.push(s(x.o, 40)); }
   else if (c === "Kebab") opt.push("Tomaattikastike " + (s(x.o, 5) === "Hot" ? "tulinen" : "mieto"));
   else if (needsSauce(cat, it)) { const ok = ["Med", "Hot"]; if (!ok.includes(s(x.o, 5))) throw new Error(`Valitse kastike: ${n}`); opt.push("Kastike " + s(x.o, 5)); }
