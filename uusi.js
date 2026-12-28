@@ -20,11 +20,11 @@ try{
   var h=(S.hours||{})[dk],box=document.createElement("p");box.className="nx-live";
   var txt;
   if(h&&h[0]){var o=hm(h[0]),c=hm(h[1]);
-    if(now.min<o){txt="Avataan tänään klo "+dot(h[0]);box.classList.add("cl")}
-    else if(now.min<c){txt="Auki nyt · klo "+dot(h[1])+" asti"}
-    else{box.classList.add("cl");var nh=(S.hours||{})[DK[(now.dow+1)%7]];txt=nh&&nh[0]?"Suljettu · huomenna klo "+dot(nh[0]):"Suljettu nyt"}
-  }else{box.classList.add("cl");txt="Suljettu tänään"}
-  box.innerHTML='<i></i><span></span>';box.querySelector("span").textContent=txt;
+    if(now.min<o){txt="Avataan tänään klo "+dot(h[0])}
+    else if(now.min<c){txt="Avoinna tänään "+dot(h[0])+"–"+dot(h[1])}
+    else{var nh=(S.hours||{})[DK[(now.dow+1)%7]];txt=nh&&nh[0]?"Huomenna avoinna "+dot(nh[0])+"–"+dot(nh[1]):"Suljettu tänään"}
+  }else{txt="Suljettu tänään"}
+  box.innerHTML='<span></span>';box.querySelector("span").textContent=txt;
   var hb=$(".hx-btns"),hl=$(".hx-btns .hx-link"),hin=$(".hx-in");if(hl)hb.insertBefore(box,hl);else if(hb&&hb.parentNode)hb.parentNode.insertBefore(box,hb.nextSibling);else if(hin)hin.insertBefore(box,hin.firstChild);
 }catch(e){}
 
