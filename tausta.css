@@ -1,0 +1,8 @@
+/* Yhteinen tausta kaikille sivuille: sama lämmin ruskea hehku kuin TV-mainoksessa */
+html{background:#0b0907}
+body{background:transparent!important;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+background:radial-gradient(32% 26% at 16% 20%,rgba(122,74,30,.42),transparent 72%),radial-gradient(30% 24% at 84% 26%,rgba(110,66,26,.34),transparent 72%),radial-gradient(36% 28% at 72% 76%,rgba(128,78,32,.36),transparent 72%),radial-gradient(28% 24% at 24% 82%,rgba(98,58,22,.32),transparent 72%),radial-gradient(22% 18% at 50% 50%,rgba(90,54,20,.22),transparent 72%);
+filter:blur(24px);animation:tsDrift 46s ease-in-out infinite alternate}
+@keyframes tsDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
