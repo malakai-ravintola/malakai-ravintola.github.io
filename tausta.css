@@ -1,4 +1,0 @@
-/* Yhteinen tausta kaikille sivuille: tumma kivipinta ja punainen savu, kuten ruokalista-TV:issä */
-html{background:#141313}
-body{background:transparent!important;position:relative;isolation:isolate}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(media/tausta-kivi.webp?v=1) center/cover no-repeat,#141313}
