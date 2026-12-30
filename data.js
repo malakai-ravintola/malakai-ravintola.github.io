@@ -563,12 +563,12 @@ window.SITE=/*BEGIN*/{
    "name": "Kaveripaketti",
    "price": 29.9,
    "pizzas": 2,
-   "drink": "Juoma 0,5 l",
+   "drink": "Juoma 0,33 l",
    "drinks": 2,
    "dips": 2,
-   "text": "2 pizzaa listalta + 2 × 0,5 l juoma + 2 dippiä valintasi mukaan.",
+   "text": "2 pizzaa listalta + 2 × 0,33 l juoma + 2 dippiä valintasi mukaan.",
    "image": "kaveripaketti",
-   "pickup": true
+   "pickup": false
   },
   {
    "on": false,
