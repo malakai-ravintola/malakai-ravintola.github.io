@@ -864,6 +864,9 @@ async function placeOrder(b: any) {
     const R = await refOwner(s(b.ref, 12), o.email, o.phone);
     if (R) { o.ref = R.code; o.discount = r2(o.discount + REF_EUR); o.discount_note = [o.discount_note, `Kaverietu −${REF_EUR} €`].filter(Boolean).join(" + "); o.total = r2(o.total - REF_EUR); }
   }
+  // Tarjouspaketti voi rajata käytettävät kupongit (data.js: packs[].coupons, esim. vain kiitos ja kaveri)
+  const lim = items.map((i: any) => i.c === "Paketti" ? (S.packs || []).find((p: any) => p.name === i.n) : null).find((p: any) => Array.isArray(p?.coupons));
+  const cpBlocked = (kd: string) => !!lim && !lim.coupons.includes(kd);
   let CP: { id: string; eur: number } | null = null;
   if (b.cp) {
     const { data: u } = await db.auth.getUser(s(b.at, 4000));
@@ -871,6 +874,7 @@ async function placeOrder(b: any) {
     const { data: k } = await db.from("bonus_coupons").select("id,eur,used_at,kind,expires_at").eq("id", s(b.cp, 40)).eq("email", o.email).maybeSingle();
     if (!k || k.used_at) return j({ error: "Kuponki on jo käytetty tai sitä ei löydy. Päivitä sivu." }, 400);
     if (k.expires_at && new Date(k.expires_at).getTime() < Date.now()) return j({ error: "Kuponki on vanhentunut. Päivitä sivu." }, 400);
+    if (cpBlocked(k.kind || "bonus")) return j({ error: `${lim.name}: tähän tarjoukseen käy vain kiitoskuponki tai kaverikuponki. Poista muu kuponki ostoskorista.` }, 400);
     let ce = +k.eur, lbl = `Bonuskuponki −${ce} €`;
     if (k.kind === "juoma") {
       const dr = items.find((i: any) => /^Juoma 0,33/.test(String(i.n)));

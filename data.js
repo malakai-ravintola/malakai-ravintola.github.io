@@ -566,9 +566,13 @@ window.SITE=/*BEGIN*/{
    "price": 17.9,
    "pizzas": 1,
    "family": true,
+   "coupons": [
+    "kiitos",
+    "kaveri"
+   ],
    "drinks": 0,
    "dips": 0,
-   "text": "Mikä tahansa perhepizza listalta. Norm. 24 €. Vain nouto, vain tänään 1.1.",
+   "text": "Mikä tahansa perhepizza listalta. Norm. 24 €. Vain nouto, vain tänään 1.1. Ei muita alennuksia, kiitos- ja kaverikuponki käyvät.",
    "image": "mammamia-v2",
    "pickup": true
   },

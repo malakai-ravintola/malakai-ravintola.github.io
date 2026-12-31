@@ -225,7 +225,10 @@ const bRules=()=>(CFG&&CFG.bonus&&CFG.bonus.tiers)?CFG.bonus:{rate:1,round:300,t
 const formEmail=()=>{const f=$("#odForm");return f?f.elements.e.value.trim().toLowerCase():""};
 const hasDrink=()=>cart.some(x=>/^Juoma 0,33/.test(x.n));
 const cpVal=(c,t0)=>c.kind==="juoma"?Math.min(c.eur,Math.max(0,t0)):c.eur;
-const cpOk=(c,t0)=>c.kind==="juoma"?hasDrink():t0>=c.eur*(bRules().minMul||2);
+// Tarjous voi rajata kupongit (packs[].coupons): perhepizzatarjoukseen käy vain kiitos- ja kaverikuponki
+const cpLim=()=>{for(const x of cart){const p=x.c==="Paketti"&&packOf(x.n);if(p&&Array.isArray(p.coupons))return p.coupons}return null};
+const cpBlk=c=>{const l=cpLim();return !!l&&!l.includes(c.kind)};
+const cpOk=(c,t0)=>cpBlk(c)?false:c.kind==="juoma"?hasDrink():t0>=c.eur*(bRules().minMul||2);
 const cpName=c=>c.kind==="juoma"?"Synttärijuoma 0,33 l":c.kind==="kaveri"?"Kaverikuponki":c.kind==="palaa"?"Paluukuponki":c.kind==="lahja"?"Lahjakorttibonus":c.kind==="kiitos"?"Kiitoskuponki":"Bonuskuponki";
 function rwOk(r,t0){return !!r&&BON.cps.some(c=>c.id===r.id)&&formEmail()===BON.email&&cpOk(r,t0)}
 // ---------- Kaverikutsu (?ref=KOODI)
@@ -264,7 +267,7 @@ function bonus(){const el=$("#odStamps");if(!el)return;if(!cart.length){el.hidde
   const sel=RWSEL&&rwOk(RWSEL,t0)?RWSEL.id:"";
   el.innerHTML=`<div class="od-bn-h"><div><b>Bonuspisteesi <em>${BON.pts} p</em></b><span>${other?"Käytä tilisi sähköpostia ("+esc(BON.email)+"), niin voit käyttää kuponkeja.":`Tästä tilauksesta +${earn} p · seuraava kuponki −${nx.e} € vielä ${nx.left} p päässä`}</span></div><a href="tili.html#bonus" target="_blank" rel="noopener" class="od-bn-a">Lisätietoja</a></div>`+
    (BON.cps.length?`<div class="od-bn-r">${BON.cps.map(c=>{const big=cpOk(c,t0),on=sel===c.id,dr=c.kind==="juoma";
-    return`<button type="button" class="od-bn${on?" on":""}" data-cp="${c.id}" ${!other&&big?"":"disabled"}><b>${dr?"0,33 l 🎂":"−"+c.eur+" €"}</b><small>${cpName(c)}</small><i>${other?"Tilin sähköposti":!big?(dr?"Lisää Juoma 0,33 l":"Tilaus väh. "+eur(c.eur*(B.minMul||2))):on?"Käytössä ✓":dr?"Juoma ilmaiseksi":"Käytä"}</i></button>`}).join("")}</div>`
+    return`<button type="button" class="od-bn${on?" on":""}" data-cp="${c.id}" ${!other&&big?"":"disabled"}><b>${dr?"0,33 l 🎂":"−"+c.eur+" €"}</b><small>${cpName(c)}</small><i>${other?"Tilin sähköposti":cpBlk(c)?"Ei käy tarjoukseen":!big?(dr?"Lisää Juoma 0,33 l":"Tilaus väh. "+eur(c.eur*(B.minMul||2))):on?"Käytössä ✓":dr?"Juoma ilmaiseksi":"Käytä"}</i></button>`}).join("")}</div>`
    :`<p class="od-bn-n">Sinulla ei ole vielä kuponkeja. Ensimmäinen tulee 50 pisteellä.</p>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b||b.disabled)return;const c=BON.cps.find(x=>x.id===b.dataset.cp);RWSEL=RWSEL&&RWSEL.id===c.id?null:c;draw()});
 function draw(){
