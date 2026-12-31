@@ -568,9 +568,9 @@ window.SITE=/*BEGIN*/{
    "family": true,
    "drinks": 0,
    "dips": 0,
-   "text": "Mikä tahansa perhepizza listalta. Norm. 24 €. Vain tänään 1.1.",
+   "text": "Mikä tahansa perhepizza listalta. Norm. 24 €. Vain nouto, vain tänään 1.1.",
    "image": "mammamia-v2",
-   "pickup": false
+   "pickup": true
   },
   {
    "on": true,
