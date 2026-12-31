@@ -40,6 +40,10 @@ const offOf=n=>OFF.find(o=>o.title===n),offN=o=>{const m=String(o.title+" "+(o.t
 // ---------- Paketit (data.js: packs)
 const PACKS=(S.packs||[]).filter(p=>p.on&&p.name&&+p.price>0&&(!p.from||p.from<=TODAY)&&(!p.until||p.until>=TODAY));
 const packOf=n=>PACKS.find(p=>p.name===n);
+// Perhepizzatarjous: tarjouspäivänä perhekoko tilataan aina tarjoushintaan (ei vahingossa listahintaan)
+const FAM=PACKS.find(p=>p.family&&+p.pizzas===1);
+if(FAM){((M.Pizza||{}).items||[]).forEach(i=>{if(i[0]!=="Oma valinta")i[3]=0});
+  cart=cart.map(x=>x.c==="Pizza"&&x.s==="p"&&x.n!=="Oma valinta"?{c:"Paketti",n:FAM.name,q:x.q,t:[x.n],...((x.x||[]).length?{tx:[x.x]}:{}),...(x.m?{m:x.m}:{})}:x)}
 const itemOf=n=>{for(const k in M){const i=((M[k]||{}).items||[]).find(i=>i[0]===n);if(i)return i}return null};
 const itemDesc=(c,n)=>{const it=((M[c]||{}).items||[]).find(i=>i[0]===n);return it?String(it[1]||"").split(",").map(v=>v.trim()).filter(Boolean):[]};
 const packDrinks=p=>itemDesc("Dipit ja juomat",p.drink||"Juoma 0,5 l"),packDips=()=>itemDesc("Dipit ja juomat","Dippi");
@@ -141,7 +145,7 @@ $("#odMS").addEventListener("scroll",()=>{const s=$("#odMS"),I=$("#odMI");$("#od
 function open(c,n){
   if(c==="Paketti"){const pk=packOf(n);if(!pk)return;const P=PIZZAS(),DRS=packDrinks(pk),DPS=packDips(),x={c,n,q:1,t:[]};
     const sel=(nm,lab,list)=>`<label class="od-sel">${lab}<select name="${nm}"><option value="">Valitse…</option>${list.map(v=>`<option>${esc(v)}</option>`).join("")}</select></label>`;
-    let o=pk.pizzas?`<div class="od-opt"><div class="od-gh"><b>Valitse ${pk.pizzas} pizzaa</b><small>Normaalikoko</small></div>`+Array.from({length:pk.pizzas},(_,i)=>sel("op"+i,"Pizza "+(i+1),P)+`<details class="od-xtra"><summary>+ Lisätäytteet pizzaan ${i+1} <small>+${eur(XT.n)} / täyte</small></summary>${grp("Lisätäytteet – pizza "+(i+1),"Valinnainen · +"+eur(XT.n)+" / täyte","tx"+i,"checkbox",toppings.map(t=>[t,t,"+"+eur(XT.n)]),()=>false)}</details>`).join("")+`</div>`:"";
+    let o=pk.pizzas?`<div class="od-opt"><div class="od-gh"><b>${pk.pizzas>1?"Valitse "+pk.pizzas+" pizzaa":"Valitse pizza"}</b><small>${pk.family?"Perhekoko":"Normaalikoko"}</small></div>`+Array.from({length:pk.pizzas},(_,i)=>sel("op"+i,"Pizza "+(i+1),P)+`<details class="od-xtra"><summary>+ Lisätäytteet pizzaan ${i+1} <small>+${eur(XT.n)} / täyte</small></summary>${grp("Lisätäytteet – pizza "+(i+1),"Valinnainen · +"+eur(XT.n)+" / täyte","tx"+i,"checkbox",toppings.map(t=>[t,t,"+"+eur(XT.n)]),()=>false)}</details>`).join("")+`</div>`:"";
     if(pk.oma)o+=grp("Täytteet",`${pk.oma} täytettä sisältyy · seuraavat +${eur(XT.n)} / kpl`,"ot","checkbox",toppings.map(t=>[t,t,""]),()=>false);
     if(pk.sauce)o+=grp("Valitse kastike","Valitse yksi","o","radio",[["Med","Medium",""],["Hot","Hot",""]],v=>v==="Med");
     if(pk.hot)o+=grp("Tulisuus","Valinnainen · ilmainen","hot","checkbox",[["1","Tulinen",""]],()=>false);
