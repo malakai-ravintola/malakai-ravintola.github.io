@@ -560,7 +560,7 @@ window.SITE=/*BEGIN*/{
  "packs": [
   {
    "on": true,
-   "name": "Perhepizza (tarjous)",
+   "name": "Perhepizza-tarjous",
    "from": "2027-01-01",
    "until": "2027-01-01",
    "price": 17.9,
@@ -572,7 +572,8 @@ window.SITE=/*BEGIN*/{
    ],
    "drinks": 0,
    "dips": 0,
-   "text": "Mikä tahansa perhepizza listalta. Norm. 24 €. Vain nouto, vain tänään 1.1. Ei muita alennuksia, kiitos- ja kaverikuponki käyvät.",
+   "norm": 24,
+   "text": "Mikä tahansa perhepizza listalta. Vain tänään 1.1.",
    "image": "mammamia-v2",
    "pickup": true
   },
@@ -585,7 +586,7 @@ window.SITE=/*BEGIN*/{
    "drinks": 2,
    "dips": 2,
    "text": "2 pizzaa listalta + 2 × 0,33 l juoma + 2 dippiä valintasi mukaan.",
-   "image": "kaveripaketti",
+   "image": "kaveripaketti-033",
    "pickup": false
   },
   {
