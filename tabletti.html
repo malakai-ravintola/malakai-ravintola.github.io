@@ -166,6 +166,26 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .sum{padding:9px 14px}.sum b{font-size:1.3rem}.sum small{font-size:.9rem}.fl{padding:8px 12px}.fl button{padding:7px 14px;font-size:.95rem}
 .pl h4{padding:10px 12px 4px;font-size:1.1rem}.po{padding:6px 12px}.po .no{font-size:1.05rem;padding:1px 8px}.po .nm{display:inline-block;font-size:1rem;margin:0 0 0 8px}.po .tm2{display:inline;font-size:.88rem;margin-right:8px}.po .tag{margin-top:3px}.po .pp{font-size:1.05rem}
 .pt{padding:7px 12px}.sec{padding:10px 12px}.sec h3{font-size:1.1rem;margin:4px 0 6px}.pr{padding:7px 2px}.pr span{font-size:.98rem}
+/* musta-kulta teema */
+:root{--b:#E3A51C;--bl:#EBD9AE;--bg:#F5F0E6;--line:#E8E0D0}
+.top,.tabs{background:#121010;border-color:#2E271D}
+.top{color:#fff}#ttl{font-family:"MK Playfair",Georgia,serif;font-weight:500;color:#F3E7CC}
+.top .ib,.top .cnt,.top .sb{background:#1D1915;border-color:#3B3124;color:#F3E7CC}
+#sub .seg{margin-top:8px}
+.tabs button{color:#9C9284}.tabs button.on{color:var(--b)}
+.btn.g,.btn.y,.apply{background:linear-gradient(180deg,#F0BA3C,#D9970F);color:#17120A}
+.cu a,.ad a{color:#8F6200}
+#newscr{position:fixed;inset:0;z-index:1000;width:100%;border:0;background:radial-gradient(ellipse at 50% 30%,#3A2814 0%,#15100B 48%,#0A0908 100%);color:#F3E7CC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;font-family:Inter,system-ui;cursor:pointer}
+#newscr::before{content:"";position:absolute;inset:18px;border:1px solid rgba(227,165,28,.55);outline:1px solid rgba(227,165,28,.25);outline-offset:-8px;border-radius:22px}
+#newscr i{display:grid;place-items:center;width:150px;height:150px;border-radius:50%;border:2px solid var(--b);color:var(--b);margin-bottom:14px;animation:ring 1.6s ease-out infinite}
+#newscr i svg{width:74px;height:74px}
+#newscr small{font-size:.95rem;font-weight:700;letter-spacing:.42em;text-transform:uppercase;color:var(--b)}
+#newscr b{font:500 clamp(2.8rem,12vw,5rem)/1.05 "MK Playfair",Georgia,serif}
+#newscr strong{font-size:clamp(2.2rem,9vw,4rem);font-weight:900;color:#fff}
+#newscr span{font-size:clamp(1.15rem,4.2vw,1.7rem);color:#CFC3AC}
+#newscr em{font-style:normal;margin-top:34px;background:linear-gradient(180deg,#F0BA3C,#D9970F);color:#17120A;border-radius:999px;padding:20px 64px;font-size:1.4rem;font-weight:800}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(227,165,28,.55)}100%{box-shadow:0 0 0 38px rgba(227,165,28,0)}}
+@media(prefers-reduced-motion:reduce){#newscr i{animation:none}}
 </style></head><body>
 <div id="app">
 <div class="snd" id="snd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><b id="sndT">Napauta näyttöä – äänet käyttöön</b><button class="sb2" id="sndOn">Ota äänet käyttöön</button><button class="sx" id="sndX" aria-label="Sulje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>

@@ -39,6 +39,18 @@ async function api(action,d,again){const{data:{session}}=await SB.auth.getSessio
 let tab="uudet",sub="valmis",view="aktiiviset",ORD=null,CFG={},AC=null,seen=new Set(),wake=null;
 const TT={uudet:"Uudet tilaukset",kaynnissa:"Käynnissä",valmiit:"Valmiit"};
 const NEW=()=>(ORD||[]).filter(o=>o.status==="uusi").sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+// Uusi tilaus: koko ruudun sininen näyttö, kunnes sitä napautetaan
+const ACK=new Set();
+function newScreen(){const L=NEW().filter(o=>!ACK.has(o.id));let e=$("#newscr");
+  if(!L.length){if(e)e.remove();return}
+  const key=L.map(o=>o.id).join();if(e&&e.dataset.k===key)return;if(e)e.remove();
+  const o=L[L.length-1],c=(o.items||[]).reduce((s,i)=>s+(+i.q||0),0);
+  const bell=mk("i");bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+  e=mk("button",{id:"newscr",onclick:()=>{NEW().forEach(x=>ACK.add(x.id));e.remove();tab="uudet";view="aktiiviset";unlock();render()}},
+    bell,mk("small",{text:"Malakai Ravintola"}),mk("b",{text:L.length>1?L.length+" uutta tilausta":"Uusi tilaus"}),mk("strong",{text:L.map(x=>"#"+x.no).join("  ")}),
+    L.length>1?null:mk("span",{text:(o.kind==="kuljetus"?"Kotiinkuljetus":"Nouto")+" · "+c+(c===1?" tuote":" tuotetta")+" · "+eur(o.total)}),
+    mk("em",{text:"Avaa tilaus"}));
+  e.dataset.k=key;document.body.append(e)}
 const RUN=()=>(ORD||[]).filter(o=>o.status==="hyvaksytty").sort((a,b)=>(a.eta||"").localeCompare(b.eta||""));
 const READY=k=>(ORD||[]).filter(o=>o.status==="valmis"&&(k==="toim"?o.kind==="kuljetus":o.kind!=="kuljetus"));
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -121,7 +133,7 @@ function head(){const n=NEW().length,k=RUN().length,oi=openInfo(),pa=paused();
   const s=$("#sub");s.textContent="";
   if(view==="aktiiviset"&&tab==="valmiit")s.append(seg([["valmis","Valmis ("+READY("valmis").length+")"],["toim","Toimituksessa"+(READY("toim").length?" ("+READY("toim").length+")":"")]],sub,v=>{sub=v;render()}));
   if(view==="aiemmat"){s.append(seg([["tilaukset","Tilaukset"],["tuotteet","Tuotteet"]],PF.sub,v=>{PF.sub=v;render()}));s.append(filters())}
-  document.title=(n?"("+n+") UUSI TILAUS – ":"")+"Malakai Tilaukset";snd()}
+  document.title=(n?"("+n+") UUSI TILAUS – ":"")+"Malakai Tilaukset";snd();newScreen()}
 const seg=(opts,cur,fn)=>mk("div",{class:"seg"},opts.map(([v,t])=>mk("button",{class:v===cur?"on":"",text:t,onclick:()=>fn(v)})));
 
 // ---------- Buffetliput ja lounaspassit: skannaus kassalla
