@@ -826,7 +826,7 @@ async function placeOrder(b: any) {
   try { items = raw.map((x: any) => priceLine(S, C.day, x, C.soldout.concat(C.hidden))); } catch (e) { return j({ error: (e as Error).message }, 400); }
   const subtotal = Math.round(items.reduce((a: number, i: any) => a + i.unit * i.q, 0) * 100) / 100;
   let fee = 0, km: number | null = null;
-  if (kind === "kuljetus") { const C0 = await cfg(); const q: any = await delQuote(o.address, o.zip, o.city, C0); if (!q.ok) return j({ error: q.error }, 400); fee = q.fee; km = q.km; const fo = delRules(C0).freeOver; if (fo > 0 && subtotal >= fo) fee = 0; }
+  if (kind === "kuljetus") { const C0 = await cfg(); const q: any = await delQuote(o.address, o.zip, o.city, C0); if (!q.ok) return j({ error: q.error }, 400); fee = q.fee; km = q.km; }
   if (kind === "kuljetus" && subtotal < C.min) return j({ error: `Kotiinkuljetuksen vähimmäistilaus on ${eur(C.min)}` }, 400);
   if (!C.isOpen) return j({ error: C.paused ? "Nettitilaus on hetken tauolla. Soita 045 353 7000." : "Nettitilaus on nyt kiinni. Nettitilaus on auki aukioloaikana ja sulkeutuu 30 min ennen ravintolan sulkemista." }, 400);
   let want = "heti";
@@ -900,6 +900,12 @@ async function placeOrder(b: any) {
     CP = { id: k.id, eur: ce };
     o.discount = r2(o.discount + ce); o.discount_note = [o.discount_note, `Kiitoskuponki −${ce} €`].filter(Boolean).join(" + ");
     o.total = Math.round((o.total - ce) * 100) / 100; o.bonus_coupon = k.id;
+  }
+  // Ilmainen kuljetus: raja lasketaan alennusten ja kuponkien jälkeisestä tuotesummasta
+  if (fee > 0) {
+    const fo = delRules(RAW).freeOver;
+    const feeD = D.pct && regSub > 0 && String(dNote || "").startsWith(D.note) ? r2(Math.round((regSub + fee) * D.pct) / 100 - Math.round(regSub * D.pct) / 100) : 0;
+    if (fo > 0 && r2(o.total - fee + feeD) >= fo - 0.001) { o.discount = r2(o.discount - feeD); o.total = r2(o.total - fee + feeD); o.fee = 0; }
   }
   if (typeof b.total === "number" && Math.abs(b.total - o.total) > 0.01) return j({ error: "Hinnat ovat muuttuneet. Tarkista ostoskori ja lähetä uudelleen.", total: o.total }, 409);
   const { count: openN } = await db.from("orders").select("id", { count: "exact", head: true }).in("status", ["uusi", "maksu"]).or(`email.eq."${o.email.replace(/"/g, "")}",phone.eq."${o.phone.replace(/"/g, "")}"`);
