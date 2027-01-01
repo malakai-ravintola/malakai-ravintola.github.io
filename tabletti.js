@@ -183,7 +183,8 @@ function vGift(m){if(GK.list===null)gkList();
       uses.length?mk("div",{class:"bfl"},mk("b",{text:"Aiemmat käytöt"}),...uses.map(u=>mk("div",null,mk("span",{text:new Date(u.created_at).toLocaleDateString("fi-FI")+" · "+(u.order_no?"nettitilaus #"+u.order_no:(u.note||"kassa"))}),mk("b",{text:"−"+eur(u.amount)})))):null)}
   const L=GK.list||[];right.append(mk("div",{class:"bfl"},mk("b",{text:"Tänään veloitettu: "+eur(L.reduce((a,u)=>a+ +u.amount,0))}),...L.slice(0,12).map(u=>mk("div",null,mk("span",{text:new Date(u.created_at).toLocaleTimeString("fi-FI",{hour:"2-digit",minute:"2-digit"})+" · "+((u.gift_cards||{}).code||"")+(u.order_no?" · netti #"+u.order_no:"")}),mk("b",{text:"−"+eur(u.amount)})))));
   m.append(mk("div",{class:"bfw"},left,right));setTimeout(()=>{if(!R)inp.focus()},50)}
-function render(){if(!ORD){$("#m").textContent="";return}head();const m=$("#m");m.textContent="";m.scrollTop=0;
+let shown="";
+function render(){if(!ORD){$("#m").textContent="";return}head();const m=$("#m"),at=[view,tab,sub].join(),y=at===shown?m.scrollTop:0;shown=at;m.textContent="";m.scrollTop=0;
   if(view!=="liput"&&view!=="lahja")bfStop();if(view==="liput")return vBuf(m);if(view==="lahja")return vGift(m);
   if(view==="aiemmat")return vPast(m);if(view==="tuotteet")return vProd(m);if(view==="asetukset")return vSet(m);
   const L=tab==="uudet"?NEW():tab==="kaynnissa"?RUN():READY(sub);
@@ -196,20 +197,36 @@ function render(){if(!ORD){$("#m").textContent="";return}head();const m=$("#m");
     const box=mk("div",{class:"empty"},mk("div",null,mk("h2",{text:E[0]}),mk("p",{text:E[1]})));
     if(tab==="uudet"&&oi.open&&!oi.del)box.firstChild.append(mk("p",{style:"margin-top:16px;color:#9A6A00;font-weight:700",text:"Kotiinkuljetus päättyi klo "+clk(oi.close-DEL_CUT)+" – nyt vain nouto."}));
     return m.append(box)}
-  m.append(mk("div",{class:"list"},L.map(o=>card(o))))}
+  // Korttien koko mukautuu tilausmäärään: 1 iso, 2 keskikokoista, 3–4 ruudukko, 5+ pieni ruudukko. Napautus avaa ison.
+  const d=L.length<=1?1:L.length===2?2:L.length<=4?3:4;
+  m.append(mk("div",{class:"list d"+d},L.map(o=>card(o,false,d<3))));m.scrollTop=y}
 function stars(r){return r?mk("span",{class:"stars",text:"★".repeat(r)+"☆".repeat(5-r)}):null}
-function card(o,ro){const del=o.kind==="kuljetus",pre=preOf(o.want);
-  const c=mk("div",{class:"oc "+o.status},
-    mk("div",{class:"oh"},mk("b",{text:"#"+o.no}),kindTag(o),pre?mk("span",{class:"tag pre",text:"Ennakko"}):null,
-      mk("div",{class:"tm"},o.eta&&o.status!=="uusi"?"Valmis klo "+o.eta.replace(":","."):wantTxt(o.want),mk("small",{text:"Tilattu "+hm(o.created_at)}))),
+const OPEN={};
+const nItems=o=>(o.items||[]).reduce((a,i)=>a+(+i.q||1),0);
+const nTxt=n=>n+(n===1?" tuote":" tuotetta");
+// Kaikki summat: tuotteet, alennus, kuljetus, lahjakortti, yhteensä
+function sums(o,del){const row=(l,v,c)=>mk("div",{class:"sr "+(c||"")},mk("span",{text:l}),mk("b",{text:v}));
+  const goods=o.subtotal!=null?+o.subtotal:(o.items||[]).reduce((a,i)=>a+(+i.unit||0)*(+i.q||1),0);
+  return mk("div",{class:"sums"},row("Tuotteet ("+nItems(o)+" kpl)",eur(goods)),
+    +o.discount>0?row(o.discount_note?"Alennus · "+o.discount_note:"Alennus","−"+eur(o.discount),"dc"):row("Alennus",eur(0)),
+    del?row("Kuljetus",+o.fee>0?eur(o.fee):"Ilmainen · "+eur(0)):null,
+    +o.gift_amt?row("Lahjakortti","−"+eur(o.gift_amt),"dc"):null)}
+const payTxt=(o,del)=>o.pay==="lahjakortti"?"MAKSETTU LAHJAKORTILLA":o.pay==="netti"?(o.pay_status==="palautettu"?"Maksettu netissä · palautettu":"MAKSETTU NETISSÄ"):(+o.gift_amt?"Peri "+eur(+o.total-o.gift_amt)+" ":"")+(o.pay==="kateinen"?"Käteinen":"Kortti")+(del?" · kuljettajalle":" · kassalla");
+function card(o,ro,def){const del=o.kind==="kuljetus",pre=preOf(o.want),open=ro||(OPEN[o.id]??def??true);
+  const toggle=ro?null:e=>{if(e&&e.target.closest&&e.target.closest("a,button:not(.btn)"))return;OPEN[o.id]=!open;render()};
+  const c=mk("div",{class:"oc "+o.status+(open?" open":" shut")},
+    mk("div",{class:"oh",onclick:toggle},mk("b",{text:"#"+o.no}),kindTag(o),pre?mk("span",{class:"tag pre",text:"Ennakko"}):null,mk("span",{class:"tag n",text:nTxt(nItems(o))}),
+      mk("div",{class:"tm"},o.eta&&o.status!=="uusi"?"Valmis klo "+o.eta.replace(":","."):wantTxt(o.want),mk("small",{text:"Tilattu "+hm(o.created_at)})),ro?null:mk("span",{class:"tgl",html:svg("chev",2.6)})),
     mk("div",{class:"ob"},
       mk("div",{class:"cu"},mk("b",{text:o.name}),mk("a",{href:"tel:"+o.phone,text:o.phone})),
-      del?mk("div",{class:"ad"},mk("b",{text:o.address+(o.apt?" "+o.apt:"")+", "+o.zip+" "+(o.city||"")}),o.door?mk("div",null,"Ovikoodi: ",mk("b",{text:o.door})):null,o.dnote?mk("div",null,"Kuljettajalle: ",mk("b",{text:o.dnote})):null,mk("div",null,o.km!=null?mk("b",{text:"Matka ≈ "+String(o.km).replace(".",",")+" km  "}):null,mk("a",{href:"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Tampereentie 414, 33880 Lempäälä")+"&destination="+encodeURIComponent(o.address+", "+o.zip+" "+(o.city||""))+"&travelmode=driving",target:"_blank",rel:"noopener",text:"Avaa reitti →"}))):null,
-      mk("ul",{class:"its"},(o.items||[]).map(i=>mk("li",null,mk("b",{text:i.q+" × "+i.n}),i.opt?mk("div",{class:"ops"},String(i.opt).split(" · ").filter(Boolean).map(t=>mk("span",{class:"op "+opCls(t),text:t}))):null,i.m?mk("em",{text:"✍ Toive: "+i.m}):null))),
+      del?mk("div",{class:"ad"},mk("span",{text:o.address+(o.apt?" "+o.apt:"")+", "+o.zip+" "+(o.city||"")+(o.km!=null?" · "+String(o.km).replace(".",",")+" km":"")+" "}),mk("a",{href:"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Tampereentie 414, 33880 Lempäälä")+"&destination="+encodeURIComponent(o.address+", "+o.zip+" "+(o.city||""))+"&travelmode=driving",target:"_blank",rel:"noopener",text:"Reitti →"}),o.door?mk("div",null,"Ovikoodi: ",mk("b",{text:o.door})):null,o.dnote?mk("div",null,"Kuljettajalle: ",mk("b",{text:o.dnote})):null):null,
+      mk("ul",{class:"its"},(o.items||[]).map(i=>mk("li",null,mk("b",{class:"q",text:i.q+"×"}),mk("div",{class:"in"},mk("b",{text:i.n}),i.opt?mk("span",{class:"ops"},String(i.opt).split(" · ").filter(Boolean).map(t=>mk("span",{class:"op "+opCls(t),text:t}))):null,i.m?mk("em",{text:"✍ Toive: "+i.m}):null),i.unit!=null?mk("span",{class:"pr2",text:eur(i.unit*i.q)}):null))),
       o.note?mk("div",{class:"nt",text:"Lisätiedot: "+o.note}):null,
       o.rating?mk("div",{class:"nt",style:"background:#F4F4F4;color:#333"},"Asiakkaan arvio: ",mk("b",{class:"s"+o.rating,text:"★".repeat(o.rating)}),o.rating_note?mk("div",{text:"“"+o.rating_note+"”"}):null):null,
-      mk("div",{class:"tot"},eur(o.total),mk("span",{text:(+o.gift_amt?"Lahjakortti "+eur(+o.gift_amt)+" · ":"")+(o.pay==="lahjakortti"?"MAKSETTU LAHJAKORTILLA":o.pay==="netti"?(o.pay_status==="palautettu"?"Maksettu netissä · palautettu":"MAKSETTU NETISSÄ"):(+o.gift_amt?"Peri "+eur(+o.total-o.gift_amt)+" ":"")+(o.pay==="kateinen"?"Käteinen":"Kortti")+(del?" · kuljettajalle":" · kassalla"))}))));
+      open?sums(o,del):null,
+      mk("div",{class:"tot"},mk("span",{class:"l",text:"Yhteensä"}),mk("span",{class:"v",text:eur(o.total)}),mk("span",{class:"p",text:payTxt(o,del)}))));
   if(ro){}
+  else if(o.status==="uusi"&&!open)c.append(mk("div",{class:"acts"},btn("Avaa ja hyväksy",async()=>toggle(),"g wide")));
   else if(o.status==="uusi"){
     c.append(mk("div",{class:"acts"},mk("p",{text:"Hyväksy – "+(del?"toimitus":"valmis")+" noin:"}),
       o.want==="heti"?etaPick(o,del)

@@ -3,7 +3,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>if(location.protocol==="http:"&&/malakairavintola\.fi$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta name="build" content="1798817864"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
+<script>if(location.protocol==="http:"&&/malakairavintola\.fi$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta name="build" content="1798818448"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Malakai Tilaukset">
 <title>Malakai Tilaukset</title>
 <link rel="icon" href="media/logo-malakai.svg"><link rel="apple-touch-icon" href="media/email/logo.png">
@@ -30,6 +30,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hd{background:var(--bar);border-bottom:1px solid var(--line)}
 main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .empty{min-height:100%;display:grid;place-items:center;text-align:center;padding:30px}
+@font-face{font-family:"MK Playfair";src:url(media/playfair-500.woff2) format("woff2");font-weight:500;font-display:swap}
+.empty>div::before{content:"Malakai";display:block;font:500 clamp(3.6rem,17vw,6.5rem)/1 "MK Playfair",Georgia,serif;color:#111}
+.empty>div>h2::before{content:"RAVINTOLA";display:block;font:500 clamp(.95rem,3.4vw,1.35rem)/1 Inter,system-ui;letter-spacing:.55em;padding-left:.55em;color:var(--mut);margin:10px 0 44px}
+.empty.red>div::before,.empty.red>div>h2::before{color:#fff}
 .empty h2{font:800 clamp(1.4rem,3.6vw,2rem)/1.2 Inter,system-ui;margin:0 0 10px}
 .empty p{font-size:clamp(1.05rem,2.4vw,1.4rem);margin:0 auto;max-width:26ch;color:var(--mut)}
 .empty.red{background:var(--r);color:#fff}.empty.red p{color:#fff;opacity:.92}.empty.red h2{font-weight:900;font-size:clamp(1.8rem,5vw,3rem)}
@@ -124,6 +128,44 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .bfr .big{font-size:3rem;font-weight:900;color:var(--ink)}
 .bfb{display:flex;gap:10px;margin-top:18px}.bfb .btn{flex:1;min-height:62px;font-size:1.15rem}
 .bfl{margin-top:16px;font-size:.95rem}.bfl div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+/* tiivis tilauskortti */
+.list{padding:10px;gap:10px}.oc{border-radius:14px}
+.oh{padding:9px 12px;gap:8px;flex-wrap:wrap;cursor:pointer}.oh b{font-size:1.2rem;padding:1px 8px}.tag{padding:4px 8px}.tag.n{background:#1B1B1B;color:#fff}
+.oh .tm{font-size:.95rem;line-height:1.2}.oh .tm small{font-size:.78rem}
+.tgl{display:grid;place-items:center;width:26px}.tgl svg{width:22px;height:22px}.oc.open .tgl{transform:rotate(180deg)}
+.ob{padding:8px 12px}.cu{font-size:1rem}.ad{margin-top:2px;font-size:.92rem;line-height:1.35}.ad a{color:var(--b);font-weight:700;text-decoration:none;white-space:nowrap}
+.its{margin-top:6px}.its li{display:flex;gap:8px;align-items:baseline;padding:5px 0;font-size:1.02rem}
+.its li .q{min-width:28px}.its li .in{flex:1;min-width:0}.its li .pr2{color:var(--mut);white-space:nowrap;font-size:.95rem}
+.its .ops{display:inline-flex;margin:0 0 0 8px;gap:4px;vertical-align:middle}.its .op{font-size:.85rem;padding:2px 7px}
+.brief{display:block;width:100%;text-align:left;margin-top:6px;padding:7px 9px;background:#F4F4F4;border-radius:8px;font-weight:700;font-size:.95rem;line-height:1.35}
+.nt{margin-top:6px;padding:6px 9px;font-size:1rem!important}
+.sums{margin-top:6px;font-size:.95rem}.sr{display:flex;justify-content:space-between;gap:10px;color:#444;line-height:1.5}.sr b{white-space:nowrap}.sr.dc{color:#136B3E}
+.tot{margin-top:6px;padding-top:6px;border-top:2px solid var(--ink);align-items:center;gap:10px;justify-content:flex-start;font-size:1.25rem}
+.tot span.l,.tot span.v{color:var(--ink);font-size:1.25rem;font-weight:900}.tot .p{margin-left:auto;text-align:right}
+.acts{padding:0 12px 10px}.acts p{margin:2px 0 6px}.acts .btn{padding:11px 10px;font-size:1.05rem}.acts .btn.x{margin-top:6px;padding:7px;font-size:.95rem}
+.acts:has(>.btn.g+.btn.x){display:flex;gap:8px}.acts>.btn.g+.btn.x{width:auto;flex:none;margin:0;padding:8px 12px}
+.ep{padding:6px;border-radius:12px}.es{width:60px;height:46px;font-size:1.15rem}.ec .ev{font-size:1.5rem}.ec small{font-size:.85rem}.eq{margin:6px 0}.eq button{padding:7px 0}
+.cd{margin:0 12px 8px;padding:6px 10px;border-radius:10px}.cd-v{font-size:1.6rem}.cd-l{font-size:.92rem}.cd-b{height:5px;margin-top:4px}
+/* koko tilausmäärän mukaan */
+.list.d2 .oh{padding:6px 12px}.list.d2 .ob{padding:5px 12px}.list.d2 .its{margin-top:3px}.list.d2 .its li{padding:2px 0;font-size:.95rem}.list.d2 .its .op{font-size:.78rem;padding:1px 6px}
+.list.d2 .sums{font-size:.82rem;margin-top:3px}.list.d2 .sr{line-height:1.35}.list.d2 .tot{margin-top:3px;padding-top:3px}.list.d2 .cd{margin-bottom:5px;padding:2px 10px}.list.d2 .cd-v{font-size:1.15rem}.list.d2 .cd-b{display:none}.list.d2 .acts{padding-bottom:7px}.list.d2 .acts .btn{padding-top:7px;padding-bottom:7px}
+.list.d3,.list.d4{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;padding:8px;align-items:stretch}
+.oc.shut{display:flex;flex-direction:column}.oc.shut .oh{padding:6px 8px;gap:5px}.oc.shut .oh b{font-size:1.05rem}.oc.shut .tag{font-size:.72rem;padding:3px 6px}.oc.shut .tag svg,.oc.shut .tgl{display:none}
+.oc.shut .oh .tm{width:100%;margin:0;text-align:left;font-size:.85rem}.oc.shut .oh .tm small{display:inline;margin-left:6px}
+.oc.shut .ob{padding:5px 8px;flex:1}.oc.shut .cu{font-size:.88rem;gap:2px}.oc.shut .ad,.oc.shut .sums,.oc.shut .its .pr2{display:none}
+.oc.shut.valmis .ad{display:block;font-size:.8rem}
+.oc.shut .its{margin-top:3px}.oc.shut .its li{padding:2px 0;font-size:.92rem;gap:5px}.oc.shut .its li .q{min-width:22px}.oc.shut .its .ops{display:flex;margin:1px 0 0}.oc.shut .its .op{font-size:.72rem;padding:1px 5px}
+.oc.shut .tot{margin-top:3px;padding-top:3px;flex-wrap:wrap;gap:0 8px}.oc.shut .tot span.l,.oc.shut .tot span.v{font-size:1rem}.oc.shut .tot .p{font-size:.7rem;margin:0}
+.oc.shut .cd{margin:0 8px 5px;padding:2px 8px}.oc.shut .cd-v{font-size:1.05rem}.oc.shut .cd-l{font-size:.8rem}.oc.shut .cd-b{display:none}
+.oc.shut .acts{padding:0 8px 8px;display:flex;flex-direction:column;gap:4px}.oc.shut .acts .btn{width:100%;margin:0;padding:8px 6px;font-size:.92rem}.oc.shut .acts .btn.x{padding:4px;font-size:.8rem}
+.list.d4 .oc.shut .cu a,.list.d4 .oc.shut .tot .p{display:none}.list.d4 .oc.shut .its li{font-size:.84rem;padding:1px 0}.list.d4 .oc.shut.valmis .ad{display:none}
+.list.d3 .oc.open,.list.d4 .oc.open{grid-column:1/-1}
+/* muut sivut samaan tiiviiseen tyyliin */
+.top{padding-top:8px;padding-bottom:8px}.ib{width:44px;height:44px}.sb,.cnt{height:44px}.top h1{font-size:1.5rem}.seg{margin-bottom:8px}.seg button{padding:8px;font-size:1rem}
+.tabs button{padding:8px 4px 10px;gap:3px;font-size:.9rem}.tabs button svg{width:26px;height:26px}
+.sum{padding:9px 14px}.sum b{font-size:1.3rem}.sum small{font-size:.9rem}.fl{padding:8px 12px}.fl button{padding:7px 14px;font-size:.95rem}
+.pl h4{padding:10px 12px 4px;font-size:1.1rem}.po{padding:6px 12px}.po .no{font-size:1.05rem;padding:1px 8px}.po .nm{display:inline-block;font-size:1rem;margin:0 0 0 8px}.po .tm2{display:inline;font-size:.88rem;margin-right:8px}.po .tag{margin-top:3px}.po .pp{font-size:1.05rem}
+.pt{padding:7px 12px}.sec{padding:10px 12px}.sec h3{font-size:1.1rem;margin:4px 0 6px}.pr{padding:7px 2px}.pr span{font-size:.98rem}
 </style></head><body>
 <div id="app">
 <div class="snd" id="snd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><b id="sndT">Napauta näyttöä – äänet käyttöön</b><button class="sb2" id="sndOn">Ota äänet käyttöön</button><button class="sx" id="sndX" aria-label="Sulje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -146,7 +188,7 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 <hr><button class="mi" data-v="asetukset"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7 7 0 0 0-1.7-1L15 3.3h-4L10.6 6a7 7 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7 7 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Asetukset</button>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<script src="config.js?v=1798817864"></script><script src="data.js?v=1798817864"></script>
+<script src="config.js?v=1798818448"></script><script src="data.js?v=1798818448"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="tabletti.js?v=1798817864"></script>
+<script src="tabletti.js?v=1798818448"></script>
 </body></html>
