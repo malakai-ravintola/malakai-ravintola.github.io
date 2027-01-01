@@ -722,14 +722,14 @@ async function reviewAskMail(o: any, test = false) {
   const go = `${REVIEW_GO}?o=${o.no || 0}`;
   const star = (n: number) => `<a href="${go}&s=${n}" style="text-decoration:none;color:#E3A51C;font-size:34px;line-height:1;padding:0 3px">★</a>`;
   await mail(o.email, (test ? "[TESTI] " : "") + `${fn}, maistuiko ${what}?`,
-    `Hei ${fn}!\n\nKiitos, että tilasit Malakaista. Toivottavasti ruoka maistui.\n\nOlemme pieni paikallinen ravintola, ja jokainen Google-arvio auttaa meitä todella paljon. Se vie alle minuutin:\n👉 ${go}\n\nJos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.\n\nKiitos!\nFateh ja Hardi\nMalakai Ravintola\n\n(Tilaus #${o.no}. Et halua näitä viestejä? Vastaa sanalla "ei kiitos".)`, undefined,
-    E.shell({ pre: "Jokainen arvio auttaa pientä paikallista ravintolaa. Vie alle minuutin.", tag: "Kiitos tilauksesta", title: `Maistuiko, ${E.esc(fn)}?`,
-      body: E.p("Kiitos, että tilasit Malakaista. Olemme pieni paikallinen ravintola, ja jokainen Google-arvio auttaa meitä todella paljon.") +
+    `Hei ${fn}!\n\nKiitos, että tilasit Malakaista. Toivottavasti ruoka maistui.\n\nJätäthän meille arvion Googleen? Se vie alle minuutin:\n👉 ${go}\n\nJos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.\n\nKiitos!\nMalakai Ravintola\n\n(Tilaus #${o.no}. Et halua näitä viestejä? Vastaa sanalla "ei kiitos".)`, undefined,
+    E.shell({ pre: "Jätäthän meille arvion Googleen? Vie alle minuutin.", tag: "Kiitos tilauksesta", title: `Maistuiko, ${E.esc(fn)}?`,
+      body: E.p("Kiitos, että tilasit Malakaista. Jätäthän meille arvion Googleen?") +
         `<div style="text-align:center;padding:8px 0 4px">${[1, 2, 3, 4, 5].map(star).join("")}</div>` +
         `<div style="text-align:center;margin:6px 0 4px">` + E.btn(go, "Anna arvio Googlessa") + `</div>` +
         `<p style="text-align:center;margin:6px 0 0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Vie alle minuutin.</p>` +
         `<p style="margin:20px 0 0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.</p>` +
-        `<p style="margin:16px 0 0;font:15px/1.5 Georgia,serif;color:#2B2118">Kiitos!<br><i>Fateh ja Hardi</i></p>`,
+        `<p style="margin:16px 0 0;font:15px/1.5 Georgia,serif;color:#2B2118">Kiitos!<br>Malakai Ravintola</p>`,
       foot: `<p style="margin:0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Tilaus #${o.no}. Et halua näitä viestejä? Vastaa sanalla "ei kiitos".</p>` }));
 }
 async function sendReviewAsks() {
