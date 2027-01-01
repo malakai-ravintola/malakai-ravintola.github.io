@@ -669,3 +669,9 @@
 .home .bz-t{padding:9px 14px;font-size:.9rem;gap:6px}
 .home .bz-t[aria-expanded=true]{background:#E3A51C!important;border-color:#E3A51C!important;color:#0E0B09!important}.home .bz-t[aria-expanded=true] svg{color:#0E0B09}.home .bz-t svg{color:#E3A51C}
 @media(max-width:360px){.home .bz-t{font-size:.84rem;padding:8px 12px}}
+
+/* Meistä: isännän kuva */
+.h-story{overflow:hidden}
+.h-host{margin:34px 0 calc(-1*clamp(64px,9vw,112px));max-width:420px}
+.h-host img{display:block;width:100%;height:auto}
+@media(max-width:860px){.h-host{margin:26px auto calc(-1*clamp(64px,9vw,112px));max-width:340px}}
