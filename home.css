@@ -670,14 +670,11 @@
 .home .bz-t[aria-expanded=true]{background:#E3A51C!important;border-color:#E3A51C!important;color:#0E0B09!important}.home .bz-t[aria-expanded=true] svg{color:#0E0B09}.home .bz-t svg{color:#E3A51C}
 @media(max-width:360px){.home .bz-t{font-size:.84rem;padding:8px 12px}}
 
-/* Meistä: isännän kuva */
-.h-story{overflow:hidden}
-.h-host{margin:34px 0 calc(-1*clamp(64px,9vw,112px));max-width:420px}
-.h-host img{display:block;width:100%;height:auto}
-@media(max-width:860px){.h-host{margin:26px auto calc(-1*clamp(64px,9vw,112px));max-width:340px}}
-.h-host{position:relative}
-.h-host-n{position:absolute;left:0;right:0;bottom:clamp(18px,3vw,30px);display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 10px rgba(0,0,0,.9)}
-.h-host-n b{font:500 clamp(1.7rem,3.2vw,2.2rem)/1.05 "Playfair Display",Georgia,serif;color:#fff;letter-spacing:.01em}
-.h-host-n b::after{content:"";display:block;width:28px;height:1px;background:#d6a640;margin:9px auto 7px}
-.h-host-n span{font:500 .82rem/1.3 Inter,sans-serif;color:#d6a640;letter-spacing:.08em}
-@media(max-width:860px){.h-host{margin-bottom:-48px}.h-host-n{bottom:16px}.h-host-n span{font-size:.78rem}}
+/* Meistä: tiimi */
+.h-team{display:flex;gap:clamp(16px,3vw,32px);margin-top:32px}
+.h-mate{margin:0;flex:0 1 200px;display:flex;flex-direction:column;align-items:center}
+.h-mate img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;object-position:bottom;border-bottom:1px solid rgba(214,166,64,.35)}
+.h-mate figcaption{display:flex;flex-direction:column;align-items:center;margin-top:12px}
+.h-mate b{font:500 1.35rem/1.05 "Playfair Display",Georgia,serif;color:#fff;letter-spacing:.01em}
+.h-mate span{font:500 .76rem/1.3 Inter,sans-serif;color:#d6a640;letter-spacing:.06em;margin-top:5px}
+@media(max-width:860px){.h-team{justify-content:center;margin-top:26px}.h-mate{flex-basis:150px}.h-mate b{font-size:1.2rem}.h-mate span{font-size:.7rem}}

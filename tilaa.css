@@ -401,9 +401,3 @@
 @keyframes odNewS{0%{background-position:100% 0}60%,100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.od-it .od-new{animation:none;background-position:50% 0}}
 
-/* Kategorioiden tyhjään ruutuun isännän kuva */
-.od-host{position:relative;min-height:100%;pointer-events:none}
-.od-host img{position:absolute;right:0;left:0;margin:0 auto;bottom:38px;height:calc(100% - 28px);width:auto;max-width:100%;object-fit:contain;object-position:bottom}
-.od-host-n{position:absolute;left:0;right:0;bottom:-6px;margin:0;display:flex;flex-direction:column;align-items:center;line-height:1.1;text-shadow:0 1px 6px rgba(0,0,0,.9)}
-.od-host-n b{font:500 clamp(1.05rem,3.8vw,1.3rem)/1.05 "Playfair Display",Georgia,serif;color:#fff;letter-spacing:.01em}
-.od-host-n span{font:500 .68rem/1.3 Inter,sans-serif;color:#d6a640;letter-spacing:.06em;margin-top:3px;text-align:center}
