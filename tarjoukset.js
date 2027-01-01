@@ -20,6 +20,5 @@ L.push({t:"Ensimmäinen nettitilaus",art:'<div class="tf-art"><b>−20%</b><smal
 L.push({t:"Bonuskupongit",art:'<div class="tf-art y"><b>−12 €</b><small>300 PISTEELLÄ</small></div>',tag:"Oma tili",p:"1 € = 1 p",d:"Vain nettitilauksista ja -tilauksiin. 50 p = −1 € … 300 p = −12 €.",dt:"Kierros alkaa alusta 300 p jälkeen · kupongit voimassa 60 pv",href:"kupongit.html"});
 L.push({t:"Lahjakortti",art:'<div class="tf-art"><b>20–500 €</b><small>LAHJAKORTTI</small></div>',tag:"Lahjaksi",p:"Heti sähköpostiin",d:"Osta lahjakortti netistä – lähetämme sen suoraan lahjan saajalle.",dt:"Voimassa 12 kk",href:"lahjakortti.html"});
 const wk=Object.keys(DN).filter(k=>(S.daily||{})[k]&&S.daily[k].name);
-$("#tfMain").innerHTML=`<p class="tf-n">${L.length} tarjousta</p><div class="tf-g">${L.map(card).join("")}</div>`+
-  (wk.length?`<section class="tf-wk"><h2>Päivän pizzat tällä viikolla · ${eur(S.dailyPrice)}</h2><ul>${wk.map(k=>`<li class="${k===dk?"on":""}"><b>${DN[k]}</b><span>${esc(S.daily[k].name)}</span></li>`).join("")}</ul></section>`:"");
+$("#tfMain").innerHTML=`<p class="tf-n">${L.length} tarjousta</p><div class="tf-g">${L.map(card).join("")}</div>`;
 })();
