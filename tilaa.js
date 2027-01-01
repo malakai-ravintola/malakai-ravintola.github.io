@@ -89,7 +89,7 @@ const CNAME={"Pizza":"Pizzat","Kebab":"Kebabit","Kana":"Kana-annokset","Wings":"
 const pic=(f,alt,cls,full)=>{if(!f)return`<span class="od-ph ${cls||""}" aria-hidden="true"><img src="media/logo-malakai.svg" alt=""></span>`;
   if(f.includes("/"))return`<img src="${esc(f)}" alt="${esc(alt)}" loading="lazy" class="pho ${cls||""}">`;
   const cut=!f.includes(".");return`<img src="${T}${cut?(full?"m/":"s/"):""}${cut?f+".webp":f}?v=20" alt="${esc(alt)}" loading="lazy" decoding="async" class="${cut?"cut":"pho"} ${cls||""}">`};
-function hostTile(){const g=$("#odTiles");if(!g)return;let e=g.querySelector(".od-host");const n=g.querySelectorAll(".od-tile").length,c=getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length||3,r=(c-n%c)%c;if(!r){if(e)e.remove();return}if(!e){e=document.createElement("div");e.className="od-host";e.innerHTML='<img src="media/malakai-isanta2.webp?v=1" alt="" loading="lazy"><p class="od-host-n"><b>Hardi</b><span>Asiakaspalvelu ja markkinointi</span></p>';g.append(e)}}
+function hostTile(){const g=$("#odTiles");if(!g)return;let e=g.querySelector(".od-host");const n=g.querySelectorAll(".od-tile").length,c=getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length||3,r=(c-n%c)%c;if(!r){if(e)e.remove();return}if(!e){e=document.createElement("div");e.className="od-host";e.innerHTML='<img src="media/malakai-isanta2.webp?v=1" alt="" loading="lazy"><p class="od-host-n"><b>Hardi</b><span>Kokki, yli 5 vuotta</span></p>';g.append(e)}}
 addEventListener("resize",()=>hostTile());
 function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h="",ch="",th="";
   if(dp&&dp.name&&S.dailyPrice){
