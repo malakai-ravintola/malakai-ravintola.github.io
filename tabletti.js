@@ -44,14 +44,12 @@ const ACK=new Set();
 function newScreen(){const L=NEW().filter(o=>!ACK.has(o.id));let e=$("#newscr");
   if(!L.length){if(e)e.remove();return}
   const key=L.map(o=>o.id).join();if(e&&e.dataset.k===key)return;if(e)e.remove();
-  const o=L[0],one=L.length===1,cnt=x=>(x.items||[]).reduce((s,i)=>s+(+i.q||0),0),tt=n=>n+(n===1?" tuote":" tuotetta"),kind=x=>x.kind==="kuljetus"?"Kotiinkuljetus":"Nouto";
-  const row=(a,b)=>mk("span",{class:"nrow"},mk("span",{text:a}),b?mk("span",{text:b}):null);
+  const o=L[0],one=L.length===1,c=(o.items||[]).reduce((s,i)=>s+(+i.q||0),0);
   e=mk("button",{id:"newscr",onclick:()=>{NEW().forEach(x=>ACK.add(x.id));e.remove();tab="uudet";view="aktiiviset";unlock();render()}},
-    mk("span",{class:"box"},
-      mk("header",null,mk("b",{text:one?"Uusi tilaus #"+o.no:L.length+" uutta tilausta"}),one?mk("span",{text:kind(o)+" · "+tt(cnt(o))}):null),
-      mk("span",{class:"rows"},one?(o.items||[]).map(i=>row(i.q+"× "+i.n+(i.opt?" ("+i.opt+")":""))):L.map(x=>row("#"+x.no+" · "+kind(x)+" · "+tt(cnt(x)),eur(x.total)))),
-      one?mk("span",{class:"ntot"},mk("span",{text:"Yhteensä"}),mk("span",{text:eur(o.total)})):null,
-      mk("em",{text:"Avaa tilaus"})));
+    mk("b",{text:one?"Uusi tilaus":"Uusia tilauksia"}),mk("strong",{text:one?"#"+o.no:String(L.length)}),
+    mk("span",{text:one?(o.kind==="kuljetus"?"Kotiinkuljetus":"Nouto")+" · "+c+(c===1?" tuote":" tuotetta"):L.map(x=>"#"+x.no).join("  ")}),
+    one?mk("span",{class:"sum",text:eur(o.total)}):null,
+    mk("em",{text:one?"Avaa tilaus":"Avaa tilaukset"}));
   e.dataset.k=key;document.body.append(e)}
 const RUN=()=>(ORD||[]).filter(o=>o.status==="hyvaksytty").sort((a,b)=>(a.eta||"").localeCompare(b.eta||""));
 const READY=k=>(ORD||[]).filter(o=>o.status==="valmis"&&(k==="toim"?o.kind==="kuljetus":o.kind!=="kuljetus"));
