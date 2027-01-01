@@ -19,6 +19,9 @@ function draw(o){const del=o.kind==="kuljetus",st=STEP[o.status],done=o.status==
 async function load(){const r=await call({action:"track",t});
   if(!r.ok){if(!last)app.innerHTML=`<h1 class="tr-h">Tilausta ei löytynyt</h1><p class="tr-sub">${esc(r.j.error||"")}</p><p class="tr-mut">Tarkista linkki sähköpostista tai soita <a href="tel:+358453537000">045 353 7000</a>.</p>`;return}
   const k=JSON.stringify(r.j);if(k!==last){last=k;draw(r.j)}}
+if(new URLSearchParams(location.search).get("demo")){const seq=["uusi","hyvaksytty","valmis","luovutettu"];let i=0;
+  const show=()=>{draw({no:123,kind:"nouto",status:seq[i],eta:i?"18:30":null,total:32.8,items:[{q:1,n:"Malakai Special"},{q:1,n:"Kebab ranskalaisilla"},{q:2,n:"Juoma 0,33 l"}]});
+    app.insertAdjacentHTML("afterbegin",'<p class="tr-demo">Esimerkki – tila vaihtuu 4 sekunnin välein</p>');i=(i+1)%seq.length};show();setInterval(show,4000);return}
 if(!/^[0-9a-f-]{36}$/.test(t)){app.innerHTML=`<h1 class="tr-h">Tilausta ei löytynyt</h1><p class="tr-mut">Avaa linkki tilausvahvistuksen sähköpostista.</p>`;return}
 load();timer=setInterval(()=>{if(!document.hidden)load()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&timer)load()});

@@ -21,3 +21,4 @@
 .tr-mut{margin:16px 0 0;color:#a89f92;font-size:.92rem}
 .tr-mut a{color:#d6a640}
 .tr-page h1.tr-h{font:500 clamp(2rem,7vw,2.8rem)/1.08 "Playfair Display",Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;color:#fff}
+.tr-demo{margin:0 0 14px;font-size:.8rem;color:#8d857a;border:1px dashed #3a342c;border-radius:10px;padding:6px 10px;display:inline-block}
