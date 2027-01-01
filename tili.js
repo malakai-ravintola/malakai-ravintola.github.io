@@ -313,14 +313,10 @@ async function bufSub(){const body=mk("div",{class:"bf-page"},mk("p",{class:"ac-
   // Osto
   const rp=x=>Math.round(x*(1-(P.reward||.3))*100)/100;
   const opt=(t,d,pr,old,kind,v,hl)=>{const b=mk("button",{type:"button",class:"bf-buy"+(hl?" hl":""),onclick:()=>bufBuy(kind,v,b)},mk("span",null,mk("b",{text:t}),mk("small",{text:d})),mk("em",null,old?mk("s",{text:eur(old)}):null,eur(pr)));return b};
-  body.append(mk("h3",{class:"bf-h",text:"Osta buffet netistä"}),
-    opt("Buffetlippu arki",`Ma–pe buffetaikana · voimassa ${P.days||30} pv`,av>0?rp(P.arki):P.arki,av>0?P.arki:0,"lippu","arki",av>0),
-    opt("Buffetlippu viikonloppu",`Käy kaikkina päivinä · voimassa ${P.days||30} pv`,av>0?rp(P.vkl):P.vkl,av>0?P.vkl:0,"lippu","vkl",false),
-    mk("h3",{class:"bf-h",text:"Lounaspassit"}),
-    opt(`Lounaspassi ${P.n5} buffetia`,`Arkisin ma–pe · voimassa ${P.m5} kk · säästä ${eur(P.arki*P.n5-P.p5)}`,P.p5,P.arki*P.n5,"passi","5",false),
-    opt(`Lounaspassi ${P.n10} buffetia`,`Arkisin ma–pe · voimassa ${P.m10} kk · säästä ${eur(P.arki*P.n10-P.p10)}`,P.p10,P.arki*P.n10,"passi","10",true),
-    mk("a",{class:"bf-multi",href:"passi.html?osto=tili"},mk("b",{text:"Osta useita kerralla →"}),mk("small",{text:"Valitse monta passia ja lippua yhdellä maksulla – esim. koko porukalle"})),
-    mk("p",{class:"bf-sm",text:"Saat bonuspisteet heti ostosta (1 € = 1 p). Maksu Stripellä. Lippu ja passi tulevat tähän Oma tiliin ja sähköpostiisi."}));
+  body.append(...[mk("h3",{class:"bf-h",text:"Osta buffet netistä"}),
+    av>0?opt("Buffetlippu arki – palkinto",`Ma–pe buffetaikana · voimassa ${P.days||30} pv · −30 %`,rp(P.arki),P.arki,"lippu","arki",true):null,
+    mk("a",{class:"bf-multi",href:"passi.html?osto=tili"},mk("b",{text:"Osta lippuja ja lounaspasseja →"}),mk("small",{text:`Buffetlippu ${eur(P.arki)} · lounaspassi ${P.n5} buffetia ${eur(P.p5)} · ${P.n10} buffetia ${eur(P.p10)}`})),
+    mk("p",{class:"bf-sm",text:"Saat bonuspisteet heti ostosta (1 € = 1 p). Maksu Stripellä. Lippu ja passi tulevat tähän Oma tiliin ja sähköpostiisi."})].filter(Boolean));
 }
 // Paluu maksusta
 (()=>{try{const u=new URLSearchParams(location.search),id=u.get("buf"),m=u.get("maksu");if(!id)return;history.replaceState(null,"",location.pathname+"#buffet");
