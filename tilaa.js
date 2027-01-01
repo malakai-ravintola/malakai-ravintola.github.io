@@ -392,7 +392,7 @@ $("#odForm").onsubmit=async e=>{e.preventDefault();const f=e.target,send=$("#odS
       return f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))}
     if(x.j&&x.j.total){await checkFirst();alert("Hinta päivittyi: "+eur(x.j.total)+". Tarkista summa ja lähetä uudelleen.")}else alert(x.message);draw()}};
 
-function trackBtn(t){const b=$("#odTrack");if(!b||!/^[0-9a-f-]{36}$/.test(t||""))return;b.href="tilaus.html?t="+t;b.hidden=false}
+function trackBtn(t){const b=$("#odTrack");if(!/^[0-9a-f-]{36}$/.test(t||""))return;const u="tilaus.html?t="+t+"&uusi=1";if(b){b.href=u;b.hidden=false}setTimeout(()=>location.replace(u),300)}
 async function payReturn(){const q=new URLSearchParams(location.search),t=q.get("t"),m=q.get("maksu");if(!t||!m)return;
   history.replaceState(null,"",location.pathname);const P=ls.get("mk_paying")||{};
   if(m==="peruttu"){try{await call({action:"pay_cancel",t})}catch(e){}try{localStorage.removeItem("mk_paying")}catch(e){}

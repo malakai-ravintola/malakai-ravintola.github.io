@@ -26,7 +26,7 @@ function draw(){const o=O;if(!o)return;CD=null;const del=o.kind==="kuljetus",don
     head=del&&o.status==="valmis"?"Ruoka on matkalla":"Tilaustasi valmistetaan";sub=at?(del?"Perillä noin klo ":"Valmis noin klo ")+at:""}
   else if(o.status==="valmis"){big="Valmis";small="";frac=1;head="Valmis noudettavaksi";sub="Tervetuloa noutamaan: Tampereentie 414, Lempäälä"}
   else if(done){big="Kiitos";small="";frac=1;head=del?"Toimitettu":"Noudettu";sub="Hyvää ruokahalua!"}
-  app.innerHTML=`<p class="tr-k">Tilaus #${esc(o.no)} · ${del?"Kotiinkuljetus":"Nouto"}</p>
+  app.innerHTML=`${Q.get("uusi")&&!done&&!off?`<p class="tr-thx">Kiitos tilauksesta! Vahvistus on lähetetty sähköpostiisi.</p>`:""}<p class="tr-k">Tilaus #${esc(o.no)} · ${del?"Kotiinkuljetus":"Nouto"}</p>
   ${off?"":ring(frac,big,small)}
   <h1 class="tr-h">${head}</h1>${sub?`<p class="tr-sub">${sub}</p>`:""}
   <div class="tr-box"><p class="tr-bh">Tilauksesi</p><ul class="tr-items">${(o.items||[]).map(i=>`<li><span class="tr-th">${i.img?`<img src="media/tilaa/s/${esc(i.img)}.webp" alt="" loading="lazy">`:"<i>M</i>"}</span><span class="tr-nm"><b>${esc(i.n)}</b>${i.opt?`<small>${esc(String(i.opt).slice(0,80))}</small>`:""}</span><span class="tr-qt">${esc(i.q)} kpl</span></li>`).join("")}</ul><p class="tr-tot"><span>Yhteensä</span><b>${eur(o.total)}</b></p></div>
