@@ -1248,7 +1248,7 @@ Deno.serve(async (req) => {
       if (!/^[0-9a-f-]{36}$/.test(id)) return j({ error: "Virheellinen tilaus" }, 400);
       const { data: o } = await db.from("orders").select("no,created_at,kind,want,items,total,status,eta,reason,handled_at,done_at").eq("id", id).maybeSingle();
       if (!o || o.status === "maksu") return j({ error: "Tilausta ei löytynyt" }, 404);
-      return j({ no: o.no, created_at: o.created_at, kind: o.kind, want: o.want, status: o.status, eta: o.eta, reason: o.status === "peruttu" ? o.reason : null, total: +o.total, items: (o.items || []).map((i: any) => ({ q: i.q, n: i.n })) });
+      return j({ no: o.no, created_at: o.created_at, handled_at: o.handled_at, done_at: o.done_at, kind: o.kind, want: o.want, status: o.status, eta: o.eta, reason: o.status === "peruttu" ? o.reason : null, total: +o.total, items: (o.items || []).map((i: any) => ({ q: i.q, n: i.n })) });
     }
     if (b.action === "reviews") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
