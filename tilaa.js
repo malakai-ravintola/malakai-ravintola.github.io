@@ -89,6 +89,8 @@ const CNAME={"Pizza":"Pizzat","Kebab":"Kebabit","Kana":"Kana-annokset","Wings":"
 const pic=(f,alt,cls,full)=>{if(!f)return`<span class="od-ph ${cls||""}" aria-hidden="true"><img src="media/logo-malakai.svg" alt=""></span>`;
   if(f.includes("/"))return`<img src="${esc(f)}" alt="${esc(alt)}" loading="lazy" class="pho ${cls||""}">`;
   const cut=!f.includes(".");return`<img src="${T}${cut?(full?"m/":"s/"):""}${cut?f+".webp":f}?v=20" alt="${esc(alt)}" loading="lazy" decoding="async" class="${cut?"cut":"pho"} ${cls||""}">`};
+function hostTile(){const g=$("#odTiles");if(!g)return;let e=g.querySelector(".od-host");const n=g.querySelectorAll(".od-tile").length,c=getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length||3,r=(c-n%c)%c;if(!r){if(e)e.remove();return}if(!e){e=document.createElement("div");e.className="od-host";e.setAttribute("aria-hidden","true");e.innerHTML='<img src="media/malakai-isanta2.webp?v=1" alt="" loading="lazy">';g.append(e)}}
+addEventListener("resize",()=>hostTile());
 function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h="",ch="",th="";
   if(dp&&dp.name&&S.dailyPrice){
     th+=`<a class="od-tile" href="#paivan-pizza">${pic(IMG[dp.name]||dp.img,dp.name)}<b>Päivän pizza</b></a>`;
@@ -110,7 +112,7 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
       const dn=grp?it[5]:it[0];
       h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx">${NEWS.has(it[0])?`<span class="od-new">Uutuus</span>`:""}<b>${esc(om?"Oma pizza":it[0])}</b><span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds&&c!=="Kebab"?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
     h+="</section>"});
-  m.innerHTML=h;cats.innerHTML=ch;tiles.innerHTML=th;
+  m.innerHTML=h;cats.innerHTML=ch;tiles.innerHTML=th;hostTile();
   const go=e=>{const r=e.target.closest(".od-it");if(!r)return;const b=r.querySelector(".od-plus");if(b&&b.disabled)return;open(r.dataset.c,r.dataset.n)};
   m.addEventListener("click",go);m.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("od-it")){e.preventDefault();go(e)}});
   tiles.addEventListener("click",e=>{const t=e.target.closest("[data-open]");if(t){e.preventDefault();open("Pizza",t.dataset.open)}});

@@ -400,3 +400,7 @@
 .od-it .od-new{position:relative;display:inline-block;width:auto;margin:0 0 8px;padding:5px 11px 4px;border-radius:4px;overflow:hidden;color:#140f08;font:800 .66rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;background:linear-gradient(110deg,#b8862b 0%,#e9c766 45%,#fff3c4 50%,#e9c766 55%,#b8862b 100%);background-size:250% 100%;animation:odNewS 3.2s ease-in-out infinite}
 @keyframes odNewS{0%{background-position:100% 0}60%,100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.od-it .od-new{animation:none;background-position:50% 0}}
+
+/* Kategorioiden tyhjään ruutuun isännän kuva */
+.od-host{position:relative;min-height:100%;pointer-events:none}
+.od-host img{position:absolute;right:0;left:0;margin:0 auto;bottom:-4px;height:calc(100% + 10px);width:auto;max-width:100%;object-fit:contain;object-position:bottom}
