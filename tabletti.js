@@ -48,7 +48,7 @@ function newScreen(){const L=NEW().filter(o=>!ACK.has(o.id));let e=$("#newscr");
   e=mk("button",{id:"newscr",onclick:()=>{NEW().forEach(x=>ACK.add(x.id));e.remove();tab="uudet";view="aktiiviset";unlock();render()}},
     mk("b",{text:one?"Uusi tilaus":"Uusia tilauksia"}),mk("strong",{text:one?"#"+o.no:String(L.length)}),
     mk("span",{text:one?(o.kind==="kuljetus"?"Kotiinkuljetus":"Nouto")+" · "+c+(c===1?" tuote":" tuotetta"):L.map(x=>"#"+x.no).join("  ")}),
-    one?mk("span",{class:"sum",text:eur(o.total)}):null,
+    one?mk("span",{class:"nsum",text:eur(o.total)}):null,
     mk("em",{text:one?"Avaa tilaus":"Avaa tilaukset"}));
   e.dataset.k=key;document.body.append(e)}
 const RUN=()=>(ORD||[]).filter(o=>o.status==="hyvaksytty").sort((a,b)=>(a.eta||"").localeCompare(b.eta||""));
