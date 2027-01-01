@@ -183,11 +183,9 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 #newscr em{font-style:normal;margin-top:40px;width:100%;max-width:440px;background:#FFFFFF;color:#123C8C;border-radius:16px;padding:24px;font-size:1.6rem;font-weight:800;animation:grow 1.4s ease-in-out infinite}
 @keyframes grow{50%{transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){#newscr em{animation:none}}
-/* maskotti: näkyy vain kun listassa ei ole tilauksia */
-.empty>div::before{font-size:clamp(2.6rem,11vw,4.2rem)}.empty>div>h2::before{margin:8px 0 22px}
-.empty>div::after{content:"";display:block;width:min(88vw,460px,44vh);aspect-ratio:1;flex:none;margin:auto auto 0;background:url(media/maskotti.webp) center bottom/contain no-repeat}
-.empty:has(>div){padding-bottom:0;place-items:stretch center}
-.empty>div{display:flex;flex-direction:column;align-items:center;padding-top:2vh}
+/* maskotti: pienenä oikeassa alakulmassa, vain kun listassa ei ole tilauksia */
+.empty:has(>div){position:relative;padding-bottom:calc(min(40vw,240px,28vh) + 12px)}
+.empty>div::after{content:"";position:absolute;right:6px;bottom:0;width:min(40vw,240px,28vh);aspect-ratio:1;background:url(media/maskotti.webp) center bottom/contain no-repeat;pointer-events:none}
 </style></head><body>
 <div id="app">
 <div class="snd" id="snd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><b id="sndT">Napauta näyttöä – äänet käyttöön</b><button class="sb2" id="sndOn">Ota äänet käyttöön</button><button class="sx" id="sndX" aria-label="Sulje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
