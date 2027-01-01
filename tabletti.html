@@ -186,9 +186,9 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 /* maskotti: pienenä oikeassa alakulmassa pizzan kanssa, vain kun listassa ei ole tilauksia */
 .empty:has(>div){--m:min(40vw,240px,28vh);position:relative;overflow:hidden;padding-bottom:calc(var(--m) + 12px)}
 .empty>div::after{content:"";position:absolute;right:6px;bottom:0;width:var(--m);height:var(--m);background:url(media/maskotti.webp) center bottom/contain no-repeat;pointer-events:none;transform-origin:50% 100%;animation:mk-breathe 2.4s ease-in-out infinite}
-.empty:has(>div)::after{content:"";position:absolute;--d:calc(var(--m)*.36);width:var(--d);height:var(--d);right:calc(6px + var(--m)*.91 - var(--d)/2);bottom:calc(var(--m)*.6 - var(--d)/2);background:url(media/maskotti-pizza.webp) center/contain no-repeat;pointer-events:none;animation:mk-pizza 2.4s cubic-bezier(.4,0,.6,1) infinite}
+.empty:has(>div)::after{content:"";position:absolute;--d:calc(var(--m)*.46);width:var(--d);height:var(--d);right:calc(6px + var(--m)*.91 - var(--d)/2);bottom:calc(var(--m)*.6 - var(--d)/2);background:url(media/maskotti-pizza.webp) center/contain no-repeat;pointer-events:none;animation:mk-pizza 2.4s cubic-bezier(.4,0,.6,1) infinite}
 @keyframes mk-breathe{0%,100%{transform:none}50%{transform:scaleY(1.025) rotate(-.8deg)}}
-@keyframes mk-pizza{0%{transform:translateY(0) scaleY(.5) rotate(0)}50%{transform:translateY(-75%) scaleY(.62) rotate(360deg)}100%{transform:translateY(0) scaleY(.5) rotate(720deg)}}
+@keyframes mk-pizza{0%{transform:translateY(0) scaleY(.76) rotate(0)}50%{transform:translateY(-55%) scaleY(.86) rotate(360deg)}100%{transform:translateY(0) scaleY(.76) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.empty>div::after,.empty:has(>div)::after{animation:none}}
 </style></head><body>
 <div id="app">
