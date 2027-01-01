@@ -152,13 +152,13 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .list.d3,.list.d4{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;padding:8px;align-items:stretch}
 .oc.shut{display:flex;flex-direction:column}.oc.shut .oh{padding:6px 8px;gap:5px}.oc.shut .oh b{font-size:1.05rem}.oc.shut .tag{font-size:.72rem;padding:3px 6px}.oc.shut .tag svg,.oc.shut .tgl{display:none}
 .oc.shut .oh .tm{width:100%;margin:0;text-align:left;font-size:.85rem}.oc.shut .oh .tm small{display:inline;margin-left:6px}
-.oc.shut .ob{padding:5px 8px;flex:1}.oc.shut .cu{font-size:.88rem;gap:2px}.oc.shut .ad,.oc.shut .sums,.oc.shut .its .pr2{display:none}
+.oc.shut .ob{padding:5px 8px;flex:1}.oc.shut .cu{font-size:.88rem;gap:2px}.oc.shut .its .pr2{display:none}.oc.shut .ad{font-size:.82rem}.oc.shut .sums{font-size:.82rem}
 .oc.shut.valmis .ad{display:block;font-size:.8rem}
 .oc.shut .its{margin-top:3px}.oc.shut .its li{padding:2px 0;font-size:.92rem;gap:5px}.oc.shut .its li .q{min-width:22px}.oc.shut .its .ops{display:flex;margin:1px 0 0}.oc.shut .its .op{font-size:.72rem;padding:1px 5px}
 .oc.shut .tot{margin-top:3px;padding-top:3px;flex-wrap:wrap;gap:0 8px}.oc.shut .tot span.l,.oc.shut .tot span.v{font-size:1rem}.oc.shut .tot .p{font-size:.7rem;margin:0}
 .oc.shut .cd{margin:0 8px 5px;padding:2px 8px}.oc.shut .cd-v{font-size:1.05rem}.oc.shut .cd-l{font-size:.8rem}.oc.shut .cd-b{display:none}
 .oc.shut .acts{padding:0 8px 8px;display:flex;flex-direction:column;gap:4px}.oc.shut .acts .btn{width:100%;margin:0;padding:8px 6px;font-size:.92rem}.oc.shut .acts .btn.x{padding:4px;font-size:.8rem}
-.list.d4 .oc.shut .cu a,.list.d4 .oc.shut .tot .p{display:none}.list.d4 .oc.shut .its li{font-size:.84rem;padding:1px 0}.list.d4 .oc.shut.valmis .ad{display:none}
+.list.d4 .oc.shut .its li{font-size:.84rem;padding:1px 0}
 .list.d3 .oc.open,.list.d4 .oc.open{grid-column:1/-1}
 /* muut sivut samaan tiiviiseen tyyliin */
 .top{padding-top:8px;padding-bottom:8px}.ib{width:44px;height:44px}.sb,.cnt{height:44px}.top h1{font-size:1.5rem}.seg{margin-bottom:8px}.seg button{padding:8px;font-size:1rem}
@@ -166,26 +166,26 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .sum{padding:9px 14px}.sum b{font-size:1.3rem}.sum small{font-size:.9rem}.fl{padding:8px 12px}.fl button{padding:7px 14px;font-size:.95rem}
 .pl h4{padding:10px 12px 4px;font-size:1.1rem}.po{padding:6px 12px}.po .no{font-size:1.05rem;padding:1px 8px}.po .nm{display:inline-block;font-size:1rem;margin:0 0 0 8px}.po .tm2{display:inline;font-size:.88rem;margin-right:8px}.po .tag{margin-top:3px}.po .pp{font-size:1.05rem}
 .pt{padding:7px 12px}.sec{padding:10px 12px}.sec h3{font-size:1.1rem;margin:4px 0 6px}.pr{padding:7px 2px}.pr span{font-size:.98rem}
-/* musta-kulta teema */
-:root{--b:#E3A51C;--bl:#EBD9AE;--bg:#F5F0E6;--line:#E8E0D0}
-.top,.tabs{background:#121010;border-color:#2E271D}
-.top{color:#fff}#ttl{font-family:"MK Playfair",Georgia,serif;font-weight:500;color:#F3E7CC}
-.top .ib,.top .cnt,.top .sb{background:#1D1915;border-color:#3B3124;color:#F3E7CC}
+/* selkeä vihreä teema */
+:root{--b:#0A7455;--bl:#A9D3C5;--bg:#E9EDEC;--line:#D3DAD8;--ink:#0E1513;--mut:#47524F}
+.top{background:#0F2B26;color:#fff;border-color:#0F2B26}#ttl{color:#fff}
+.top .ib,.top .cnt,.top .sb{background:#fff;border-color:#fff;color:#0F2B26}
+.tabs{background:#fff;border-top:2px solid var(--line)}.tabs button{color:#47524F}.tabs button.on{color:var(--b);box-shadow:inset 0 5px 0 var(--b);background:#E7F3EF}
 #sub .seg{margin-top:8px}
-.tabs button{color:#9C9284}.tabs button.on{color:var(--b)}
-.btn.g,.btn.y,.apply{background:linear-gradient(180deg,#F0BA3C,#D9970F);color:#17120A}
-.cu a,.ad a{color:#8F6200}
-#newscr{position:fixed;inset:0;z-index:1000;width:100%;border:0;background:radial-gradient(ellipse at 50% 30%,#3A2814 0%,#15100B 48%,#0A0908 100%);color:#F3E7CC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;font-family:Inter,system-ui;cursor:pointer}
-#newscr::before{content:"";position:absolute;inset:18px;border:1px solid rgba(227,165,28,.55);outline:1px solid rgba(227,165,28,.25);outline-offset:-8px;border-radius:22px}
-#newscr i{display:grid;place-items:center;width:150px;height:150px;border-radius:50%;border:2px solid var(--b);color:var(--b);margin-bottom:14px;animation:ring 1.6s ease-out infinite}
-#newscr i svg{width:74px;height:74px}
-#newscr small{font-size:.95rem;font-weight:700;letter-spacing:.42em;text-transform:uppercase;color:var(--b)}
-#newscr b{font:500 clamp(2.8rem,12vw,5rem)/1.05 "MK Playfair",Georgia,serif}
-#newscr strong{font-size:clamp(2.2rem,9vw,4rem);font-weight:900;color:#fff}
-#newscr span{font-size:clamp(1.15rem,4.2vw,1.7rem);color:#CFC3AC}
-#newscr em{font-style:normal;margin-top:34px;background:linear-gradient(180deg,#F0BA3C,#D9970F);color:#17120A;border-radius:999px;padding:20px 64px;font-size:1.4rem;font-weight:800}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgba(227,165,28,.55)}100%{box-shadow:0 0 0 38px rgba(227,165,28,0)}}
-@media(prefers-reduced-motion:reduce){#newscr i{animation:none}}
+.oc{border:2px solid #C6CFCC}.oc.uusi{border-color:var(--b)}
+.btn.g,.btn.y,.apply{background:var(--b);color:#fff}
+.cu a,.ad a{color:#06553E}
+#newscr{position:fixed;inset:0;z-index:1000;width:100%;border:0;background:#0F2B26;display:flex;align-items:center;justify-content:center;padding:22px;font-family:Inter,system-ui;color:#0E1513;cursor:pointer}
+#newscr .box{width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;text-align:left}
+#newscr header{display:block;background:var(--b);color:#fff;padding:22px 26px;animation:blink 1.4s ease-in-out infinite}
+#newscr header b{display:block;font-size:clamp(1.8rem,7vw,2.6rem);font-weight:900}
+#newscr header span{display:block;font-size:1.2rem;font-weight:600;margin-top:4px}
+#newscr .rows{display:block;overflow-y:auto;padding:8px 26px;flex:1;min-height:0}
+#newscr .nrow{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:1.25rem;font-weight:600}
+#newscr .ntot{display:flex;justify-content:space-between;padding:16px 26px;border-top:3px solid #0E1513;font-size:1.8rem;font-weight:900}
+#newscr em{display:block;font-style:normal;text-align:center;margin:0 18px 18px;background:#0E1513;color:#fff;border-radius:14px;padding:22px;font-size:1.5rem;font-weight:800}
+@keyframes blink{50%{background:#0E9A71}}
+@media(prefers-reduced-motion:reduce){#newscr header{animation:none}}
 </style></head><body>
 <div id="app">
 <div class="snd" id="snd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><b id="sndT">Napauta näyttöä – äänet käyttöön</b><button class="sb2" id="sndOn">Ota äänet käyttöön</button><button class="sx" id="sndX" aria-label="Sulje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>

@@ -44,12 +44,14 @@ const ACK=new Set();
 function newScreen(){const L=NEW().filter(o=>!ACK.has(o.id));let e=$("#newscr");
   if(!L.length){if(e)e.remove();return}
   const key=L.map(o=>o.id).join();if(e&&e.dataset.k===key)return;if(e)e.remove();
-  const o=L[L.length-1],c=(o.items||[]).reduce((s,i)=>s+(+i.q||0),0);
-  const bell=mk("i");bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+  const o=L[0],one=L.length===1,cnt=x=>(x.items||[]).reduce((s,i)=>s+(+i.q||0),0),tt=n=>n+(n===1?" tuote":" tuotetta"),kind=x=>x.kind==="kuljetus"?"Kotiinkuljetus":"Nouto";
+  const row=(a,b)=>mk("span",{class:"nrow"},mk("span",{text:a}),b?mk("span",{text:b}):null);
   e=mk("button",{id:"newscr",onclick:()=>{NEW().forEach(x=>ACK.add(x.id));e.remove();tab="uudet";view="aktiiviset";unlock();render()}},
-    bell,mk("small",{text:"Malakai Ravintola"}),mk("b",{text:L.length>1?L.length+" uutta tilausta":"Uusi tilaus"}),mk("strong",{text:L.map(x=>"#"+x.no).join("  ")}),
-    L.length>1?null:mk("span",{text:(o.kind==="kuljetus"?"Kotiinkuljetus":"Nouto")+" · "+c+(c===1?" tuote":" tuotetta")+" · "+eur(o.total)}),
-    mk("em",{text:"Avaa tilaus"}));
+    mk("span",{class:"box"},
+      mk("header",null,mk("b",{text:one?"Uusi tilaus #"+o.no:L.length+" uutta tilausta"}),one?mk("span",{text:kind(o)+" · "+tt(cnt(o))}):null),
+      mk("span",{class:"rows"},one?(o.items||[]).map(i=>row(i.q+"× "+i.n+(i.opt?" ("+i.opt+")":""))):L.map(x=>row("#"+x.no+" · "+kind(x)+" · "+tt(cnt(x)),eur(x.total)))),
+      one?mk("span",{class:"ntot"},mk("span",{text:"Yhteensä"}),mk("span",{text:eur(o.total)})):null,
+      mk("em",{text:"Avaa tilaus"})));
   e.dataset.k=key;document.body.append(e)}
 const RUN=()=>(ORD||[]).filter(o=>o.status==="hyvaksytty").sort((a,b)=>(a.eta||"").localeCompare(b.eta||""));
 const READY=k=>(ORD||[]).filter(o=>o.status==="valmis"&&(k==="toim"?o.kind==="kuljetus":o.kind!=="kuljetus"));
@@ -235,7 +237,7 @@ function card(o,ro,def){const del=o.kind==="kuljetus",pre=preOf(o.want),open=ro|
       mk("ul",{class:"its"},(o.items||[]).map(i=>mk("li",null,mk("b",{class:"q",text:i.q+"×"}),mk("div",{class:"in"},mk("b",{text:i.n}),i.opt?mk("span",{class:"ops"},String(i.opt).split(" · ").filter(Boolean).map(t=>mk("span",{class:"op "+opCls(t),text:t}))):null,i.m?mk("em",{text:"✍ Toive: "+i.m}):null),i.unit!=null?mk("span",{class:"pr2",text:eur(i.unit*i.q)}):null))),
       o.note?mk("div",{class:"nt",text:"Lisätiedot: "+o.note}):null,
       o.rating?mk("div",{class:"nt",style:"background:#F4F4F4;color:#333"},"Asiakkaan arvio: ",mk("b",{class:"s"+o.rating,text:"★".repeat(o.rating)}),o.rating_note?mk("div",{text:"“"+o.rating_note+"”"}):null):null,
-      open?sums(o,del):null,
+      sums(o,del),
       mk("div",{class:"tot"},mk("span",{class:"l",text:"Yhteensä"}),mk("span",{class:"v",text:eur(o.total)}),mk("span",{class:"p",text:payTxt(o,del)}))));
   if(ro){}
   else if(o.status==="uusi"&&!open)c.append(mk("div",{class:"acts"},btn("Avaa ja hyväksy",async()=>toggle(),"g wide")));
