@@ -408,3 +408,35 @@
 .od-lp i{font-style:normal;font-size:1.6rem;color:#d6a640;line-height:1}
 
 .od-done .od-track{margin:0 8px 8px 0}
+
+/* Ostoskori – siisti teema */
+.od-cart-in{background:#0b0a09!important;border-color:#24201b!important}
+.od-ch{border-bottom:1px solid #24201b!important}
+.od-ch h2{font:500 1.7rem/1.1 "Playfair Display",Georgia,serif!important}
+.od-ch small{color:#8d857a!important;font-weight:500!important}
+.od-cart .od-x{width:36px;height:36px;border-radius:50%;border:1px solid #3a342c!important;background:none!important;color:#e9dcc3;font-size:1.1rem;box-shadow:none!important}
+.od-line{border-bottom:1px solid #1d1a16!important}
+.od-li{background:#15120f!important;border:1px solid #24201b;border-radius:12px!important}
+.od-li img{filter:none!important}
+.od-lt b{font-weight:600}
+.od-line>em{font:400 1.05rem Anton,Impact,sans-serif!important;letter-spacing:.3px;color:#fff}
+.od-line .od-q{background:none!important;border:1px solid #3a342c!important}
+.od-line .od-q button:hover{background:#1d1a16!important}
+.od-sh{margin:26px 0 8px;font:600 .7rem Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#d6a640}
+.od-cart .od-kind{gap:0!important;margin:0 0 6px!important;border:1px solid #3a342c;border-radius:12px;padding:3px;background:#0f0d0b}
+.od-cart .od-kind.solo{border-color:#3a342c}
+.od-cart .od-kind span{border:0!important;border-radius:9px!important;padding:10px!important;font-weight:600!important;color:#bdb3a4}
+.od-cart .od-kind input:checked+span{background:#d6a640!important;color:#140f08!important}
+.od-cart .od-pay{margin-top:0!important}
+#odForm input:not([type=radio]):not([type=checkbox]),#odForm select,#odForm textarea{background:#121010!important;border:1px solid #2a2621!important;border-radius:10px!important;color:#fff!important;padding:12px 13px!important;font-size:1rem}
+#odForm input:focus,#odForm select:focus,#odForm textarea:focus{outline:none;border-color:#d6a640!important;box-shadow:0 0 0 3px rgba(214,166,64,.15)!important}
+#odForm label{color:#a89f92!important;font-size:.8rem!important}
+.od-soon{border-style:solid!important;background:#120f0b!important;border-color:#3a342c!important}
+.od-stamps{background:#100d0a!important;border:1px solid rgba(214,166,64,.35)!important;box-shadow:none!important}
+.od-bn-g{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.od-gc{background:#0f0d0b!important;border-color:#24201b!important}
+.od-sum{background:#0f0d0b!important;border:1px solid #24201b!important;border-radius:14px!important;padding:14px 16px!important}
+.od-sum .tot{font:400 1.45rem Anton,Impact,sans-serif!important;color:#fff!important;letter-spacing:.3px;padding-top:8px!important;margin-top:4px;border-top:1px solid #24201b}
+.od-sum .tot span:first-child,.od-sum .tot>*:first-child{font:600 1rem Inter,sans-serif;color:#e9dcc3;align-self:center}
+.od-cart .od-send{border-radius:14px!important;padding:16px!important;font-size:1.02rem!important}
+.od-first{background:#100d0a!important;border:1px solid rgba(214,166,64,.35)!important}
