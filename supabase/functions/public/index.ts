@@ -747,6 +747,48 @@ async function sendReviewAsks() {
   }
   return n;
 }
+// Viikon myyntiraportti omistajalle (maanantaisin edellinen ma–su)
+async function weeklyReport(test = false) {
+  const off = (d: Date) => { const m = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Helsinki", timeZoneName: "shortOffset" }).format(d).match(/GMT([+-]\d+)/); return m ? +m[1] : 2; };
+  const hd = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" }).format(d);
+  const now = new Date(), wd = (new Date(hd(now) + "T12:00:00Z").getUTCDay() + 6) % 7;
+  const mon = new Date(new Date(hd(now) + "T00:00:00Z").getTime() - wd * 864e5);
+  const at = (d: Date) => new Date(d.getTime() - off(d) * 3600e3);
+  const end = at(mon), start = at(new Date(mon.getTime() - 7 * 864e5)), pstart = at(new Date(mon.getTime() - 14 * 864e5));
+  const iso = (d: Date) => d.toISOString(), fd = (d: Date) => new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric" }).format(d);
+  const ord = async (a: Date, b: Date) => (await db.from("orders").select("status,total,kind,pay,items,email").gte("created_at", iso(a)).lt("created_at", iso(b)).neq("status", "maksu")).data ?? [];
+  const [cur, prev] = await Promise.all([ord(start, end), ord(pstart, start)]);
+  const ok = (l: any[]) => l.filter((o) => o.status === "luovutettu"), sum = (l: any[]) => Math.round(l.reduce((a, o) => a + (+o.total || 0), 0) * 100) / 100;
+  const c = ok(cur), p = ok(prev), rev = sum(c), prevRev = sum(p), cnt = c.length;
+  const diff = prevRev ? Math.round((rev - prevRev) / prevRev * 100) : null;
+  const top = new Map<string, number>(); for (const o of c) for (const i of o.items || []) top.set(i.n, (top.get(i.n) || 0) + (+i.q || 1));
+  const top5 = [...top.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const del = c.filter((o) => o.kind === "kuljetus").length, net = c.filter((o) => o.pay === "netti").length, canc = cur.filter((o) => o.status === "peruttu").length;
+  const [bi, gc, nc, ra, cl, pv, rs] = await Promise.all([
+    db.from("buffet_items").select("price").not("paid_at", "is", null).gte("paid_at", iso(start)).lt("paid_at", iso(end)),
+    db.from("gift_cards").select("price,amount").not("paid_at", "is", null).gte("paid_at", iso(start)).lt("paid_at", iso(end)),
+    db.from("customers").select("id", { count: "exact", head: true }).gte("first_order", iso(start)).lt("first_order", iso(end)),
+    db.from("customers").select("id", { count: "exact", head: true }).gte("review_asked_at", iso(start)).lt("review_asked_at", iso(end)),
+    db.from("site_clicks").select("id", { count: "exact", head: true }).eq("kind", "arvio").gte("created_at", iso(start)).lt("created_at", iso(end)),
+    db.from("page_views").select("visitor").gte("created_at", iso(start)).lt("created_at", iso(end)).limit(20000),
+    db.from("reservations").select("id", { count: "exact", head: true }).gte("created_at", iso(start)).lt("created_at", iso(end)),
+  ]);
+  const bSum = Math.round((bi.data ?? []).reduce((a: number, x: any) => a + (+x.price || 0), 0) * 100) / 100, gSum = Math.round((gc.data ?? []).reduce((a: number, x: any) => a + (+(x.price ?? x.amount) || 0), 0) * 100) / 100;
+  const vis = new Set((pv.data ?? []).map((x: any) => x.visitor)).size;
+  const range = `${fd(start)}–${fd(new Date(end.getTime() - 1))}`;
+  const rows: [string, string][] = [["Tilauksia (luovutettu)", String(cnt)], ["Myynti", eur(rev) + (diff == null ? "" : ` (${diff >= 0 ? "+" : ""}${diff} % ed. viikosta)`)], ["Keskiostos", cnt ? eur(rev / cnt) : "–"],
+    ["Nouto / kuljetus", `${cnt - del} / ${del}`], ["Maksettu netissä", `${net} / ${cnt}`], ["Perutut tilaukset", String(canc)],
+    ["Lounaspassit ja buffetliput", `${(bi.data ?? []).length} kpl · ${eur(bSum)}`], ["Lahjakortit", `${(gc.data ?? []).length} kpl · ${eur(gSum)}`],
+    ["Uusia asiakkaita", String(nc.count ?? 0)], ["Pöytävaraukset netistä", String(rs.count ?? 0)], ["Kävijöitä sivulla", String(vis)],
+    ["Google-arviopyyntöjä lähetetty", String(ra.count ?? 0)], ["Arviolinkkiä klikattu", String(cl.count ?? 0)]];
+  const topHtml = top5.length ? `<div style="font:bold 15px Arial,Helvetica,sans-serif;color:#2B2118;margin:20px 0 8px">Suosituimmat tuotteet</div>` + E.infoBox(top5.map(([n, q]) => [n, q + " kpl"] as [string, string])) : "";
+  const txt = `Malakai – viikko ${range}\n\n` + rows.map(([a, b]) => `${a}: ${b}`).join("\n") + (top5.length ? `\n\nSuosituimmat:\n` + top5.map(([n, q]) => `${q} × ${n}`).join("\n") : "") + `\n\nKauppiasportaali: ${SITE}/kauppias.html`;
+  await mail(OWNER_EMAIL, (test ? "[TESTI] " : "") + `Viikkoraportti ${range}: ${eur(rev)}, ${cnt} tilausta`, txt, undefined,
+    E.shell({ pre: `${cnt} tilausta, myynti ${eur(rev)}`, tag: "Viikkoraportti", title: `Viikko ${range}`,
+      body: E.big(eur(rev), `${cnt} nettitilausta` + (diff == null ? "" : ` · ${diff >= 0 ? "+" : ""}${diff} % edelliseen viikkoon`)) + E.infoBox(rows) + topHtml,
+      foot: E.btn(`${SITE}/kauppias.html`, "Avaa kauppiasportaali") }));
+  return { range, cnt, rev };
+}
 async function sendReviews() {
   const since = new Date(Date.now() - 30 * 60e3).toISOString(), old = new Date(Date.now() - 24 * 3600e3).toISOString();
   const { data } = await db.from("orders").select("id,no,name,email,kind").eq("status", "luovutettu").is("review_sent_at", null).lte("done_at", since).gte("done_at", old).limit(20);
@@ -1237,6 +1279,11 @@ Deno.serve(async (req) => {
       await reviewMail({ no: 1234, name: "Zahra", email: OWNER_EMAIL, kind: "nouto" }, new Date(Date.now() + KIITOS.days * 864e5), true);
       return j({ ok: true, to: OWNER_EMAIL });
     }
+    if (b.action === "weekly_report" || b.action === "weekly_report_test") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      return j(await weeklyReport(b.action === "weekly_report_test"));
+    }
     if (b.action === "review_asks" || b.action === "review_ask_test") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
       if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
@@ -1248,7 +1295,7 @@ Deno.serve(async (req) => {
       if (!/^[0-9a-f-]{36}$/.test(id)) return j({ error: "Virheellinen tilaus" }, 400);
       const { data: o } = await db.from("orders").select("no,created_at,kind,want,items,total,status,eta,reason,handled_at,done_at").eq("id", id).maybeSingle();
       if (!o || o.status === "maksu") return j({ error: "Tilausta ei löytynyt" }, 404);
-      return j({ no: o.no, created_at: o.created_at, handled_at: o.handled_at, done_at: o.done_at, kind: o.kind, want: o.want, status: o.status, eta: o.eta, reason: o.status === "peruttu" ? o.reason : null, total: +o.total, items: (o.items || []).map((i: any) => { const u = E.imgFor(i.n, i.c, i.opt), k = u.includes("/m-") ? u.split("/m-").pop()!.replace(/\.jpg$/, "") : ""; return { q: i.q, n: i.n, opt: i.opt || "", img: k }; }) });
+      return j({ no: o.no, created_at: o.created_at, handled_at: o.handled_at, done_at: o.done_at, kind: o.kind, want: o.want, status: o.status, eta: o.eta, reason: o.status === "peruttu" ? o.reason : null, total: +o.total, items: (o.items || []).map((i: any) => { const u = E.imgFor(i.n, i.c, i.opt), k = u.includes("/m-") ? u.split("/m-").pop()!.replace(/\.jpg$/, "") : ""; return { c: i.c, q: i.q, n: i.n, opt: i.opt || "", m: i.m || "", img: k }; }) });
     }
     if (b.action === "reviews") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();

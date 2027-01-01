@@ -255,6 +255,11 @@ function kpCart(i){const parts=String(i.opt||"").split(" · "),x={c:i.c,n:i.n,q:
   KP={code:k0.c,eur:+r.eur,min:+r.min,exp:r.exp};
   if(q&&qs.get("uusi")&&r.items&&r.items.length&&!ls.get("mk_kpadd_"+k0.c)){const it=r.items.filter(i=>i.c!=="Päivän pizza").map(kpCart);if(it.length){cart=cart.concat(it);save();ls.set("mk_kpadd_"+k0.c,1)}}
   history.replaceState(null,"",location.pathname+location.hash);kpBanner();draw()}catch(e){}})();
+// ---------- Tilaa sama uudelleen (?uudelleen=TILAUKSEN_ID) – ei vaadi kirjautumista
+(async()=>{try{const qs=new URLSearchParams(location.search),id=qs.get("uudelleen");if(!id||!/^[0-9a-f-]{36}$/.test(id))return;
+  history.replaceState(null,"",location.pathname+location.hash);const r=await call({action:"track",t:id});
+  const it=(r.items||[]).filter(i=>i.c&&i.c!=="Päivän pizza"&&i.c!=="Paketti"&&i.c!=="Tarjous").map(kpCart);if(!it.length)return;
+  cart=cart.concat(it);save();draw();const c=$("#odCart");if(c)c.classList.add("open")}catch(e){}})();
 function kpBanner(){const old=document.getElementById("odKpB");if(old)old.remove();if(!KP)return;const d=document.createElement("div");d.id="odKpB";d.className="od-refb od-kpb";
   const dt=KP.exp?new Date(KP.exp).toLocaleDateString("fi-FI"):"";
   d.innerHTML=`<b>Kiitoskuponki −${eur(KP.eur)} käytössä</b><span>Alennus vähennetään automaattisesti${KP.min?" (tilaus väh. "+eur(KP.min)+")":""}${dt?" · voimassa "+dt+" asti":""}.</span>`;

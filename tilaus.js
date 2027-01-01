@@ -31,6 +31,7 @@ function draw(){const o=O;if(!o)return;CD=null;const del=o.kind==="kuljetus",don
   <h1 class="tr-h">${head}</h1>${sub?`<p class="tr-sub">${sub}</p>`:""}
   <div class="tr-box"><p class="tr-bh">Tilauksesi</p><ul class="tr-items">${(o.items||[]).map(i=>`<li><span class="tr-th">${i.img?`<img src="media/tilaa/s/${esc(i.img)}.webp" alt="" loading="lazy">`:"<i>M</i>"}</span><span class="tr-nm"><b>${esc(i.n)}</b>${i.opt?`<small>${esc(String(i.opt).slice(0,80))}</small>`:""}</span><span class="tr-qt">${esc(i.q)} kpl</span></li>`).join("")}</ul><p class="tr-tot"><span>Yhteensä</span><b>${eur(o.total)}</b></p></div>
   ${!del&&!off&&!done?`<p class="tr-mut">Nouto: Tampereentie 414, Lempäälä · <a href="https://www.google.com/maps/dir/?api=1&destination=Malakai+Ravintola+Tampereentie+414+Lemp%C3%A4%C3%A4l%C3%A4" target="_blank" rel="noopener">Reitti</a></p>`:""}
+  ${done&&!Q.get("demo")?`<a class="tr-again" href="tilaa.html?uudelleen=${esc(t)}">Tilaa sama uudelleen</a>`:""}
   <p class="tr-mut">Kysyttävää? Soita <a href="tel:+358453537000">045 353 7000</a></p>`;
   if(done||off){clearInterval(timer);clearInterval(tick);timer=tick=null}}
 async function load(){const r=await call({action:"track",t});
