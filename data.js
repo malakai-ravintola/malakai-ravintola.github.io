@@ -560,25 +560,6 @@ window.SITE=/*BEGIN*/{
  "packs": [
   {
    "on": true,
-   "name": "Perhepizza-tarjous",
-   "from": "2027-01-01",
-   "until": "2027-01-01",
-   "price": 17.9,
-   "pizzas": 1,
-   "family": true,
-   "coupons": [
-    "kiitos",
-    "kaveri"
-   ],
-   "drinks": 0,
-   "dips": 0,
-   "norm": 24,
-   "text": "Mikä tahansa perhepizza listalta. Vain tänään 1.1.",
-   "image": "mammamia-v2",
-   "pickup": true
-  },
-  {
-   "on": true,
    "name": "Kaveripaketti",
    "price": 29.9,
    "pizzas": 2,
