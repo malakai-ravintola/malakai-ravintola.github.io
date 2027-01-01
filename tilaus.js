@@ -8,15 +8,21 @@ function etaDate(o){if(!o.eta)return null;const m=String(o.want||"").match(/^(\d
   const d=m?new Date(+m[1],+m[2]-1,+m[3],h,mi):new Date();if(!m){d.setHours(h,mi,0,0);const base=new Date(o.handled_at||o.created_at||Date.now());if(d-base<-6*3600e3)d.setDate(d.getDate()+1)}return d}
 function ring(frac,big,small){const off=L*(1-Math.max(0,Math.min(1,frac)));
   return `<svg class="tr-ring" viewBox="0 0 150 150" role="img" aria-label="${esc(big+" "+small)}"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#2a2621" stroke-width="6"/><circle class="tr-arc" cx="75" cy="75" r="${R}" fill="none" stroke="#d6a640" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 75 75)"/><text x="75" y="${small?82:88}" text-anchor="middle" class="tr-big">${esc(big)}</text>${small?`<text x="75" y="104" text-anchor="middle" class="tr-small">${esc(small)}</text>`:""}</svg>`}
-let O=null,timer=null,tick=null,last="";
-function draw(){const o=O;if(!o)return;const del=o.kind==="kuljetus",done=o.status==="luovutettu",off=o.status==="peruttu",now=Date.now(),E=etaDate(o);
+let O=null,timer=null,tick=null,last="",CD=null;
+const mmss=x=>{const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60,p=n=>String(n).padStart(2,"0");return h?h+":"+p(m)+":"+p(s):p(m)+":"+p(s)};
+function sec1(){if(!CD)return;const now=Date.now(),x=Math.floor((CD.E-now)/1000);if(x<=0){draw();return}
+  const b=app.querySelector(".tr-big"),a=app.querySelector(".tr-arc");if(b)b.textContent=mmss(x);
+  if(a){const f=CD.E>CD.st?Math.max(0,Math.min(1,(now-CD.st)/(CD.E-CD.st))):.5;a.setAttribute("stroke-dashoffset",(L*(1-f)).toFixed(1))}}
+setInterval(()=>{if(!document.hidden)sec1()},1000);
+function draw(){const o=O;if(!o)return;CD=null;const del=o.kind==="kuljetus",done=o.status==="luovutettu",off=o.status==="peruttu",now=Date.now(),E=etaDate(o);
   const at=E?String(o.eta).replace(":","."):"";let big="",small="",frac=0,head="",sub="";
   if(off){head="Tilaus on peruttu";sub=o.reason?esc(o.reason):"Jos maksoit netissä, rahat palautetaan."}
   else if(o.status==="uusi"){big="–";small="odottaa";frac=0;head="Odottaa hyväksyntää";sub="Saat valmistumisajan heti, kun ravintola on hyväksynyt tilauksen."}
   else if(o.status==="hyvaksytty"||(del&&o.status==="valmis")){const st=new Date(o.handled_at||o.created_at).getTime(),left=E?Math.ceil((E-now)/60000):null;
     frac=E&&E>st?(now-st)/(E-st):.5;
-    if(left!=null&&left>0){big=String(left);small=left===1?"minuutti":"minuuttia"}else{big="Pian";small="";frac=1}
-    if(left!=null&&left>90){big=at;small=E.toDateString()!==new Date().toDateString()?E.toLocaleDateString("fi-FI",{weekday:"short",day:"numeric",month:"numeric"}):"valmis";frac=0}
+    const sec=E?Math.floor((E-now)/1000):null;
+    if(sec!=null&&sec>0){big=mmss(sec);small="jäljellä";CD={E,st}}else{big="Pian";small="";frac=1;CD=null}
+    if(left!=null&&left>90){CD=null;big=at;small=E.toDateString()!==new Date().toDateString()?E.toLocaleDateString("fi-FI",{weekday:"short",day:"numeric",month:"numeric"}):"valmis";frac=0}
     head=del&&o.status==="valmis"?"Ruoka on matkalla":"Tilaustasi valmistetaan";sub=at?(del?"Perillä noin klo ":"Valmis noin klo ")+at:""}
   else if(o.status==="valmis"){big="Valmis";small="";frac=1;head="Valmis noudettavaksi";sub="Tervetuloa noutamaan: Tampereentie 414, Lempäälä"}
   else if(done){big="Kiitos";small="";frac=1;head=del?"Toimitettu":"Noudettu";sub="Hyvää ruokahalua!"}
@@ -32,8 +38,8 @@ async function load(){const r=await call({action:"track",t});
   const k=JSON.stringify(r.j);if(k!==last){last=k;O=r.j;draw()}}
 if(Q.get("demo")){const now=new Date(),eta=new Date(now.getTime()+23*60000),hm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   O={no:123,kind:"nouto",status:"hyvaksytty",eta:hm(eta),handled_at:new Date(now.getTime()-12*60000).toISOString(),total:32.8,items:[{q:1,n:"Malakai Special"},{q:1,n:"Kebab ranskalaisilla"},{q:2,n:"Juoma 0,33 l"}]};
-  draw();app.insertAdjacentHTML("afterbegin",'<p class="tr-demo">Esimerkki</p>');setInterval(()=>{draw();app.insertAdjacentHTML("afterbegin",'<p class="tr-demo">Esimerkki</p>')},20000);return}
+  draw();app.insertAdjacentHTML("afterbegin",'<p class="tr-demo">Esimerkki</p>');return}
 if(!/^[0-9a-f-]{36}$/.test(t)){app.innerHTML=`<h1 class="tr-h">Tilausta ei löytynyt</h1><p class="tr-mut">Avaa linkki tilausvahvistuksen sähköpostista.</p>`;return}
-load();timer=setInterval(()=>{if(!document.hidden)load()},15000);tick=setInterval(()=>{if(!document.hidden)draw()},20000);
+load();timer=setInterval(()=>{if(!document.hidden)load()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&timer)load()});
 })();

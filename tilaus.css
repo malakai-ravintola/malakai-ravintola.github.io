@@ -17,7 +17,7 @@
 .tr-wrap{text-align:center}
 .tr-ring{display:block;width:190px;height:190px;margin:18px auto 14px}
 .tr-arc{transition:stroke-dashoffset .8s ease}
-.tr-big{font:400 44px Anton,Impact,sans-serif;fill:#fff}
+.tr-big{font:400 40px Anton,Impact,sans-serif;fill:#fff;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 .tr-small{font:500 12px Inter,sans-serif;fill:#8d857a}
 .tr-box{text-align:left;margin-top:26px}
 @media(prefers-reduced-motion:reduce){.tr-arc{transition:none}}
