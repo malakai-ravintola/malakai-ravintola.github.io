@@ -183,9 +183,13 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 #newscr em{font-style:normal;margin-top:40px;width:100%;max-width:440px;background:#FFFFFF;color:#123C8C;border-radius:16px;padding:24px;font-size:1.6rem;font-weight:800;animation:grow 1.4s ease-in-out infinite}
 @keyframes grow{50%{transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){#newscr em{animation:none}}
-/* maskotti: pienenä oikeassa alakulmassa, vain kun listassa ei ole tilauksia */
-.empty:has(>div){position:relative;padding-bottom:calc(min(40vw,240px,28vh) + 12px)}
-.empty>div::after{content:"";position:absolute;right:6px;bottom:0;width:min(40vw,240px,28vh);aspect-ratio:1;background:url(media/maskotti.webp) center bottom/contain no-repeat;pointer-events:none}
+/* maskotti: pienenä oikeassa alakulmassa pizzan kanssa, vain kun listassa ei ole tilauksia */
+.empty:has(>div){--m:min(40vw,240px,28vh);position:relative;overflow:hidden;padding-bottom:calc(var(--m) + 12px)}
+.empty>div::after{content:"";position:absolute;right:6px;bottom:0;width:var(--m);height:var(--m);background:url(media/maskotti.webp) center bottom/contain no-repeat;pointer-events:none;transform-origin:50% 100%;animation:mk-breathe 2.4s ease-in-out infinite}
+.empty:has(>div)::after{content:"";position:absolute;--d:calc(var(--m)*.36);width:var(--d);height:var(--d);right:calc(6px + var(--m)*.91 - var(--d)/2);bottom:calc(var(--m)*.6 - var(--d)/2);background:url(media/pizza.svg) center/contain no-repeat;pointer-events:none;animation:mk-pizza 2.4s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes mk-breathe{0%,100%{transform:none}50%{transform:scaleY(1.025) rotate(-.8deg)}}
+@keyframes mk-pizza{0%{transform:translateY(0) scaleY(.5) rotate(0)}50%{transform:translateY(-75%) scaleY(.62) rotate(360deg)}100%{transform:translateY(0) scaleY(.5) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.empty>div::after,.empty:has(>div)::after{animation:none}}
 </style></head><body>
 <div id="app">
 <div class="snd" id="snd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><b id="sndT">Napauta näyttöä – äänet käyttöön</b><button class="sb2" id="sndOn">Ota äänet käyttöön</button><button class="sx" id="sndX" aria-label="Sulje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
