@@ -38,7 +38,9 @@ async function load(){const r=await call({action:"track",t});
   const k=JSON.stringify(r.j);if(k!==last){last=k;O=r.j;draw()}}
 if(Q.get("demo")){const now=new Date(),eta=new Date(now.getTime()+23*60000),hm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   O={no:123,kind:"nouto",status:"hyvaksytty",eta:hm(eta),handled_at:new Date(now.getTime()-12*60000).toISOString(),total:32.8,items:[{q:1,n:"Malakai Special",opt:"Normaali",img:"malakai-special"},{q:1,n:"Kebab ranskalaisilla",opt:"Tomaattikastike mieto",img:"kebab-ranskalaiset"},{q:2,n:"Juoma 0,33 l",opt:"Coca-Cola",img:"juomat-033"}]};
-  draw();app.insertAdjacentHTML("afterbegin",'<p class="tr-demo">Esimerkki</p>');return}
+  const tag=()=>app.insertAdjacentHTML("afterbegin",'<p class="tr-demo">Esimerkki</p>');
+  if(Q.get("uusi")){const H=O;O={...H,status:"uusi",eta:null};draw();tag();setTimeout(()=>{const n=new Date();O={...H,handled_at:n.toISOString(),eta:hm(new Date(n.getTime()+20*60000))};draw();tag()},6000);return}
+  draw();tag();return}
 if(!/^[0-9a-f-]{36}$/.test(t)){app.innerHTML=`<h1 class="tr-h">Tilausta ei löytynyt</h1><p class="tr-mut">Avaa linkki tilausvahvistuksen sähköpostista.</p>`;return}
 load();timer=setInterval(()=>{if(!document.hidden)load()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&timer)load()});
