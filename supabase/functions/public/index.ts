@@ -683,15 +683,11 @@ async function reviewMail(o: any, exp: Date | null, test = false, code = "") {
       <div style="font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Ei kirjautumista – kuponki on jo valmiina linkissä.<br>Voimassa <b>${until}</b> asti · tilaus väh. ${min}</div></div>` : "";
   await mail(o.email, (test ? "[TESTI] " : "") + (exp ? `Sinulle −${ce} kiitokseksi, ${fn}!` : `Miten onnistuimme, ${fn}? ⭐`),
     `Hei ${fn}!\n\nKiitos, että tilasit Malakaista! Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui.\n\n` + cpTxt +
-    `⭐ Miten onnistuimme? Kerro kokemuksesi Googlessa – se vie alle minuutin:\n👉 ${REVIEW}\n\n` +
     `Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin. Luemme jokaisen palautteen itse.\n\n` +
     `Tervetuloa uudelleen!\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000\n${SITE}\n\n` +
     `(Tilaus #${o.no}. Et halua palautepyyntöjä jatkossa? Vastaa tähän viestiin sanalla "ei kiitos".)`, undefined,
     E.shell({ pre: exp ? `Kiitos tilauksesta! Seuraavasta tilauksestasi −${ce} – tilaa sama uudelleen yhdellä napilla.` : "Kertoisitko kokemuksestasi? Se vie alle minuutin.", tag: "Kiitos tilauksesta", title: exp ? `Kiitos, ${E.esc(fn)}! Tässä sinulle −${ce}` : `Miten onnistuimme, ${E.esc(fn)}?`,
       body: E.p(`Toivottavasti ${o.kind === "kuljetus" ? "ruoka saapui lämpimänä ja" : "ruoka"} maistui! Kiitokseksi saat alennuksen seuraavasta tilauksesta.`) + cpHtml +
-        `<div style="border-top:1px solid #EAE5DC;margin:22px 0 0;padding-top:20px"><div style="font:bold 17px/1.4 Arial,Helvetica,sans-serif;color:#2B2118">Miten onnistuimme?</div>` +
-        E.p("Kerro kokemuksesi Googlessa – se vie alle minuutin.") +
-        `<div style="font-size:28px;letter-spacing:6px;color:#E3A51C;padding:0 0 12px">★★★★★</div>` + E.btn(REVIEW, "Anna arvio Googlessa", true) + `</div>` +
         `<p style="margin:18px 0 0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.</p>`,
       foot: `<p style="margin:0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Tilaus #${o.no}. Et halua palautepyyntöjä? Vastaa tähän viestiin sanalla "ei kiitos".</p>` }));
 }
@@ -716,6 +712,38 @@ async function sendKpReminders() {
     const { data: c } = await db.from("customers").select("review_mail").eq("email", k.email).maybeSingle();
     if (c && c.review_mail === false) continue;
     try { await kpReminder(k); n++; } catch (_e) { /* seuraava */ }
+  }
+  return n;
+}
+// Arvostelupyyntö seuraavana päivänä: vain Google-arvio, kerran 60 päivässä per asiakas
+const REVIEW_GO = `${SITE}/arvio.html`;
+async function reviewAskMail(o: any, test = false) {
+  const fn = String(o.name || "").split(" ")[0] || "Hei", what = o.kind === "kuljetus" ? "eilinen tilauksesi" : "eilinen tilauksesi";
+  const go = `${REVIEW_GO}?o=${o.no || 0}`;
+  const star = (n: number) => `<a href="${go}&s=${n}" style="text-decoration:none;color:#E3A51C;font-size:34px;line-height:1;padding:0 3px">★</a>`;
+  await mail(o.email, (test ? "[TESTI] " : "") + `${fn}, maistuiko ${what}?`,
+    `Hei ${fn}!\n\nKiitos, että tilasit Malakaista. Toivottavasti ruoka maistui.\n\nOlemme pieni paikallinen ravintola, ja jokainen Google-arvio auttaa meitä todella paljon. Se vie alle minuutin:\n👉 ${go}\n\nJos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.\n\nKiitos!\nFateh ja Hardi\nMalakai Ravintola\n\n(Tilaus #${o.no}. Et halua näitä viestejä? Vastaa sanalla "ei kiitos".)`, undefined,
+    E.shell({ pre: "Jokainen arvio auttaa pientä paikallista ravintolaa. Vie alle minuutin.", tag: "Kiitos tilauksesta", title: `Maistuiko, ${E.esc(fn)}?`,
+      body: E.p("Kiitos, että tilasit Malakaista. Olemme pieni paikallinen ravintola, ja jokainen Google-arvio auttaa meitä todella paljon.") +
+        `<div style="text-align:center;padding:8px 0 4px">${[1, 2, 3, 4, 5].map(star).join("")}</div>` +
+        `<div style="text-align:center;margin:6px 0 4px">` + E.btn(go, "Anna arvio Googlessa") + `</div>` +
+        `<p style="text-align:center;margin:6px 0 0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Vie alle minuutin.</p>` +
+        `<p style="margin:20px 0 0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Jos jokin ei mennyt niin kuin piti, vastaa suoraan tähän viestiin – luemme jokaisen palautteen itse.</p>` +
+        `<p style="margin:16px 0 0;font:15px/1.5 Georgia,serif;color:#2B2118">Kiitos!<br><i>Fateh ja Hardi</i></p>`,
+      foot: `<p style="margin:0;font:12px Arial,Helvetica,sans-serif;color:#9C968E">Tilaus #${o.no}. Et halua näitä viestejä? Vastaa sanalla "ei kiitos".</p>` }));
+}
+async function sendReviewAsks() {
+  const h = +new Intl.DateTimeFormat("fi-FI", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Helsinki" }).format(new Date());
+  if (h < 11 || h >= 19) return 0;
+  const to = new Date(Date.now() - 18 * 3600e3).toISOString(), from = new Date(Date.now() - 48 * 3600e3).toISOString(), gap = new Date(Date.now() - 60 * 864e5).toISOString();
+  const { data } = await db.from("orders").select("id,no,name,email,kind").eq("status", "luovutettu").is("review_ask_at", null).lte("done_at", to).gte("done_at", from).order("done_at").limit(20);
+  let n = 0; const seen = new Set<string>();
+  for (const o of data ?? []) {
+    await db.from("orders").update({ review_ask_at: new Date().toISOString() }).eq("id", o.id);
+    const e = String(o.email || "").toLowerCase(); if (!e || seen.has(e)) continue; seen.add(e);
+    const { data: c } = await db.from("customers").select("review_mail,review_asked_at").eq("email", o.email).maybeSingle();
+    if (c && (c.review_mail === false || (c.review_asked_at && c.review_asked_at > gap))) continue;
+    try { await reviewAskMail(o); await db.from("customers").update({ review_asked_at: new Date().toISOString() }).eq("email", o.email); n++; } catch (_e) { /* seuraava */ }
   }
   return n;
 }
@@ -796,13 +824,13 @@ async function afterPlaced(o: any) {
         body: E.btn(`${SITE}/kauppias.html#tilaukset`, "Avaa kauppiasportaali →") + (mapUrl ? E.btn(mapUrl, "Avaa reitti kartalla →") : "") + E.infoBox([["Tapa", kind === "kuljetus" ? "Kotiinkuljetus" + (kmTxt ? ` (noin ${kmTxt})` : "") : "Nouto"], ["Aika", when], ["Asiakas", o.name], ["Puhelin", o.phone], ["Sähköposti", o.email]].concat(addrRows).concat(o.note ? [["Lisätiedot", o.note]] : []) as [string, string][]) +
           E.orderSummary({ ...o, no: row.no }) })),
     mail(o.email, `Tilauksesi #${row.no} on vastaanotettu – Malakai Ravintola`,
-      `Hei ${o.name.split(" ")[0]}!\n\nKiitos tilauksestasi. Olemme vastaanottaneet sen, ja saat pian toisen viestin, kun tilaus on hyväksytty ja tiedämme valmistumisajan.\n\nTilausnumero: #${row.no}\n${kindTxt}\nToivottu aika: ${when}\n\n${sum}` +
+      `Hei ${o.name.split(" ")[0]}!\n\nKiitos tilauksestasi. Olemme vastaanottaneet sen, ja saat pian toisen viestin, kun tilaus on hyväksytty ja tiedämme valmistumisajan.\n\nTilausnumero: #${row.no}\nSeuraa tilausta: ${SITE}/tilaus.html?t=${row.id}\n${kindTxt}\nToivottu aika: ${when}\n\n${sum}` +
       (o.note ? `\n\nLisätiedot: ${o.note}` : "") + `\n\nJos haluat muuttaa tilausta, soita 045 353 7000.\n\nMalakai Ravintola\nTampereentie 414, 33880 Lempäälä\n045 353 7000`, undefined,
       E.shell({ pre: `Tilaus #${row.no} vastaanotettu – saat pian valmistumisajan.`, tag: "Tilaus vastaanotettu", title: `Kiitos tilauksesta, ${E.esc(o.name.split(" ")[0])}!`,
         body: E.p("Olemme vastaanottaneet tilauksesi. Saat pian toisen viestin, kun ravintola on hyväksynyt sen ja tiedämme valmistumisajan.") + E.steps(0, kind === "kuljetus") +
           E.infoBox([["Tilausnumero", "#" + row.no], ["Tapa", kind === "kuljetus" ? "Kotiinkuljetus" : "Nouto ravintolasta"], ...(kind === "kuljetus" ? addrRows : [["Nouto", "Tampereentie 414, Lempäälä"]] as [string, string][]), ["Toivottu aika", when]].concat(o.note ? [["Lisätiedot", o.note]] : []) as [string, string][]) +
           E.orderSummary({ ...o, no: row.no }),
-        foot: E.btn(`${SITE}/tili.html`, "Seuraa tilausta") + E.btn("tel:+358453537000", "Soita 045 353 7000", true) +
+        foot: E.btn(`${SITE}/tilaus.html?t=${row.id}`, "Seuraa tilausta") + E.btn("tel:+358453537000", "Soita 045 353 7000", true) +
           `<p style="margin:14px 0 0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#6B6660">Luo <a href="${SITE}/tili.html" style="color:#B3121F">oma tili</a> samalla sähköpostilla, niin näet tilauksesi, bonuspisteesi ja kuponkisi. Saat ${Math.floor(o.total)} pistettä tästä tilauksesta, kun se on luovutettu – jo 50 pisteellä saat −1 € kupongin ja 300 pisteellä −25 €.</p>` + LP_PROMO })),
   ]);
 }
@@ -959,7 +987,7 @@ async function placeOrder(b: any) {
     }
   }
   await afterPlaced({ ...o, id: row.id, no: row.no });
-  return j({ ok: true, no: row.no, total: o.total, gift: o.gift_amt || 0, discount: o.discount, earn: Math.floor(o.total) });
+  return j({ ok: true, t: row.id, no: row.no, total: o.total, gift: o.gift_amt || 0, discount: o.discount, earn: Math.floor(o.total) });
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -984,7 +1012,7 @@ Deno.serve(async (req) => {
     if (b.action === "click") {
       const ua = req.headers.get("user-agent") ?? "";
       const kind = s(b.k, 20);
-      if (!ua || /bot|crawl|spider|slurp|headless|preview|lighthouse|monitor/i.test(ua) || !["tilaa", "varaa", "soita", "reitti", "lahjakortti"].includes(kind)) return j({ ok: true });
+      if (!ua || /bot|crawl|spider|slurp|headless|preview|lighthouse|monitor/i.test(ua) || !["tilaa", "varaa", "soita", "reitti", "lahjakortti", "arvio"].includes(kind)) return j({ ok: true });
       const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
       const day = today();
       const path = s(b.p, 80).replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
@@ -1208,6 +1236,19 @@ Deno.serve(async (req) => {
       if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
       await reviewMail({ no: 1234, name: "Zahra", email: OWNER_EMAIL, kind: "nouto" }, new Date(Date.now() + KIITOS.days * 864e5), true);
       return j({ ok: true, to: OWNER_EMAIL });
+    }
+    if (b.action === "review_asks" || b.action === "review_ask_test") {
+      const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();
+      if (!t?.value?.token || b.token !== t.value.token) return j({ error: "Ei oikeuksia" }, 401);
+      if (b.action === "review_ask_test") { await reviewAskMail({ no: 1234, name: "Hardi", email: OWNER_EMAIL, kind: "nouto" }, true); return j({ ok: true, to: OWNER_EMAIL }); }
+      return j({ sent: await sendReviewAsks() });
+    }
+    if (b.action === "track") {
+      const id = s(b.t, 40);
+      if (!/^[0-9a-f-]{36}$/.test(id)) return j({ error: "Virheellinen tilaus" }, 400);
+      const { data: o } = await db.from("orders").select("no,created_at,kind,want,items,total,status,eta,reason,handled_at,done_at").eq("id", id).maybeSingle();
+      if (!o || o.status === "maksu") return j({ error: "Tilausta ei löytynyt" }, 404);
+      return j({ no: o.no, created_at: o.created_at, kind: o.kind, want: o.want, status: o.status, eta: o.eta, reason: o.status === "peruttu" ? o.reason : null, total: +o.total, items: (o.items || []).map((i: any) => ({ q: i.q, n: i.n })) });
     }
     if (b.action === "reviews") {
       const { data: t } = await db.from("settings").select("value").eq("key", "cron").maybeSingle();

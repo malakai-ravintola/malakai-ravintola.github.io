@@ -384,7 +384,7 @@ $("#odForm").onsubmit=async e=>{e.preventDefault();const f=e.target,send=$("#odS
       send.textContent="Siirrytään maksamaan…";location.href=r.pay_url;return}
     $("#odDoneT").innerHTML=`Tilausnumerosi on <b>#${r.no}</b>.${r.discount?" Sait alennusta "+eur(r.discount)+".":""}${r.gift?" Lahjakortilla maksettiin "+eur(r.gift)+(GC?", ja lahjakortille jäi saldoa <b>"+eur(Math.max(0,GC.balance-r.gift))+"</b>":"")+".":""} Lähetimme vahvistuksen osoitteeseen ${esc(v("e"))}.${r.earn?(BON.pts==null?" Tästä tilauksesta kertyy <b>+"+r.earn+" bonuspistettä</b> – <a href=\"tili.html\" style=\"color:#E3A51C;font-weight:700\">luo tili samalla sähköpostilla</a>, niin näet ja voit käyttää ne.":" Saat tilauksesta <b>+"+r.earn+" bonuspistettä</b>, kun se on luovutettu."):""}<br><br>Saat toisen viestin, kun olemme hyväksyneet tilauksen ja ${k==="kuljetus"?"arvioineet toimitusajan":"tiedämme valmistumisajan"}. Kiireellisissä asioissa soita 045 353 7000.`;
     try{const im=x=>{const f=(x.c==="Paketti"?(((x.t||[]).length===1&&IMG0[x.t[0]])||(packOf(x.n)||{}).image):"")||IMG[x.c==="Päivän pizza"?x.n:x.n]||(x.c==="Wings"?"wings-v3":"");return f?T+(f.includes(".")?f:f+".webp"):""};ls.set("mk_last",{no:r.no,date:new Date().toISOString(),total:r.total,name:v("n").split(" ")[0],items:cart.filter(x=>x.c!=="Päivän pizza").map(x=>({...x,img:im(x)}))})}catch(e){}
-    if(T0.ref){try{localStorage.removeItem("mk_ref")}catch(e){}REF=null}if(T0.rw)BON.cps=BON.cps.filter(c=>c.id!==T0.rw.id);if(T0.kp){KP=null;try{localStorage.removeItem("mk_kp")}catch(e){}kpBanner()}RWSEL=null;GC=null;cart=[];save();draw();$("#odCart").classList.remove("open");$("#odDone").hidden=false}
+    if(T0.ref){try{localStorage.removeItem("mk_ref")}catch(e){}REF=null}if(T0.rw)BON.cps=BON.cps.filter(c=>c.id!==T0.rw.id);if(T0.kp){KP=null;try{localStorage.removeItem("mk_kp")}catch(e){}kpBanner()}RWSEL=null;GC=null;cart=[];save();draw();$("#odCart").classList.remove("open");trackBtn(r.t);$("#odDone").hidden=false}
   catch(x){if(x.j&&x.j.kp_bad){KP=null;try{localStorage.removeItem("mk_kp")}catch(e){}kpBanner()}if(x.j&&x.j.need){
       if(x.j.need==="verify"||VC==="RESEND"){try{await call({action:"verify_send",e:v("e"),p:v("p")})}catch(y){VC="";alert(y.message);draw();return}}
       const c=await codeAsk(v("e"),x.j.need==="code"||VC?x.j.error:"");if(!c){VC="";draw();return}
@@ -392,6 +392,7 @@ $("#odForm").onsubmit=async e=>{e.preventDefault();const f=e.target,send=$("#odS
       return f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))}
     if(x.j&&x.j.total){await checkFirst();alert("Hinta päivittyi: "+eur(x.j.total)+". Tarkista summa ja lähetä uudelleen.")}else alert(x.message);draw()}};
 
+function trackBtn(t){const b=$("#odTrack");if(!b||!/^[0-9a-f-]{36}$/.test(t||""))return;b.href="tilaus.html?t="+t;b.hidden=false}
 async function payReturn(){const q=new URLSearchParams(location.search),t=q.get("t"),m=q.get("maksu");if(!t||!m)return;
   history.replaceState(null,"",location.pathname);const P=ls.get("mk_paying")||{};
   if(m==="peruttu"){try{await call({action:"pay_cancel",t})}catch(e){}try{localStorage.removeItem("mk_paying")}catch(e){}
@@ -401,7 +402,7 @@ async function payReturn(){const q=new URLSearchParams(location.search),t=q.get(
   if(r&&r.paid){D.querySelector("h3").textContent="Kiitos tilauksesta!";
     DT.innerHTML=`Maksu onnistui ja tilausnumerosi on <b>#${r.no}</b>.${r.discount?" Sait alennusta "+eur(r.discount)+".":""}${P.e?" Lähetimme kuitin ja vahvistuksen osoitteeseen "+esc(P.e)+".":""}${r.earn?" Saat tilauksesta <b>+"+r.earn+" bonuspistettä</b>, kun se on luovutettu.":""}<br><br>Saat toisen viestin, kun olemme hyväksyneet tilauksen ja ${r.kind==="kuljetus"?"arvioineet toimitusajan":"tiedämme valmistumisajan"}. Jos emme voi ottaa tilausta vastaan, rahat palautetaan automaattisesti.`;
     try{ls.set("mk_last",{no:r.no,date:new Date().toISOString(),total:r.total,name:P.name||"",items:P.items||[]})}catch(e){}
-    if(P.cp)BON.cps=(BON.cps||[]).filter(c=>c.id!==P.cp);RWSEL=null;cart=[];save();draw()}
+    if(P.cp)BON.cps=(BON.cps||[]).filter(c=>c.id!==P.cp);RWSEL=null;cart=[];save();draw();trackBtn(t)}
   else{D.querySelector("h3").textContent=r&&r.status==="maksu"?"Maksu käsittelyssä":"Maksua ei löytynyt";
     DT.innerHTML=r&&r.status==="maksu"?"Maksusi on vielä käsittelyssä. Saat vahvistuksen sähköpostiin heti, kun se on valmis. Älä tee tilausta uudelleen – soita tarvittaessa 045 353 7000.":"Tilausta ei veloitettu. Ostoskorisi on tallessa – voit yrittää uudelleen tai soittaa 045 353 7000."}
   try{localStorage.removeItem("mk_paying")}catch(e){}}
