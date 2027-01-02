@@ -3,7 +3,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>if(location.protocol==="http:"&&/malakairavintola\.fi$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta name="build" content="1798874869"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
+<script>if(location.protocol==="http:"&&/malakairavintola\.fi$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta name="build" content="1798897955"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Malakai Tilaukset">
 <title>Malakai Tilaukset</title>
 <link rel="icon" href="media/logo-malakai.svg"><link rel="apple-touch-icon" href="media/email/logo.png">
@@ -190,6 +190,24 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 @keyframes mk-breathe{0%,100%{transform:none}50%{transform:scaleY(1.025) rotate(-.8deg)}}
 @keyframes mk-pizza{0%{transform:translateY(0) scaleY(.76) rotate(0)}50%{transform:translateY(-55%) scaleY(.86) rotate(360deg)}100%{transform:translateY(0) scaleY(.76) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.empty>div::after,.empty:has(>div)::after{animation:none}}
+
+/* Selkeämmät tilauskortit: isommat kirjaimet */
+.its li{font-size:1.2rem!important;padding:7px 0!important}
+.its li .q{font-size:1.25rem!important;min-width:34px!important}
+.its li .in>b{font-weight:800}
+.its .op{font-size:.95rem!important;padding:3px 9px!important}
+.cu{font-size:1.1rem!important}.ad{font-size:1rem!important}
+.oh b{font-size:1.45rem!important}.oh .tag{font-size:.92rem}.oh .tm{font-size:1.05rem!important}.oh .tm small{font-size:.85rem!important}
+.nt{font-size:1.05rem!important}
+.oc.shut .oh b{font-size:1.3rem!important}.oc.shut .tag{font-size:.82rem!important;padding:3px 7px!important}
+.oc.shut .oh .tm{font-size:1rem!important}.oc.shut .cu{font-size:1.02rem!important}.oc.shut .ad{font-size:.92rem!important}
+.oc.shut .its li{font-size:1.12rem!important;padding:4px 0!important;gap:7px!important}.oc.shut .its li .q{min-width:28px!important}
+.oc.shut .its .op{font-size:.85rem!important;padding:2px 7px!important}
+.oc.shut .sums{font-size:.9rem!important}.oc.shut .tot span.l,.oc.shut .tot span.v{font-size:1.15rem!important}.oc.shut .tot .p{font-size:.8rem!important}
+.oc.shut .cd-v{font-size:1.35rem!important}.oc.shut .cd-l{font-size:.9rem!important}
+.oc.shut .acts .btn{font-size:1.05rem!important;padding:11px 8px!important}.oc.shut .acts .btn.x{font-size:.9rem!important;padding:7px!important}
+.list.d2 .its li{font-size:1.12rem!important}.list.d2 .its .op{font-size:.85rem!important}
+.list.d4 .oc.shut .its li{font-size:1rem!important}
 </style></head><body>
 <div id="app">
 <div class="snd" id="snd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><b id="sndT">Napauta näyttöä – äänet käyttöön</b><button class="sb2" id="sndOn">Ota äänet käyttöön</button><button class="sx" id="sndX" aria-label="Sulje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -212,7 +230,7 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 <hr><button class="mi" data-v="asetukset"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7 7 0 0 0-1.7-1L15 3.3h-4L10.6 6a7 7 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7 7 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Asetukset</button>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<script src="config.js?v=1798874869"></script><script src="data.js?v=1798874869"></script>
+<script src="config.js?v=1798897955"></script><script src="data.js?v=1798897955"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="tabletti.js?v=1798874869"></script>
+<script src="tabletti.js?v=1798897955"></script>
 </body></html>

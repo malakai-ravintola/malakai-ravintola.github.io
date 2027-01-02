@@ -55,7 +55,7 @@ function price(x){
   if(x.c==="Tarjous"){const o=offOf(x.n);return o?Math.round((offPrice(o)+(x.tx||[]).reduce((a,l)=>a+(l||[]).length,0)*XT.n)*100)/100:0}
   const ex=(x.x||[]).length*(x.c==="Päivän pizza"?XT.n:(XT[x.s]||XT.n));
   const gf=x.gf&&(x.c==="Päivän pizza"||(x.c==="Pizza"&&(x.s||"n")!=="p"))?GF:0;
-  if(x.c==="Päivän pizza")return Math.round((+S.dailyPrice+ex+gf)*100)/100;
+  if(x.c==="Päivän pizza"||(x.c==="Pizza"&&typeof dp!=="undefined"&&dp&&x.n===dp.name&&(x.s||"n")!=="p"))return Math.round((+S.dailyPrice+(x.x||[]).length*XT.n+gf)*100)/100;
   const cat=M[x.c],it=cat&&cat.items.find(i=>i[0]===x.n);if(!it)return 0;
   let u;if(x.c==="Pizza"&&x.n==="Oma valinta"){const o=OMA[x.s]||OMA.n,k=(x.t||[]).length;u=k<1?0:k<=4?o[k-1]:o[3]+(k-4)*(XT[x.s]||XT.n)}
   else u=+it[3]>0&&x.s==="p"?+it[3]:+it[2];
@@ -110,7 +110,7 @@ function menu(){const m=$("#odMenu"),cats=$("#odCats"),tiles=$("#odTiles");let h
       const p2=om?`alk. ${eur(OMA.p[0])} perhe`:(two?eur(+it[3])+" perhe":bg?`Ateriana ${eur(+it[2]+MEAL)}`:"");
       const ds=om?"Valitse itse täytteet – niin monta kuin haluat. Normaali tai perhekoko.":(it[0]==="Dippi"?"Valitse maku: "+it[1]:it[1]);
       const dn=grp?it[5]:it[0];
-      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx">${NEWS.has(it[0])?`<span class="od-new">Uutuus</span>`:""}<b>${esc(om?"Oma pizza":it[0])}</b><span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}${ds&&c!=="Kebab"?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
+      h+=`<div class="od-it" data-c="${esc(c)}" data-n="${esc(dn)}" tabindex="0" role="button" aria-label="${esc(it[0])}"><div class="od-img">${pic(IMG[it[0]],it[0])}</div><div class="od-tx">${NEWS.has(it[0])?`<span class="od-new">Uutuus</span>`:""}<b>${esc(om?"Oma pizza":it[0])}</b>${c==="Pizza"&&dp&&it[0]===dp.name?`<span class="od-pr">${eur(+S.dailyPrice)}</span> <s class="od-was">${eur(+it[2])}</s><small class="od-dtag">Päivän pizza tänään</small>`:`<span class="od-pr">${pr}</span>${p2?`<small>${p2}</small>`:""}`}${ds&&c!=="Kebab"?`<p>${esc(ds)}</p>`:""}</div><button class="od-plus" data-c="${esc(c)}" data-n="${esc(dn)}" aria-label="Lisää ${esc(it[0])}" tabindex="-1">+</button></div>`});
     h+="</section>"});
   m.innerHTML=h;cats.innerHTML=ch;tiles.innerHTML=th;hostTile();
   const go=e=>{const r=e.target.closest(".od-it");if(!r)return;const b=r.querySelector(".od-plus");if(b&&b.disabled)return;open(r.dataset.c,r.dataset.n)};
@@ -208,7 +208,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("#odCart").classLi
 
 // ---------- Ostoskori
 const key=x=>JSON.stringify([x.pd||[],x.pp||[],x.tx||[],x.c,x.n,x.s||"",x.o||"",(x.t||[]).slice().sort(),(x.x||[]).slice().sort(),!!x.meal,x.dr||"",!!x.hot,!!x.gf,(x.sp||[]).slice().sort(),x.l||"",x.pt||"",(x.d||[]).slice().sort(),x.m||""]);
-function add(x){const k=key(x),e=cart.find(i=>key(i)===k);if(e)e.q=Math.min(20,e.q+x.q);else cart.push(x);save();draw();
+function add(x){if(x.c==="Pizza"&&dp&&x.n===dp.name&&(x.s||"n")!=="p"){x.c="Päivän pizza";delete x.s}const k=key(x),e=cart.find(i=>key(i)===k);if(e)e.q=Math.min(20,e.q+x.q);else cart.push(x);save();draw();
   const b=$("#odBar");b.animate&&b.animate([{transform:"scale(1)"},{transform:"scale(1.05)"},{transform:"scale(1)"}],{duration:300})}
 const sub=()=>cart.reduce((a,x)=>a+price(x)*x.q,0);
 const kind=()=>($('input[name="kind"]:checked')||{}).value||"nouto";
@@ -281,7 +281,7 @@ function bonus(){const el=$("#odStamps");if(!el)return;if(!cart.length){el.hidde
    :`<p class="od-bn-n">Sinulla ei ole vielä kuponkeja. Ensimmäinen tulee 50 pisteellä.</p>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b||b.disabled)return;const c=BON.cps.find(x=>x.id===b.dataset.cp);RWSEL=RWSEL&&RWSEL.id===c.id?null:c;draw()});
 function draw(){
-  cart=cart.filter(x=>price(x)>0&&!valid(x)&&!isOut(x.c,x.n)&&(x.c!=="Päivän pizza"||(dp&&x.n===dp.name)));save();
+  cart.forEach(x=>{if(x.c==="Pizza"&&dp&&x.n===dp.name&&(x.s||"n")!=="p"){x.c="Päivän pizza";delete x.s}});cart=cart.filter(x=>price(x)>0&&!valid(x)&&!isOut(x.c,x.n)&&(x.c!=="Päivän pizza"||(dp&&x.n===dp.name)));save();
   const L=$("#odLines");
   const cimg=x=>{const f=x.c==="Paketti"?(((x.t||[]).length===1&&IMG0[x.t[0]])||(packOf(x.n)||{}).image||"tarjous-3-pizzaa"):x.c==="Tarjous"?"tarjous-3-pizzaa":IMG[x.n]||(x.c==="Wings"?"wings-v3":/pizza/i.test(x.c)?"pizza-uusi":"");return f?"media/tilaa/"+(f.includes(".")?f:"s/"+f+".webp")+"?v=20":""};
   const TR='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
