@@ -32,9 +32,9 @@ try{
 try{
   var hero=$(".hx");
   if(hero){
-    var dec=now.date>="2026-12-01"&&now.date<="2026-12-31",xm=now.date<="2026-12-24";
+    var dec=now.date>="2027-01-02"&&now.date<="2027-01-31",xm=now.date<="2026-12-24";
     var F=[{b:"−20 %",s:"ensi-<br>tilauksesta",h:"tilaa.html",l:"−20 % ensimmäisestä nettitilauksesta"}];
-    if(dec)F.push({b:"−10 %",s:"joulukuun<br>etu",h:"tilaa.html",l:"Joulukuussa pääruuat −10 % nettitilauksissa"});
+    if(dec)F.push({b:"−10 %",s:"tammikuun<br>etu",h:"tilaa.html",l:"Tammikuussa kaikki normaalihintaiset tuotteet −10 % nettitilauksissa"});
     if(xm)F.push({b:'<span class="gc">Lahja-<br>kortti</span>',s:"joulu-<br>lahjaksi",h:"lahjakortti.html",l:"Lahjakortit joululahjaksi 20–500 €"});
     var face=function(f){return '<b>'+f.b+'</b><small>'+f.s+'</small>'};
     var bd=document.createElement("a");bd.className="nx-badge";bd.href=F[0].h;bd.setAttribute("aria-label",F[0].l);
@@ -61,7 +61,7 @@ try{
   else{var b=wk?B.vkl:B.arki;if(b)items.push(["Tänään","Pizzabuffet klo "+sh(b.aika)+" · "+eur(b.pizza),"#lounas"])}
   if(ITP)items.push(["Su 6.12.","Itsenäisyyspäivän pizzabuffet 13,90 €","index.html#varaa"]);
   var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza",dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);
-  if(now.date>="2026-12-01"&&now.date<="2026-12-31")items.push(["Joulukuun etu","Pääruuat −10 % nettitilauksissa","tilaa.html"]);
+  if(now.date>="2027-01-02"&&now.date<="2027-01-31")items.push(["Tammikuun etu","Koko lista −10 % nettitilauksissa","tilaa.html"]);
   if(now.date<="2026-12-24")items.push(["Joululahjaksi","Lahjakortit 20–500 € · heti sähköpostiin","lahjakortti.html"]);
   items.push(["Uutuus","Lounaspassi 5 buffetia 60 € · 10 buffetia 120 €","passi.html"]);
   items.push(["Ensitilaus","−20 % netistä","tilaa.html"]);
