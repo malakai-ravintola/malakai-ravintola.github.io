@@ -217,7 +217,7 @@ const promoSub=()=>{const P=CFG&&CFG.promo;return P?cart.filter(x=>!OFFC.include
 // Ilmaisen kuljetuksen raja lasketaan alennusten ja kuponkien jälkeisestä tuotesummasta
 function totals(){const T=calc(false),fo=CFG&&CFG.del&&CFG.del.freeOver||0;return fo>0&&T.fee>0&&T.net>=fo-0.001?calc(true):T}
 function calc(free){const s=sub(),rs=regSub(),fee=!free&&kind()==="kuljetus"&&CFG?(DQ&&DQ.ok?DQ.fee:CFG.fee):0,pct0=FIRST&&CFG?CFG.firstPct:(LOY&&LOY.now?LOY.pct:0);let pct=rs>0?pct0:0,d=pct?Math.round((rs+fee)*pct)/100:0,dl=pct?(FIRST?"Uuden asiakkaan etu":"Kanta-asiakasetu")+" −"+pct+" %"+(rs<s-0.001?" (ei tarjouksista)":""):"";
-  const P=CFG&&CFG.promo,ps=promoSub();if(P&&ps>0&&(!d||pct<P.pct)){pct=P.pct;d=Math.round(ps*P.pct)/100;dl=P.note+" −"+P.pct+" %"+(ps<s-0.001?" (normaalihintaiset tuotteet)":"")}
+  const P=CFG&&CFG.promo,ps=promoSub();if(P&&ps>0&&(!d||pct<P.pct)){pct=P.pct;d=Math.round(ps*P.pct)/100;dl=P.note+" −"+P.pct+" %"+(ps<s-0.001?" (normaalihintaiset ruuat)":"")}
   const t00=Math.round((s+fee-d)*100)/100;
   const ref=FIRST&&REF&&t00>=REF.min?REF.eur:0,t0=Math.round((t00-ref)*100)/100;
   const rw=rwOk(RWSEL,t0)?RWSEL:null,rwE=rw?cpVal(rw,t0):0,kp=!rw&&KP&&t0>=KP.min?KP:null,kpE=kp?kp.eur:0,t=Math.round((t0-rwE-kpE)*100)/100;
