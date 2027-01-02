@@ -57,6 +57,7 @@ try{
   var ITD=now.date==="2026-12-06"&&now.min<22*60,ITP=now.date<"2026-12-06";
   var sh=function(t){return String(t||"").replace(/\.00/g,"")};
   if(ITD)items.push(["Itsenäisyyspäivä","Pizzabuffet tänään klo 12–19 · 13,90 €","index.html#varaa"]);
+  else if(now.date==="2027-01-02"&&now.min<19*60)items.push(["Malakai 2 vuotta","Synttäribuffet tänään klo 11–19 · 12,90 €","#lounas"]);
   else{var b=wk?B.vkl:B.arki;if(b)items.push(["Tänään","Pizzabuffet klo "+sh(b.aika)+" · "+eur(b.pizza),"#lounas"])}
   if(ITP)items.push(["Su 6.12.","Itsenäisyyspäivän pizzabuffet 13,90 €","index.html#varaa"]);
   var dp=(S.daily||{})[dk];if(dp&&dp.name)items.push(["Päivän pizza",dp.name+" "+eur(S.dailyPrice||9.9),"#paivanpizza"]);

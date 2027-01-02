@@ -20,6 +20,8 @@ const H={};DK.forEach((k,i)=>{const h=(S.hours||{})[k];H[i]=h&&h[0]&&h[1]?[hn(h[
 const now=fi();
 // Itsenäisyyspäivä: ennakko 6.12. asti, su 6.12. "Hyvää itsenäisyyspäivää", poistuu 6.12. klo 22
 const ITD=now.date==="2026-12-06"&&now.t<22,ITP=now.date<"2026-12-06"||ITD;
+// Malakai 2 vuotta: synttäribuffet la 2.1.2027 klo 11–19, 12,90 €. Poistuu itsestään klo 19.
+const SYN=now.date==="2027-01-02"&&now.t<19;
 let EN=false;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const until=o=>o&&o.on&&(!o.until||now.date<=o.until);
@@ -46,6 +48,12 @@ if(B){const en=a=>a.replace(/\./g,":");
   {const kp=$("#kidsPrices");if(kp){if(B.lapset&&B.lapset.length)kp.textContent="Lapset: "+B.lapset.map(l=>l[0]+" "+f(l[1])).join(" · ")+(B.huom?" · "+B.huom:"");else kp.hidden=true}}
   $$('[data-k="arki"]').forEach(e=>e.textContent=f(B.arki.pizza));$$('[data-k="vkl"]').forEach(e=>e.textContent=f(B.vkl.pizza));
   const bn=$("#bufNote");if(bn){bn.textContent=B.huom||"";bn.hidden=!B.huom}}
+if(SYN)$$(".h-lcard").forEach(c=>{const t=c.querySelector('[data-bt="vkl"]');if(!t)return;const q=x=>c.querySelector(x);
+  t.textContent="11.00–19.00";q(".h-lday").textContent="Tänään la 2.1.";q("h3").textContent="Synttäribuffet";
+  q(".h-lmain b").textContent=f(12.9);q(".h-lmain small").innerHTML="norm. <s>"+f(14.9)+"</s>";
+  const d=q(".h-ldrink");if(d)d.lastChild.textContent="Sisältää hanajuoman, kahvin ja jälkiruoan";
+  const w=c.parentNode;w.style.overflowAnchor="none";w.insertBefore(c,w.firstChild);w.scrollLeft=0;requestAnimationFrame(()=>w.scrollLeft=0)});
+if(SYN){const k=$(".hx-kick span");if(k)k.textContent="Malakai 2 vuotta"}
 if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
 {const a=$("#ann");if(a){
   const I={fork:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 3 3v9M10 3v6M7 3v6M14 3l7 7M21 3l-7 7M17.5 6.5 9 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -53,7 +61,8 @@ if(S.dailyPrice)$$(".dp").forEach(e=>e.textContent=f(S.dailyPrice));
     tag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg>',
     star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'};
   const L=[],h=H[now.dow],wk=now.dow===0||now.dow===6,b=S.buffet&&S.buffet[wk?"vkl":"arki"];
-  if(b)L.push({i:"fork",t:"Pizzabuffet "+(wk?"la–su":"ma–pe")+" klo "+b.aika+" · "+f(b.pizza),l:"index.html#lounas"});
+  if(SYN)L.push({i:"star",t:"Malakai 2 vuotta! Buffet tänään klo 11–19 · 12,90 €",l:"index.html#lounas"});
+  else if(b)L.push({i:"fork",t:"Pizzabuffet "+(wk?"la–su":"ma–pe")+" klo "+b.aika+" · "+f(b.pizza),l:"index.html#lounas"});
   (S.offers||[]).filter(o=>o.on&&(!o.until||now.date<=o.until)&&(!o.from||now.date>=o.from)).forEach(o=>{const d=o.until?o.until.split("-"):null;L.push({i:"tag",t:o.title+(o.price?" "+o.price:"")+(d?" · "+(+d[2])+"."+(+d[1])+". asti":""),l:"index.html#tarjoukset"})});
   if(S.ann&&until(S.ann)&&!(document.body.classList.contains("home")&&/pikkujoulu/i.test(S.ann.text||"")))L.push({i:"heart",t:S.ann.text.replace(/\s*·?\s*Varaa pöytä\s*→?\s*$/,""),l:S.ann.link||"index.html#lounas"});
   if(now.date>="2026-12-01"&&now.date<="2026-12-31"&&!document.body.classList.contains("home"))L.unshift({i:"star",t:"Joulukuu: pääruuat −10 % nettitilauksissa · Tilaa netistä",l:"tilaa.html"}); // etusivulla etu näkyy nauhassa ja pallossa
@@ -77,6 +86,7 @@ let popRot=null;
 {const pop=$("#pop");if(pop){const q=c=>pop.querySelector(c),pi=$("#popImg"),b=$("#popB");
   const get=()=>({src:pi&&pi.getAttribute("src"),w:pi&&pi.width,alt:pi&&pi.alt,lab:pop.getAttribute("aria-label"),k:q(".pjk")&&q(".pjk").textContent,h:q("h2")&&q("h2").innerHTML,t:q(".pjt")&&q(".pjt").textContent,href:b&&b.getAttribute("href"),bh:b&&b.innerHTML});
   const set=o=>{if(pi){pi.src=o.src;if(o.w)pi.width=o.w;pi.alt=o.alt}pop.setAttribute("aria-label",o.lab);if(q(".pjk"))q(".pjk").textContent=o.k;if(q("h2"))q("h2").innerHTML=o.h;if(q(".pjt"))q(".pjt").textContent=o.t;if(b){b.href=o.href;b.innerHTML=o.bh}};
+  if(SYN)set({src:"media/kuvat/buffet-lamminruoat.jpg?hq=1",alt:"Malakai Ravintolan pizzabuffet",lab:"Malakai 2 vuotta – synttäribuffet tänään",k:"Malakai 2 vuotta",h:"Synttäribuffet <em>12,90 €</em>",t:"Tänään klo 11–19 · norm. 14,90 €. Mukana hanajuoma, kahvi ja jälkiruoka.",href:"index.html#varaa",bh:'Varaa pöytä <span aria-hidden="true">→</span>'});
   if(ITP){const pj=get(),it={src:"media/itsenaisyyspaiva.jpg?v=10",w:960,alt:"Itsenäisyyspäivä su 6.12.2026 Malakai Ravintolassa: pizzabuffet klo 12–19, 13,90 € (norm. 14,90 €). Varaa pöytäsi: 045 353 7000.",lab:"Itsenäisyyspäivä 6.12.",k:ITD?"🇫🇮 Hyvää itsenäisyyspäivää!":"🇫🇮 Itsenäisyyspäivä su 6.12.",h:"Pizzabuffet <em>13,90 €</em>",t:(ITD?"Tänään klo 12–19":"Klo 12–19")+" · norm. 14,90 €. Varaa netissä tai soita 045 353 7000.",href:"index.html#varaa",bh:'Varaa pöytä <span aria-hidden="true">→</span>'};
     const S2=[it];let i=0;new Image().src=pj.src;set(it);
     const dots=document.createElement("div");dots.style.cssText="display:flex;gap:6px;margin-top:8px";
@@ -111,11 +121,11 @@ try{if(localStorage.getItem("lang")==="en")setLang(true)}catch(x){}
 // --- Ponnahdusikkuna (asetukset data.js:ssä)
 const pop=$("#pop");
 let popSeen=false;try{popSeen=sessionStorage.getItem("popSeen")==="1";sessionStorage.setItem("popSeen","1")}catch(e){}
-if(pop&&until(S.popup)&&ITP&&!popSeen){ // pikkujoulut poistettu etusivulta: kortti vain itsenäisyyspäivälle
+if(pop&&(SYN||until(S.popup)&&ITP)&&!popSeen){ // pikkujoulut poistettu etusivulta: kortti vain itsenäisyyspäivälle
 const close=()=>{pop.hidden=true;if(popRot)popRot.stop()};
   // Kortti nousee alakulmaan 6 s jälkeen tai kun sivua vieritetään. Se ei peitä sivua eikä estä vierittämistä.
   let shown=false;const show=()=>{if(shown)return;shown=true;removeEventListener("scroll",onSc);pop.hidden=false;if(popRot)popRot.start()};
-  const onSc=()=>{if(scrollY>innerHeight*.9)show()};addEventListener("scroll",onSc,{passive:true});setTimeout(show,6000);
+  const onSc=()=>{if(scrollY>innerHeight*.9)show()};addEventListener("scroll",onSc,{passive:true});setTimeout(show,SYN?2000:6000);
   $("#popX").onclick=close;$("#popB").addEventListener("click",close);
   addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden)close()})}
 
